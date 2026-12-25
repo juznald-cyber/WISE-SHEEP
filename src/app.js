@@ -1,6 +1,7 @@
 // WISE SHEEP - Main Application Engine
 import { QUESTIONS_DATABASE, QUESTION_LEVELS, QUESTION_TYPES, shuffleArray } from './data/questions.js';
 import { VENEZUELA_QUESTIONS_DATABASE, VENEZUELA_LEVELS } from './data/venezuelaQuestions.js';
+import { CHILE_QUESTIONS_DATABASE, CHILE_LEVELS } from './data/chileQuestions.js';
 import {
   VERSE_ORDER_DATABASE,
   VERSE_ORDER_LEVELS,
@@ -75,7 +76,7 @@ class WiseSheepApp {
     this.currentQuestionFilter = 'ALL';
     this.questionSearchQuery = '';
 
-    // Módulo Activo Independiente: 'BIBLE' (Trivia Bíblica) | 'VERSE_ORDER' (Ordena el Versículo) | 'VENEZUELA' (Cultura y Modismos)
+    // Módulo Activo Independiente: 'BIBLE' (Trivia Bíblica) | 'VERSE_ORDER' (Ordena el Versículo) | 'VENEZUELA' | 'CHILE'
     this.activeModule = 'BIBLE';
     this.modalBankModule = 'BIBLE';
     this.currentRoomModule = 'BIBLE';
@@ -85,6 +86,7 @@ class WiseSheepApp {
     this.recentlyUsedByModule = {
       BIBLE: new Set(),
       VENEZUELA: new Set(),
+      CHILE: new Set(),
       VERSE_ORDER: new Set()
     };
 
@@ -115,7 +117,7 @@ class WiseSheepApp {
   }
 
   init() {
-    console.log(`Iniciando WISE SHEEP App: Trivia Bíblica (${QUESTIONS_DATABASE.length}) + Ordena el Versículo (${VERSE_ORDER_DATABASE.length}) + Trivia Venezuela (${VENEZUELA_QUESTIONS_DATABASE.length}) [separados]...`);
+    console.log(`Iniciando WISE SHEEP App: Trivia Bíblica (${QUESTIONS_DATABASE.length}) + Ordena el Versículo (${VERSE_ORDER_DATABASE.length}) + Trivia Venezuela (${VENEZUELA_QUESTIONS_DATABASE.length}) + Trivia Chile (${CHILE_QUESTIONS_DATABASE.length}) [separados]...`);
     this.renderAvatarSelector();
     this.setupPhoneVisibilityResume();
     this.loadCustomQuestionnaires();
@@ -139,12 +141,14 @@ class WiseSheepApp {
 
   getModuleDatabase(mod = this.activeModule) {
     if (mod === 'VENEZUELA') return VENEZUELA_QUESTIONS_DATABASE;
+    if (mod === 'CHILE') return CHILE_QUESTIONS_DATABASE;
     if (mod === 'VERSE_ORDER') return VERSE_ORDER_DATABASE;
     return QUESTIONS_DATABASE;
   }
 
   getModuleLevels(mod = this.activeModule) {
     if (mod === 'VENEZUELA') return VENEZUELA_LEVELS;
+    if (mod === 'CHILE') return CHILE_LEVELS;
     if (mod === 'VERSE_ORDER') return VERSE_ORDER_LEVELS;
     return QUESTION_LEVELS;
   }
@@ -152,11 +156,12 @@ class WiseSheepApp {
   selectGameModule(mod, silent = false) {
     if (!silent) sounds.playClick();
     const prevModule = this.activeModule;
-    this.activeModule = (mod === 'VENEZUELA' || mod === 'VERSE_ORDER') ? mod : 'BIBLE';
+    this.activeModule = (mod === 'VENEZUELA' || mod === 'CHILE' || mod === 'VERSE_ORDER') ? mod : 'BIBLE';
 
     const btnBible = document.getElementById('module-btn-BIBLE');
     const btnVerse = document.getElementById('module-btn-VERSE_ORDER');
     const btnVzla = document.getElementById('module-btn-VENEZUELA');
+    const btnChile = document.getElementById('module-btn-CHILE');
     const noteEl = document.getElementById('setup-module-note');
     const diffGrid = document.getElementById('setup-diff-grid');
     const emojiBtn = document.getElementById('diff-btn-EMOJI');
@@ -168,12 +173,26 @@ class WiseSheepApp {
     if (btnBible) btnBible.className = inactiveCls;
     if (btnVerse) btnVerse.className = inactiveCls;
     if (btnVzla) btnVzla.className = inactiveCls;
+    if (btnChile) btnChile.className = inactiveCls;
 
     if (this.activeModule === 'VENEZUELA') {
       if (btnVzla) btnVzla.className = 'cursor-pointer border-2 border-yellow-400 bg-gradient-to-r from-yellow-500/20 via-blue-800/40 to-red-600/25 rounded-2xl p-3.5 flex items-center gap-3 text-left transition shadow-lg';
       if (noteEl) {
         noteEl.className = 'mt-2 text-[11px] text-amber-200 bg-yellow-950/40 border border-yellow-500/40 rounded-xl px-3 py-1.5 flex items-center gap-2';
-        noteEl.innerHTML = '<span>🇻🇪</span><span>Módulo activo: <strong>Trivia Venezuela</strong> (solo modismos, jerga, comida, cultura y emojis de Venezuela — <strong>100% aparte de la Biblia</strong>).</span>';
+        noteEl.innerHTML = '<span>🇻🇪</span><span>Módulo activo: <strong>Trivia Venezuela</strong> (solo modismos, jerga, comida, cultura y emojis de Venezuela — <strong>100% aparte de la Biblia y Chile</strong>).</span>';
+      }
+      emojiBtn?.classList.remove('hidden');
+      customWrap?.classList.remove('hidden');
+      verseOpts?.classList.add('hidden');
+      if (diffGrid) diffGrid.className = 'grid grid-cols-2 sm:grid-cols-5 gap-2';
+      if (!silent && prevModule === 'VERSE_ORDER' && timeLimitEl && parseInt(timeLimitEl.value) >= 45) {
+        timeLimitEl.value = '20';
+      }
+    } else if (this.activeModule === 'CHILE') {
+      if (btnChile) btnChile.className = 'cursor-pointer border-2 border-sky-400 bg-gradient-to-r from-blue-700/45 via-slate-900/80 to-red-600/35 rounded-2xl p-3.5 flex items-center gap-3 text-left transition shadow-lg';
+      if (noteEl) {
+        noteEl.className = 'mt-2 text-[11px] text-sky-200 bg-blue-950/50 border border-sky-400/50 rounded-xl px-3 py-1.5 flex items-center gap-2';
+        noteEl.innerHTML = '<span>🇨🇱</span><span>Módulo activo: <strong>Trivia Chile</strong> (solo chilenismos, comida, geografía, historia, cultura pop y emojis de Chile — <strong>100% aparte de la Biblia y Venezuela</strong>).</span>';
       }
       emojiBtn?.classList.remove('hidden');
       customWrap?.classList.remove('hidden');
@@ -199,7 +218,7 @@ class WiseSheepApp {
       if (btnBible) btnBible.className = 'cursor-pointer border-2 border-amber-400 bg-indigo-950/60 rounded-2xl p-3.5 flex items-center gap-3 text-left transition shadow-lg';
       if (noteEl) {
         noteEl.className = 'mt-2 text-[11px] text-indigo-200 bg-indigo-950/40 border border-indigo-500/30 rounded-xl px-3 py-1.5 flex items-center gap-2';
-        noteEl.innerHTML = '<span>🔒</span><span>Módulo activo: <strong>Trivia Bíblica</strong> (solo preguntas de la Biblia, nunca mezcladas con Venezuela).</span>';
+        noteEl.innerHTML = '<span>🔒</span><span>Módulo activo: <strong>Trivia Bíblica</strong> (solo preguntas de la Biblia, nunca mezcladas con Venezuela ni Chile).</span>';
       }
       emojiBtn?.classList.remove('hidden');
       customWrap?.classList.remove('hidden');
@@ -227,6 +246,11 @@ class WiseSheepApp {
       setText('setup-label-medium', '🥁 Criollo');
       setText('setup-label-hard', '🇻🇪 Puro');
       setText('setup-label-emoji', '😎 Emojis 🇻🇪');
+    } else if (this.activeModule === 'CHILE') {
+      setText('setup-label-easy', '🥟 Cachai');
+      setText('setup-label-medium', '🎸 Dieciochero');
+      setText('setup-label-hard', '🇨🇱 Puro');
+      setText('setup-label-emoji', '😎 Emojis 🇨🇱');
     } else if (this.activeModule === 'VERSE_ORDER') {
       setText('setup-label-easy', '🌱 Semilla');
       setText('setup-label-medium', '📜 Discípulo');
@@ -256,6 +280,7 @@ class WiseSheepApp {
   updateQuestionCountBadges() {
     const bibleTotal = QUESTIONS_DATABASE.length;
     const vzlaTotal = VENEZUELA_QUESTIONS_DATABASE.length;
+    const chileTotal = CHILE_QUESTIONS_DATABASE.length;
     const verseTotal = VERSE_ORDER_DATABASE.length;
 
     const setText = (id, val) => {
@@ -263,16 +288,19 @@ class WiseSheepApp {
       if (el) el.innerText = val;
     };
 
-    setText('header-q-count', `${bibleTotal + vzlaTotal + verseTotal}`);
+    setText('header-q-count', `${bibleTotal + vzlaTotal + chileTotal + verseTotal}`);
     setText('home-vzla-count', `${vzlaTotal}`);
+    setText('home-chile-count', `${chileTotal}`);
     setText('home-verse-order-count', `${verseTotal}`);
     setText('home-charades-count', `${this.charades.getTotalCardsCount()}`);
     setText('setup-mod-bible-count', `${bibleTotal}`);
     setText('setup-mod-verse-count', `${verseTotal}`);
     setText('setup-mod-vzla-count', `${vzlaTotal}`);
+    setText('setup-mod-chile-count', `${chileTotal}`);
     setText('bank-mod-bible-count', `${bibleTotal}`);
     setText('bank-mod-verse-count', `${verseTotal}`);
     setText('bank-mod-vzla-count', `${vzlaTotal}`);
+    setText('bank-mod-chile-count', `${chileTotal}`);
 
     // Refrescar contadores de los botones según módulos activos
     this.updateBankModalCounts();
@@ -297,6 +325,14 @@ class WiseSheepApp {
       setText('qtab-label-easy', '🫓 Panita');
       setText('qtab-label-medium', '🥁 Criollo');
       setText('qtab-label-hard', '🇻🇪 Venezolano Puro');
+      document.getElementById('qfilter-EMOJI')?.classList.remove('hidden');
+      document.getElementById('qfilter-CUSTOM')?.classList.remove('hidden');
+    } else if (this.modalBankModule === 'CHILE') {
+      setText('modal-q-title-icon', '🇨🇱');
+      setText('modal-q-title-text', 'Banco Módulo Chile');
+      setText('qtab-label-easy', '🥟 Cachai');
+      setText('qtab-label-medium', '🎸 Dieciochero');
+      setText('qtab-label-hard', '🇨🇱 Chileno Puro');
       document.getElementById('qfilter-EMOJI')?.classList.remove('hidden');
       document.getElementById('qfilter-CUSTOM')?.classList.remove('hidden');
     } else if (this.modalBankModule === 'VERSE_ORDER') {
@@ -489,7 +525,7 @@ class WiseSheepApp {
     sounds.playClick();
     this.isHost = true;
     this.switchView('view-host-setup');
-    if (moduleOverride === 'BIBLE' || moduleOverride === 'VENEZUELA' || moduleOverride === 'VERSE_ORDER') {
+    if (moduleOverride === 'BIBLE' || moduleOverride === 'VENEZUELA' || moduleOverride === 'CHILE' || moduleOverride === 'VERSE_ORDER') {
       this.selectGameModule(moduleOverride, true);
     } else {
       this.selectGameModule(this.activeModule, true);
@@ -782,6 +818,9 @@ class WiseSheepApp {
       if (this.activeModule === 'VENEZUELA') {
         lobbyModBadge.innerText = '🇻🇪 Módulo Venezuela — Cultura, Jerga y Modismos';
         lobbyModBadge.className = 'inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-gradient-to-r from-yellow-500/25 via-blue-700/40 to-red-600/30 border border-yellow-400/70 text-yellow-200';
+      } else if (this.activeModule === 'CHILE') {
+        lobbyModBadge.innerText = '🇨🇱 Módulo Chile — Cultura, Chilenismos y Tradiciones';
+        lobbyModBadge.className = 'inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-gradient-to-r from-blue-700/45 via-slate-800/80 to-red-600/35 border border-sky-400/70 text-sky-200';
       } else if (this.activeModule === 'VERSE_ORDER') {
         lobbyModBadge.innerText = '🧩 ¡Ordena el Versículo! — Citas Bíblicas RVR1960';
         lobbyModBadge.className = 'inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-gradient-to-r from-emerald-600/30 via-teal-700/40 to-cyan-700/30 border border-emerald-400/70 text-emerald-200';
@@ -975,7 +1014,9 @@ class WiseSheepApp {
       } else if (this.customQuestionnaires.length > 0 && this.customQuestionnaires[0].questions.length > 0) {
         pool = [...this.customQuestionnaires[0].questions];
       } else {
-        const modLabel = this.activeModule === 'VENEZUELA' ? 'del Módulo Venezuela' : 'bíblicas generales';
+        const modLabel = this.activeModule === 'VENEZUELA'
+          ? 'del Módulo Venezuela'
+          : (this.activeModule === 'CHILE' ? 'del Módulo Chile' : 'bíblicas generales');
         alert(`No se encontraron preguntas en tu cuestionario personal. Usaremos preguntas ${modLabel}.`);
         pool = [...moduleDb];
       }
@@ -1361,7 +1402,9 @@ class WiseSheepApp {
     document.getElementById('game-q-counter').innerText = `Ronda ${currentRound} de ${this.totalRounds} • ${isVerseOrder ? 'Versículo' : 'Pregunta'} ${questionInRound}/${this.questionsPerRound}`;
     const defaultCat = this.activeModule === 'VENEZUELA'
       ? '🇻🇪 Trivia Venezuela'
-      : (isVerseOrder ? '🧩 Ordena el Versículo' : 'Trivia Bíblica');
+      : (this.activeModule === 'CHILE'
+        ? '🇨🇱 Trivia Chile'
+        : (isVerseOrder ? '🧩 Ordena el Versículo' : 'Trivia Bíblica'));
     document.getElementById('game-q-category').innerText = `${q.category || q.customCategory || defaultCat} (${isVerseOrder ? 'V' : 'P'}${index + 1}/${this.activeQuestions.length})`;
     document.getElementById('host-answers-count').innerText = '0';
     document.getElementById('host-total-players-count').innerText = Object.keys(this.players).length;
@@ -1377,6 +1420,9 @@ class WiseSheepApp {
       if (this.activeModule === 'VENEZUELA') {
         badgeEl.innerText = `🇻🇪 ${lvlInfo.badge} ${lvlInfo.name}`;
         badgeEl.className = 'bg-yellow-500/20 text-yellow-200 border border-yellow-400/50 px-3 py-1 rounded-xl text-xs font-bold';
+      } else if (this.activeModule === 'CHILE') {
+        badgeEl.innerText = `🇨🇱 ${lvlInfo.badge} ${lvlInfo.name}`;
+        badgeEl.className = 'bg-sky-500/20 text-sky-200 border border-red-400/50 px-3 py-1 rounded-xl text-xs font-bold';
       } else if (isVerseOrder) {
         badgeEl.innerText = `🧩 ${lvlInfo.badge} ${lvlInfo.name}`;
         badgeEl.className = 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/50 px-3 py-1 rounded-xl text-xs font-bold';
@@ -1808,11 +1854,12 @@ class WiseSheepApp {
     const explText = document.getElementById('host-explanation-text');
     if (explBox && explVerse && explText) {
       const isVzla = this.activeModule === 'VENEZUELA' || q.module === 'VENEZUELA';
-      if (explIcon) explIcon.innerText = isVerseOrder ? '🧩' : (isVzla ? '🇻🇪' : '📖');
-      explVerse.innerText = q.verse || (isVzla ? 'Dato Venezolano' : 'Cita Bíblica');
+      const isChile = this.activeModule === 'CHILE' || q.module === 'CHILE';
+      if (explIcon) explIcon.innerText = isVerseOrder ? '🧩' : (isVzla ? '🇻🇪' : (isChile ? '🇨🇱' : '📖'));
+      explVerse.innerText = q.verse || (isVzla ? 'Dato Venezolano' : (isChile ? 'Dato Chileno' : 'Cita Bíblica'));
       explText.innerText = isVerseOrder
         ? `"${q.fullText}" — ${q.explanation || 'Versículo bíblico Reina-Valera 1960.'}`
-        : (q.explanation || (isVzla ? 'Dato cultural de Venezuela.' : 'Respuesta verificada en las Escrituras.'));
+        : (q.explanation || (isVzla ? 'Dato cultural de Venezuela.' : (isChile ? 'Dato cultural de Chile.' : 'Respuesta verificada en las Escrituras.')));
       explBox.classList.remove('hidden');
     }
 
@@ -1891,7 +1938,9 @@ class WiseSheepApp {
           ? 'preguntas personalizadas'
           : (this.activeModule === 'VENEZUELA'
             ? 'preguntas de Venezuela'
-            : (isVerseMod ? 'versículos bíblicos ordenados' : 'preguntas bíblicas'));
+            : (this.activeModule === 'CHILE'
+              ? 'preguntas de Chile'
+              : (isVerseMod ? 'versículos bíblicos ordenados' : 'preguntas bíblicas')));
         titleEl.innerHTML = `<span>🏆</span> TABLA FINAL (Completadas ${this.totalRounds} Rondas)`;
         subtitleEl.innerText = `¡Se han jugado todas las ${this.totalRounds} rondas seleccionadas (${this.activeQuestions.length} ${modQuestionsLabel} en total)!`;
       } else if (isLastQuestionOfRound) {
@@ -2058,9 +2107,11 @@ class WiseSheepApp {
     if (mainTitle) {
       mainTitle.innerText = this.activeModule === 'VENEZUELA'
         ? `¡VICTORIA CRIOLLA TRAS ${this.totalRounds} RONDAS! 🇻🇪🎉`
-        : (this.activeModule === 'VERSE_ORDER'
-          ? `¡MAESTROS DE LA PALABRA TRAS ${this.totalRounds} RONDAS! 🧩🎉`
-          : `¡VICTORIA TRAS ${this.totalRounds} RONDAS! 🎉`);
+        : (this.activeModule === 'CHILE'
+          ? `¡VICTORIA CHILENA TRAS ${this.totalRounds} RONDAS! 🇨🇱🎉`
+          : (this.activeModule === 'VERSE_ORDER'
+            ? `¡MAESTROS DE LA PALABRA TRAS ${this.totalRounds} RONDAS! 🧩🎉`
+            : `¡VICTORIA TRAS ${this.totalRounds} RONDAS! 🎉`));
     }
 
     if (window.confetti) {
@@ -2131,7 +2182,9 @@ class WiseSheepApp {
       if (winText) {
         winText.innerText = this.activeModule === 'VENEZUELA'
           ? '¡Felicitaciones a los más criollos y conocedores de Venezuela! 🇻🇪'
-          : '¡Felicitaciones a los más sabios de las Escrituras!';
+          : (this.activeModule === 'CHILE'
+            ? '¡Felicitaciones a los más chilenos y conocedores de Chile! 🇨🇱'
+            : '¡Felicitaciones a los más sabios de las Escrituras!');
       }
     }
 
@@ -2237,12 +2290,13 @@ class WiseSheepApp {
     document.getElementById('modal-launch-poll')?.classList.remove('hidden');
     const bibleDefault = '¿Quién es el compañero más espiritual del grupo?';
     const vzlaDefault = '🇻🇪 ¿Quién es el más criollo / venezolano de todo el grupo?';
-    if (this.activeModule === 'VENEZUELA') {
-      if (this.pollQueue.length === 0 || (this.pollQueue.length === 1 && this.pollQueue[0] === bibleDefault)) {
-        this.pollQueue = [vzlaDefault];
-      }
-    } else if (this.pollQueue.length === 0 || (this.pollQueue.length === 1 && this.pollQueue[0] === vzlaDefault)) {
-      this.pollQueue = [bibleDefault];
+    const chileDefault = '🇨🇱 ¿Quién es el más chileno / dieciochero de todo el grupo?';
+    const defaultSet = new Set([bibleDefault, vzlaDefault, chileDefault]);
+    const isDefaultQueue = this.pollQueue.length === 0 || (this.pollQueue.length === 1 && defaultSet.has(this.pollQueue[0]));
+    if (isDefaultQueue) {
+      if (this.activeModule === 'VENEZUELA') this.pollQueue = [vzlaDefault];
+      else if (this.activeModule === 'CHILE') this.pollQueue = [chileDefault];
+      else this.pollQueue = [bibleDefault];
     }
     this.renderPollQueueList();
   }
@@ -3031,6 +3085,9 @@ class WiseSheepApp {
         if (roomData.module === 'VENEZUELA') {
           pLobbyBadge.innerText = '🇻🇪 Módulo Venezuela';
           pLobbyBadge.className = 'inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-yellow-500/20 border border-yellow-400/60 text-yellow-200';
+        } else if (roomData.module === 'CHILE') {
+          pLobbyBadge.innerText = '🇨🇱 Módulo Chile';
+          pLobbyBadge.className = 'inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-blue-600/25 border border-red-400/60 text-sky-200';
         } else if (roomData.module === 'VERSE_ORDER') {
           pLobbyBadge.innerText = '🧩 ¡Ordena el Versículo!';
           pLobbyBadge.className = 'inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/60 text-emerald-200';
@@ -3240,9 +3297,12 @@ class WiseSheepApp {
         if (isVerseOrder && roomData.correctVerseText) {
           document.getElementById('player-state-desc').innerText = `0 puntos • ${roomData.verse || ''}: "${roomData.correctVerseText}"`;
         } else {
-          document.getElementById('player-state-desc').innerText = (roomData.module === 'VENEZUELA' || this.currentRoomModule === 'VENEZUELA')
+          const activeMod = roomData.module || this.currentRoomModule;
+          document.getElementById('player-state-desc').innerText = activeMod === 'VENEZUELA'
             ? '0 puntos • Mira la pantalla principal para ver la respuesta correcta y el dato venezolano 🇻🇪.'
-            : '0 puntos • Mira la pantalla principal para ver la respuesta correcta y la cita bíblica.';
+            : (activeMod === 'CHILE'
+              ? '0 puntos • Mira la pantalla principal para ver la respuesta correcta y el dato chileno 🇨🇱.'
+              : '0 puntos • Mira la pantalla principal para ver la respuesta correcta y la cita bíblica.');
         }
       }
 
@@ -3324,13 +3384,14 @@ class WiseSheepApp {
 
     const podSubtitle = document.getElementById('player-podium-subtitle');
     if (podSubtitle) {
-      const isVzla = roomData.module === 'VENEZUELA' || this.currentRoomModule === 'VENEZUELA';
-      const isVerseMod = roomData.module === 'VERSE_ORDER' || this.currentRoomModule === 'VERSE_ORDER';
-      podSubtitle.innerText = isVzla
+      const activeMod = roomData.module || this.currentRoomModule;
+      podSubtitle.innerText = activeMod === 'VENEZUELA'
         ? '¡Gracias por disfrutar el Módulo Venezuela con tus panas! 🇻🇪'
-        : (isVerseMod
-          ? '¡Gracias por ordenar y atesorar la Palabra de Dios! 🧩📖'
-          : 'Gracias por jugar y aprender de las Escrituras');
+        : (activeMod === 'CHILE'
+          ? '¡Gracias por disfrutar el Módulo Chile con los cabros! 🇨🇱'
+          : (activeMod === 'VERSE_ORDER'
+            ? '¡Gracias por ordenar y atesorar la Palabra de Dios! 🧩📖'
+            : 'Gracias por jugar y aprender de las Escrituras'));
     }
 
     const leaderboard = roomData.leaderboard || [];
@@ -3588,7 +3649,7 @@ class WiseSheepApp {
     this.questionsRenderLimit = 80;
     const searchInput = document.getElementById('qsearch-input');
     if (searchInput) searchInput.value = '';
-    const targetMod = (moduleOverride === 'BIBLE' || moduleOverride === 'VENEZUELA' || moduleOverride === 'VERSE_ORDER')
+    const targetMod = (moduleOverride === 'BIBLE' || moduleOverride === 'VENEZUELA' || moduleOverride === 'CHILE' || moduleOverride === 'VERSE_ORDER')
       ? moduleOverride
       : this.activeModule;
     this.selectBankModule(targetMod, true);
@@ -3596,18 +3657,22 @@ class WiseSheepApp {
 
   selectBankModule(mod, silent = false) {
     if (!silent) sounds.playClick();
-    this.modalBankModule = (mod === 'VENEZUELA' || mod === 'VERSE_ORDER') ? mod : 'BIBLE';
+    this.modalBankModule = (mod === 'VENEZUELA' || mod === 'CHILE' || mod === 'VERSE_ORDER') ? mod : 'BIBLE';
 
     const btnBible = document.getElementById('bank-mod-BIBLE');
     const btnVerse = document.getElementById('bank-mod-VERSE_ORDER');
     const btnVzla = document.getElementById('bank-mod-VENEZUELA');
+    const btnChile = document.getElementById('bank-mod-CHILE');
     const inactiveBank = 'px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-extrabold flex items-center justify-center gap-1 border border-slate-700 transition';
     if (btnBible) btnBible.className = inactiveBank;
     if (btnVerse) btnVerse.className = inactiveBank;
     if (btnVzla) btnVzla.className = inactiveBank;
+    if (btnChile) btnChile.className = inactiveBank;
 
     if (this.modalBankModule === 'VENEZUELA') {
       if (btnVzla) btnVzla.className = 'px-2.5 py-2 rounded-xl bg-gradient-to-r from-yellow-500 via-blue-600 to-red-600 text-white font-extrabold flex items-center justify-center gap-1 border border-yellow-300/70 shadow transition';
+    } else if (this.modalBankModule === 'CHILE') {
+      if (btnChile) btnChile.className = 'px-2.5 py-2 rounded-xl bg-gradient-to-r from-blue-600 via-sky-600 to-red-600 text-white font-extrabold flex items-center justify-center gap-1 border border-sky-300/70 shadow transition';
     } else if (this.modalBankModule === 'VERSE_ORDER') {
       if (btnVerse) btnVerse.className = 'px-2.5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-extrabold flex items-center justify-center gap-1 border border-emerald-300/70 shadow transition';
     } else {
@@ -3664,6 +3729,7 @@ class WiseSheepApp {
     const activeBankDb = this.getModuleDatabase(this.modalBankModule);
     const activeBankLevels = this.getModuleLevels(this.modalBankModule);
     const isVzlaBank = this.modalBankModule === 'VENEZUELA';
+    const isChileBank = this.modalBankModule === 'CHILE';
     const isVerseBank = this.modalBankModule === 'VERSE_ORDER';
 
     let baseItems = [];
@@ -3747,12 +3813,12 @@ class WiseSheepApp {
       const lvl = isCustom
         ? { name: `⭐ ${q.customCategory || 'Personal'}`, badge: '⭐' }
         : (activeBankLevels[q.level] || activeBankLevels.EASY);
-      const infoIcon = isCustom ? '⭐' : (isVzlaBank ? '🇻🇪' : '📖');
+      const infoIcon = isCustom ? '⭐' : (isVzlaBank ? '🇻🇪' : (isChileBank ? '🇨🇱' : '📖'));
 
       return `
-        <div class="bg-slate-800/80 border ${isCustom ? 'border-purple-500/40' : isEmoji ? 'border-amber-500/40' : isVzlaBank ? 'border-yellow-500/30' : 'border-slate-700/80'} rounded-2xl p-4 text-xs shadow">
+        <div class="bg-slate-800/80 border ${isCustom ? 'border-purple-500/40' : isEmoji ? 'border-amber-500/40' : isVzlaBank ? 'border-yellow-500/30' : isChileBank ? 'border-sky-500/35' : 'border-slate-700/80'} rounded-2xl p-4 text-xs shadow">
           <div class="flex items-center justify-between mb-2 gap-2">
-            <span class="${isCustom ? 'bg-purple-900/80 text-purple-200' : isEmoji ? 'bg-amber-900/70 text-amber-200' : isVzlaBank ? 'bg-blue-950/90 text-yellow-300 border border-yellow-500/30' : 'bg-slate-700 text-cyan-300'} font-bold px-2 py-0.5 rounded">
+            <span class="${isCustom ? 'bg-purple-900/80 text-purple-200' : isEmoji ? 'bg-amber-900/70 text-amber-200' : isVzlaBank ? 'bg-blue-950/90 text-yellow-300 border border-yellow-500/30' : isChileBank ? 'bg-blue-950/90 text-sky-200 border border-red-400/40' : 'bg-slate-700 text-cyan-300'} font-bold px-2 py-0.5 rounded">
               #${idx + 1} - ${isEmoji ? '😎 ' : ''}${q.category || q.customCategory}
             </span>
             <span class="${isCustom ? 'text-purple-300 font-bold' : 'text-amber-300 font-semibold'} shrink-0">

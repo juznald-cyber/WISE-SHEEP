@@ -257,6 +257,8 @@ export class CharadesGame {
       this.selectedCategories = new Set(['BIBLIA']);
     } else if (preset === 'VENEZUELA') {
       this.selectedCategories = new Set(['VENEZUELA']);
+    } else if (preset === 'CHILE') {
+      this.selectedCategories = new Set(['CHILE']);
     } else if (preset === 'FAMILY') {
       this.selectedCategories = new Set(['NAVIDAD', 'ANIMALES', 'COMIDA', 'OBJETOS', 'LUGARES', 'TRANSPORTES', 'FIESTAS', 'EMOCIONES', 'PERSONAJES']);
     } else if (preset === 'NONE') {

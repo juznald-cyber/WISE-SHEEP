@@ -240,6 +240,23 @@
           <span class="text-amber-300 font-black text-lg shrink-0">➡️</span>
         </button>
 
+        <!-- Acceso Directo al Módulo Aparte de Chile -->
+        <button onclick="app.startHostSetup('CHILE')" class="w-full btn-3d bg-gradient-to-r from-blue-700/40 via-slate-800/75 to-red-600/35 hover:from-blue-600/50 hover:via-slate-800/85 hover:to-red-500/45 border-2 border-sky-400/70 p-3.5 sm:p-4 rounded-2xl flex items-center justify-between text-left gap-3 group shadow-lg">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="text-3xl sm:text-4xl group-hover:scale-110 transition-transform shrink-0">🇨🇱</span>
+            <div class="min-w-0">
+              <div class="font-extrabold text-sm sm:text-base text-white flex items-center gap-2 flex-wrap">
+                <span>Módulo Aparte: ¡Trivia Chile!</span>
+                <span class="text-[10px] bg-sky-400 text-slate-950 font-black px-2 py-0.5 rounded-full uppercase">Nuevo</span>
+              </div>
+              <div class="text-[11px] sm:text-xs text-slate-200/90 mt-0.5">
+                <span id="home-chile-count">540</span> preguntas de chilenismos, comida, geografía, cultura y emojis • <strong>100% aparte de la Biblia</strong>
+              </div>
+            </div>
+          </div>
+          <span class="text-sky-300 font-black text-lg shrink-0">➡️</span>
+        </button>
+
         <!-- Acceso Directo a Nueva Modalidad Grupal: ¡Adivina la Palabra o Acción! (Mímica y Pistas) -->
         <button onclick="app.openCharadesSetup()" class="w-full btn-3d bg-gradient-to-r from-fuchsia-600/30 via-pink-600/30 to-amber-500/25 hover:from-fuchsia-600/45 hover:via-pink-600/45 hover:to-amber-500/40 border-2 border-pink-400/70 p-3.5 sm:p-4 rounded-2xl flex items-center justify-between text-left gap-3 group shadow-lg">
           <div class="flex items-center gap-3 min-w-0">
@@ -247,10 +264,10 @@
             <div class="min-w-0">
               <div class="font-extrabold text-sm sm:text-base text-white flex items-center gap-2 flex-wrap">
                 <span>¡Adivina en Equipo! (Mímica y Pistas)</span>
-                <span class="text-[10px] bg-pink-400 text-slate-950 font-black px-2 py-0.5 rounded-full uppercase">Nuevo</span>
+                <span class="text-[10px] bg-pink-400 text-slate-950 font-black px-2 py-0.5 rounded-full uppercase">Grupal</span>
               </div>
               <div class="text-[11px] sm:text-xs text-slate-200/90 mt-0.5">
-                <span id="home-charades-count">1044</span> tarjetas cortas en <strong>17 categorías</strong> (🎄 Navidad, Música, Trabajo, Deportes, Cine, Biblia, Venezuela y más) • Fácil a Difícil
+                <span id="home-charades-count">1106</span> tarjetas cortas en <strong>18 categorías</strong> (🎄 Navidad, Biblia, Venezuela, 🇨🇱 Chile, Cine, Deportes y más) • Fácil a Difícil
               </div>
             </div>
           </div>
@@ -274,6 +291,9 @@
         <span class="flex items-center gap-1.5 bg-slate-900 px-3 py-1.5 rounded-full border border-slate-800">
           <span>🇻🇪</span> Módulo Venezuela (Aparte)
         </span>
+        <span class="flex items-center gap-1.5 bg-slate-900 px-3 py-1.5 rounded-full border border-slate-800">
+          <span>🇨🇱</span> Módulo Chile (Aparte)
+        </span>
       </div>
     </section>
 
@@ -290,10 +310,10 @@
         </div>
 
         <div class="space-y-6">
-          <!-- Selector de Módulo Independiente (Biblia vs Ordena el Versículo vs Venezuela) -->
+          <!-- Selector de Módulo Independiente (Biblia vs Ordena el Versículo vs Venezuela vs Chile) -->
           <div>
             <label class="block text-sm font-semibold text-slate-300 mb-2">Módulo de Juego (Independientes — nunca se mezclan):</label>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <button type="button" id="module-btn-BIBLE" onclick="app.selectGameModule('BIBLE')" class="cursor-pointer border-2 border-amber-400 bg-indigo-950/60 rounded-2xl p-3.5 flex items-center gap-3 text-left transition shadow-lg">
                 <span class="text-3xl shrink-0">📖</span>
                 <div class="min-w-0">
@@ -307,7 +327,7 @@
                 <div class="min-w-0">
                   <div class="font-extrabold text-white text-sm flex items-center gap-1.5 flex-wrap">
                     <span>Ordena el Versículo</span>
-                    <span class="text-[9px] bg-emerald-400 text-slate-950 font-black px-1.5 py-0.5 rounded uppercase">Nuevo</span>
+                    <span class="text-[9px] bg-emerald-400 text-slate-950 font-black px-1.5 py-0.5 rounded uppercase">Citas</span>
                   </div>
                   <div class="text-[11px] text-slate-400"><span id="setup-mod-verse-count">120</span> citas desordenadas</div>
                 </div>
@@ -323,10 +343,21 @@
                   <div class="text-[11px] text-slate-400"><span id="setup-mod-vzla-count">575</span> modismos y cultura</div>
                 </div>
               </button>
+
+              <button type="button" id="module-btn-CHILE" onclick="app.selectGameModule('CHILE')" class="cursor-pointer border-2 border-slate-800 bg-slate-900 hover:border-sky-400/60 rounded-2xl p-3.5 flex items-center gap-3 text-left transition">
+                <span class="text-3xl shrink-0">🇨🇱</span>
+                <div class="min-w-0">
+                  <div class="font-extrabold text-white text-sm flex items-center gap-1.5 flex-wrap">
+                    <span>Trivia Chile</span>
+                    <span class="text-[9px] bg-sky-400 text-slate-950 font-black px-1.5 py-0.5 rounded uppercase">Nuevo</span>
+                  </div>
+                  <div class="text-[11px] text-slate-400"><span id="setup-mod-chile-count">540</span> chilenismos y cultura</div>
+                </div>
+              </button>
             </div>
             <div id="setup-module-note" class="mt-2 text-[11px] text-indigo-200 bg-indigo-950/40 border border-indigo-500/30 rounded-xl px-3 py-1.5 flex items-center gap-2">
               <span>🔒</span>
-              <span>Módulo activo: <strong>Trivia Bíblica</strong> (solo preguntas de la Biblia, nunca mezcladas con Venezuela).</span>
+              <span>Módulo activo: <strong>Trivia Bíblica</strong> (solo preguntas de la Biblia, nunca mezcladas con Venezuela ni Chile).</span>
             </div>
           </div>
 
@@ -1260,11 +1291,12 @@
               <span id="ch-selected-cats-badge" class="text-[11px] font-bold text-cyan-300">17 de 17 categorías • 874 tarjetas</span>
             </div>
             <div class="flex flex-wrap gap-1.5 text-[11px]">
-              <button type="button" onclick="app.charades.applyCategoryPreset('ALL')" class="px-2.5 py-1 rounded-lg bg-cyan-600/30 hover:bg-cyan-600/50 text-cyan-200 border border-cyan-500/40 font-bold">🎲 Todas (17)</button>
+              <button type="button" onclick="app.charades.applyCategoryPreset('ALL')" class="px-2.5 py-1 rounded-lg bg-cyan-600/30 hover:bg-cyan-600/50 text-cyan-200 border border-cyan-500/40 font-bold">🎲 Todas (18)</button>
               <button type="button" onclick="app.charades.applyCategoryPreset('NAVIDAD')" class="px-2.5 py-1 rounded-lg bg-red-600/35 hover:bg-red-600/55 text-red-100 border border-red-400/60 font-extrabold">🎄 Solo Navidad</button>
               <button type="button" onclick="app.charades.applyCategoryPreset('CLASSIC')" class="px-2.5 py-1 rounded-lg bg-pink-600/25 hover:bg-pink-600/40 text-pink-200 border border-pink-500/40 font-bold">🎉 Fiesta Clásica</button>
               <button type="button" onclick="app.charades.applyCategoryPreset('BIBLIA')" class="px-2.5 py-1 rounded-lg bg-amber-600/25 hover:bg-amber-600/40 text-amber-200 border border-amber-500/40 font-bold">📖 Solo Biblia</button>
               <button type="button" onclick="app.charades.applyCategoryPreset('VENEZUELA')" class="px-2.5 py-1 rounded-lg bg-yellow-500/20 hover:bg-yellow-500/35 text-yellow-200 border border-yellow-400/40 font-bold">🇻🇪 Venezuela</button>
+              <button type="button" onclick="app.charades.applyCategoryPreset('CHILE')" class="px-2.5 py-1 rounded-lg bg-blue-600/30 hover:bg-blue-600/45 text-sky-200 border border-sky-400/50 font-bold">🇨🇱 Chile</button>
               <button type="button" onclick="app.charades.applyCategoryPreset('FAMILY')" class="px-2.5 py-1 rounded-lg bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-200 border border-emerald-500/40 font-bold">👨‍👩‍👧‍👦 Familiar</button>
               <button type="button" onclick="app.charades.applyCategoryPreset('NONE')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 border border-slate-700 font-semibold">🧹 Limpiar</button>
             </div>
@@ -1618,6 +1650,13 @@
                   <option value="¿Quién nunca pela un bonche, parrilla o reunión de amigos?">🎉 ¿Quién nunca pela un bonche o reunión?</option>
                   <option value="¿Quién es el más venezolano puro que se sabe todas las canciones?">🎶 ¿Quién se sabe todas las canciones criollas?</option>
                 </optgroup>
+                <optgroup label="🇨🇱 Especial Chile">
+                  <option value="¿Quién prepara los mejores completos o el mejor asado dieciochero del grupo?">🌭 ¿Quién hace los mejores completos o asados?</option>
+                  <option value="¿Quién dice más chilenismos por minuto (cachai, bacán, al tiro, po)?">🇨🇱 ¿Quién usa más chilenismos?</option>
+                  <option value="¿Quién es el más bueno pa' la talla y hace reír a todo el grupo?">😂 ¿Quién es el más bueno pa' la talla?</option>
+                  <option value="¿Quién nunca falta a tomar once con marraqueta y palta?">🥑 ¿Quién es el rey o reina de la once?</option>
+                  <option value="¿Quién baila la mejor cueca en Fiestas Patrias?">💃 ¿Quién baila la mejor cueca?</option>
+                </optgroup>
               </select>
               <button type="button" onclick="app.addPresetToPollQueue()" class="btn-3d px-3 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-xl text-xs shrink-0">
                 + Agregar
@@ -1705,8 +1744,8 @@
         <button onclick="app.closeQuestionsModal()" class="text-slate-400 hover:text-white text-2xl px-2 py-1 leading-none">✕</button>
       </div>
 
-      <!-- SELECTOR DE MÓDULO INDEPENDIENTE EN EL BANCO (Biblia vs Versículos vs Venezuela) -->
-      <div class="shrink-0 px-3 sm:px-5 py-2.5 bg-slate-950/80 border-b border-slate-800 grid grid-cols-3 gap-2 text-xs">
+      <!-- SELECTOR DE MÓDULO INDEPENDIENTE EN EL BANCO (Biblia vs Versículos vs Venezuela vs Chile) -->
+      <div class="shrink-0 px-3 sm:px-5 py-2.5 bg-slate-950/80 border-b border-slate-800 grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
         <button onclick="app.selectBankModule('BIBLE')" id="bank-mod-BIBLE" class="px-2.5 py-2 rounded-xl bg-indigo-600 text-white font-extrabold flex items-center justify-center gap-1 border border-indigo-400/60 shadow transition">
           <span>📖</span> <span class="truncate">Biblia</span> (<span id="bank-mod-bible-count">1069</span>)
         </button>
@@ -1715,6 +1754,9 @@
         </button>
         <button onclick="app.selectBankModule('VENEZUELA')" id="bank-mod-VENEZUELA" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-extrabold flex items-center justify-center gap-1 border border-slate-700 transition">
           <span>🇻🇪</span> <span class="truncate">Venezuela</span> (<span id="bank-mod-vzla-count">575</span>)
+        </button>
+        <button onclick="app.selectBankModule('CHILE')" id="bank-mod-CHILE" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-extrabold flex items-center justify-center gap-1 border border-slate-700 transition">
+          <span>🇨🇱</span> <span class="truncate">Chile</span> (<span id="bank-mod-chile-count">540</span>)
         </button>
       </div>
 
@@ -1942,6 +1984,6 @@
     </div>
   </div>
 
-  <script type="module" src="./src/app.js?v=6.0"></script>
+  <script type="module" src="./src/app.js?v=7.0"></script>
 </body>
 </html>
