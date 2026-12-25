@@ -1,6 +1,45 @@
-// WISE SHEEP — Banco de Palabras y Acciones para "¡Adivina en Equipo!" (Mímica y Pistas)
+// WISE SHEEP — Banco de Palabras y Acciones Cortas para "¡Adivina en Equipo!" (Mímica y Pistas)
 // Módulo independiente por tiempo para jugar en grupos (2 a 7 equipos)
-// 1005 tarjetas únicas distribuidas en 16 categorías temáticas.
+// 1044 tarjetas cortas y únicas en 17 categorías (incluye Navidad).
+// Distribución: 536 Fáciles • 338 Intermedias • 170 Difíciles.
+
+export const CHARADES_DIFFICULTIES = {
+  EASY: {
+    id: 'EASY',
+    name: 'Fácil',
+    icon: '🌱',
+    shortDesc: '1-2 palabras súper visuales y rápidas',
+    levels: ['EASY']
+  },
+  EASY_MEDIUM: {
+    id: 'EASY_MEDIUM',
+    name: 'Fácil + Medio',
+    icon: '✨',
+    shortDesc: 'Ideal para reuniones (sin muy difíciles)',
+    levels: ['EASY', 'MEDIUM']
+  },
+  MEDIUM: {
+    id: 'MEDIUM',
+    name: 'Intermedio',
+    icon: '🔥',
+    shortDesc: 'Reto equilibrado de 2-3 palabras',
+    levels: ['MEDIUM']
+  },
+  HARD: {
+    id: 'HARD',
+    name: 'Difícil',
+    icon: '👑',
+    shortDesc: 'Para expertos en mímica y pistas',
+    levels: ['HARD']
+  },
+  ALL: {
+    id: 'ALL',
+    name: 'Todos',
+    icon: '🎲',
+    shortDesc: 'Mezcla Fácil, Medio y Difícil',
+    levels: ['EASY', 'MEDIUM', 'HARD']
+  }
+};
 
 export const CHARADES_STYLES = {
   MIME: {
@@ -62,13 +101,32 @@ export const CHARADES_ROULETTE_MODES = [
 
 export const CHARADES_CATEGORIES = [
   {
+    "id": "NAVIDAD",
+    "name": "Navidad y Año Nuevo",
+    "icon": "🎄",
+    "color": "from-red-600 via-emerald-700 to-green-600",
+    "border": "border-red-400/70",
+    "desc": "Santa, pesebre, hallacas, regalos y fiestas decembrinas",
+    "count": 70,
+    "counts": {
+      "EASY": 36,
+      "MEDIUM": 24,
+      "HARD": 10
+    }
+  },
+  {
     "id": "MUSICA",
     "name": "Música y Canciones",
     "icon": "🎵",
     "color": "from-pink-600 to-rose-600",
     "border": "border-pink-500/60",
     "desc": "Instrumentos, bailes, cantantes y conciertos",
-    "count": 65
+    "count": 62,
+    "counts": {
+      "EASY": 32,
+      "MEDIUM": 20,
+      "HARD": 10
+    }
   },
   {
     "id": "TRABAJO",
@@ -77,7 +135,12 @@ export const CHARADES_CATEGORIES = [
     "color": "from-blue-600 to-indigo-600",
     "border": "border-blue-500/60",
     "desc": "Profesiones, oficios y labores cotidianas",
-    "count": 65
+    "count": 62,
+    "counts": {
+      "EASY": 32,
+      "MEDIUM": 20,
+      "HARD": 10
+    }
   },
   {
     "id": "DEPORTES",
@@ -86,7 +149,12 @@ export const CHARADES_CATEGORIES = [
     "color": "from-emerald-600 to-green-600",
     "border": "border-emerald-500/60",
     "desc": "Deportes, jugadas épicas y juegos clásicos",
-    "count": 65
+    "count": 62,
+    "counts": {
+      "EASY": 32,
+      "MEDIUM": 20,
+      "HARD": 10
+    }
   },
   {
     "id": "CINE",
@@ -95,7 +163,12 @@ export const CHARADES_CATEGORIES = [
     "color": "from-purple-600 to-violet-600",
     "border": "border-purple-500/60",
     "desc": "Películas famosas, personajes y escenas",
-    "count": 65
+    "count": 62,
+    "counts": {
+      "EASY": 32,
+      "MEDIUM": 20,
+      "HARD": 10
+    }
   },
   {
     "id": "ACCIONES",
@@ -103,8 +176,13 @@ export const CHARADES_CATEGORIES = [
     "icon": "🏃",
     "color": "from-orange-500 to-amber-600",
     "border": "border-orange-500/60",
-    "desc": "Acciones diarias súper divertidas de actuar",
-    "count": 65
+    "desc": "Verbos y acciones cortas fáciles de actuar",
+    "count": 62,
+    "counts": {
+      "EASY": 32,
+      "MEDIUM": 20,
+      "HARD": 10
+    }
   },
   {
     "id": "ANIMALES",
@@ -113,7 +191,12 @@ export const CHARADES_CATEGORIES = [
     "color": "from-lime-600 to-emerald-600",
     "border": "border-lime-500/60",
     "desc": "Animales graciosos y fenómenos naturales",
-    "count": 65
+    "count": 62,
+    "counts": {
+      "EASY": 32,
+      "MEDIUM": 20,
+      "HARD": 10
+    }
   },
   {
     "id": "COMIDA",
@@ -122,7 +205,12 @@ export const CHARADES_CATEGORIES = [
     "color": "from-red-500 to-orange-600",
     "border": "border-red-500/60",
     "desc": "Platos, frutas, postres y acciones de cocina",
-    "count": 65
+    "count": 62,
+    "counts": {
+      "EASY": 32,
+      "MEDIUM": 20,
+      "HARD": 10
+    }
   },
   {
     "id": "BIBLIA",
@@ -131,7 +219,12 @@ export const CHARADES_CATEGORIES = [
     "color": "from-amber-500 to-yellow-600",
     "border": "border-amber-400/60",
     "desc": "Personajes, milagros e historias bíblicas",
-    "count": 65
+    "count": 62,
+    "counts": {
+      "EASY": 32,
+      "MEDIUM": 20,
+      "HARD": 10
+    }
   },
   {
     "id": "VENEZUELA",
@@ -140,7 +233,12 @@ export const CHARADES_CATEGORIES = [
     "color": "from-yellow-500 via-blue-600 to-red-600",
     "border": "border-yellow-400/60",
     "desc": "Comida, lugares, juegos y costumbres criollas",
-    "count": 65
+    "count": 62,
+    "counts": {
+      "EASY": 32,
+      "MEDIUM": 20,
+      "HARD": 10
+    }
   },
   {
     "id": "OBJETOS",
@@ -149,7 +247,12 @@ export const CHARADES_CATEGORIES = [
     "color": "from-cyan-600 to-sky-600",
     "border": "border-cyan-500/60",
     "desc": "Aparatos, electrodomésticos y objetos diarios",
-    "count": 65
+    "count": 62,
+    "counts": {
+      "EASY": 32,
+      "MEDIUM": 20,
+      "HARD": 10
+    }
   },
   {
     "id": "LUGARES",
@@ -158,16 +261,26 @@ export const CHARADES_CATEGORIES = [
     "color": "from-teal-600 to-cyan-600",
     "border": "border-teal-500/60",
     "desc": "Sitios famosos, viajes y lugares comunes",
-    "count": 60
+    "count": 60,
+    "counts": {
+      "EASY": 30,
+      "MEDIUM": 20,
+      "HARD": 10
+    }
   },
   {
     "id": "SITUACIONES",
-    "name": "Situaciones Graciosas",
+    "name": "Momentos Graciosos",
     "icon": "😂",
     "color": "from-fuchsia-600 to-pink-600",
     "border": "border-fuchsia-500/60",
-    "desc": "Momentos cómicos que a todos nos pasan",
-    "count": 65
+    "desc": "Situaciones cortas y cómicas del día a día",
+    "count": 60,
+    "counts": {
+      "EASY": 30,
+      "MEDIUM": 20,
+      "HARD": 10
+    }
   },
   {
     "id": "PERSONAJES",
@@ -176,7 +289,12 @@ export const CHARADES_CATEGORIES = [
     "color": "from-indigo-600 to-blue-700",
     "border": "border-indigo-500/60",
     "desc": "Héroes, cuentos, figuras históricas e íconos",
-    "count": 60
+    "count": 60,
+    "counts": {
+      "EASY": 30,
+      "MEDIUM": 20,
+      "HARD": 10
+    }
   },
   {
     "id": "TRANSPORTES",
@@ -185,7 +303,12 @@ export const CHARADES_CATEGORIES = [
     "color": "from-slate-600 to-zinc-700",
     "border": "border-slate-400/60",
     "desc": "Por tierra, mar, aire y espacio",
-    "count": 55
+    "count": 58,
+    "counts": {
+      "EASY": 30,
+      "MEDIUM": 18,
+      "HARD": 10
+    }
   },
   {
     "id": "FIESTAS",
@@ -194,7 +317,12 @@ export const CHARADES_CATEGORIES = [
     "color": "from-rose-500 to-amber-500",
     "border": "border-rose-400/60",
     "desc": "Celebraciones, escuela, familia y amigos",
-    "count": 60
+    "count": 58,
+    "counts": {
+      "EASY": 30,
+      "MEDIUM": 18,
+      "HARD": 10
+    }
   },
   {
     "id": "EMOCIONES",
@@ -203,6039 +331,7322 @@ export const CHARADES_CATEGORIES = [
     "color": "from-violet-600 to-fuchsia-600",
     "border": "border-violet-400/60",
     "desc": "Gestos, sentimientos, prendas y expresiones",
-    "count": 55
+    "count": 58,
+    "counts": {
+      "EASY": 30,
+      "MEDIUM": 18,
+      "HARD": 10
+    }
   }
 ];
 
 export const CHARADES_CARDS = [
   {
+    "id": "ch_navidad_1",
+    "category": "NAVIDAD",
+    "word": "Santa Claus",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
+  },
+  {
+    "id": "ch_navidad_2",
+    "category": "NAVIDAD",
+    "word": "Árbol de Navidad",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
+  },
+  {
+    "id": "ch_navidad_3",
+    "category": "NAVIDAD",
+    "word": "Regalo",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
+  },
+  {
+    "id": "ch_navidad_4",
+    "category": "NAVIDAD",
+    "word": "Nieve",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
+  },
+  {
+    "id": "ch_navidad_5",
+    "category": "NAVIDAD",
+    "word": "Muñeco de nieve",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
+  },
+  {
+    "id": "ch_navidad_6",
+    "category": "NAVIDAD",
+    "word": "Estrella",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
+  },
+  {
+    "id": "ch_navidad_7",
+    "category": "NAVIDAD",
+    "word": "Campana",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
+  },
+  {
+    "id": "ch_navidad_8",
+    "category": "NAVIDAD",
+    "word": "Vela",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
+  },
+  {
+    "id": "ch_navidad_9",
+    "category": "NAVIDAD",
+    "word": "Ángel",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
+  },
+  {
+    "id": "ch_navidad_10",
+    "category": "NAVIDAD",
+    "word": "Reno",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
+  },
+  {
+    "id": "ch_navidad_11",
+    "category": "NAVIDAD",
+    "word": "Trineo",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
+  },
+  {
+    "id": "ch_navidad_12",
+    "category": "NAVIDAD",
+    "word": "Chimenea",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
+  },
+  {
+    "id": "ch_navidad_13",
+    "category": "NAVIDAD",
+    "word": "Pesebre",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
+  },
+  {
+    "id": "ch_navidad_14",
+    "category": "NAVIDAD",
+    "word": "Reyes Magos",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
+  },
+  {
+    "id": "ch_navidad_15",
+    "category": "NAVIDAD",
+    "word": "Niño Jesús",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
+  },
+  {
+    "id": "ch_navidad_16",
+    "category": "NAVIDAD",
+    "word": "Luces navideñas",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
+  },
+  {
+    "id": "ch_navidad_17",
+    "category": "NAVIDAD",
+    "word": "Bota navideña",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
+  },
+  {
+    "id": "ch_navidad_18",
+    "category": "NAVIDAD",
+    "word": "Gorro de Santa",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
+  },
+  {
+    "id": "ch_navidad_19",
+    "category": "NAVIDAD",
+    "word": "Barba blanca",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
+  },
+  {
+    "id": "ch_navidad_20",
+    "category": "NAVIDAD",
+    "word": "Duende",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
+  },
+  {
+    "id": "ch_navidad_21",
+    "category": "NAVIDAD",
+    "word": "Hallaca",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
+  },
+  {
+    "id": "ch_navidad_22",
+    "category": "NAVIDAD",
+    "word": "Pan de jamón",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
+  },
+  {
+    "id": "ch_navidad_23",
+    "category": "NAVIDAD",
+    "word": "Gaita",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
+  },
+  {
+    "id": "ch_navidad_24",
+    "category": "NAVIDAD",
+    "word": "Villancico",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
+  },
+  {
+    "id": "ch_navidad_25",
+    "category": "NAVIDAD",
+    "word": "Brindis",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
+  },
+  {
+    "id": "ch_navidad_26",
+    "category": "NAVIDAD",
+    "word": "Abrazo",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
+  },
+  {
+    "id": "ch_navidad_27",
+    "category": "NAVIDAD",
+    "word": "Abrir regalos",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
+  },
+  {
+    "id": "ch_navidad_28",
+    "category": "NAVIDAD",
+    "word": "Envolver regalo",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
+  },
+  {
+    "id": "ch_navidad_29",
+    "category": "NAVIDAD",
+    "word": "Nochebuena",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
+  },
+  {
+    "id": "ch_navidad_30",
+    "category": "NAVIDAD",
+    "word": "Año Nuevo",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
+  },
+  {
+    "id": "ch_navidad_31",
+    "category": "NAVIDAD",
+    "word": "Fuegos artificiales",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
+  },
+  {
+    "id": "ch_navidad_32",
+    "category": "NAVIDAD",
+    "word": "Burrito sabanero",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
+  },
+  {
+    "id": "ch_navidad_33",
+    "category": "NAVIDAD",
+    "word": "Chocolate caliente",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
+  },
+  {
+    "id": "ch_navidad_34",
+    "category": "NAVIDAD",
+    "word": "Galleta",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
+  },
+  {
+    "id": "ch_navidad_35",
+    "category": "NAVIDAD",
+    "word": "Bola de nieve",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
+  },
+  {
+    "id": "ch_navidad_36",
+    "category": "NAVIDAD",
+    "word": "Frío",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
+  },
+  {
+    "id": "ch_navidad_37",
+    "category": "NAVIDAD",
+    "word": "Armar el árbol",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
+  },
+  {
+    "id": "ch_navidad_38",
+    "category": "NAVIDAD",
+    "word": "Poner la estrella",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
+  },
+  {
+    "id": "ch_navidad_39",
+    "category": "NAVIDAD",
+    "word": "Guerra de nieve",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
+  },
+  {
+    "id": "ch_navidad_40",
+    "category": "NAVIDAD",
+    "word": "Bajar por chimenea",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
+  },
+  {
+    "id": "ch_navidad_41",
+    "category": "NAVIDAD",
+    "word": "Carta a Santa",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
+  },
+  {
+    "id": "ch_navidad_42",
+    "category": "NAVIDAD",
+    "word": "Amigo secreto",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
+  },
+  {
+    "id": "ch_navidad_43",
+    "category": "NAVIDAD",
+    "word": "Cena navideña",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
+  },
+  {
+    "id": "ch_navidad_44",
+    "category": "NAVIDAD",
+    "word": "Comer 12 uvas",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
+  },
+  {
+    "id": "ch_navidad_45",
+    "category": "NAVIDAD",
+    "word": "Cuenta regresiva",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
+  },
+  {
+    "id": "ch_navidad_46",
+    "category": "NAVIDAD",
+    "word": "Estrella de Belén",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
+  },
+  {
+    "id": "ch_navidad_47",
+    "category": "NAVIDAD",
+    "word": "José y María",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
+  },
+  {
+    "id": "ch_navidad_48",
+    "category": "NAVIDAD",
+    "word": "Pastores",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
+  },
+  {
+    "id": "ch_navidad_49",
+    "category": "NAVIDAD",
+    "word": "Corona navideña",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
+  },
+  {
+    "id": "ch_navidad_50",
+    "category": "NAVIDAD",
+    "word": "Bastón de caramelo",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
+  },
+  {
+    "id": "ch_navidad_51",
+    "category": "NAVIDAD",
+    "word": "Galleta de jengibre",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
+  },
+  {
+    "id": "ch_navidad_52",
+    "category": "NAVIDAD",
+    "word": "Ponche crema",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
+  },
+  {
+    "id": "ch_navidad_53",
+    "category": "NAVIDAD",
+    "word": "Parranda navideña",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
+  },
+  {
+    "id": "ch_navidad_54",
+    "category": "NAVIDAD",
+    "word": "Cantar aguinaldos",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
+  },
+  {
+    "id": "ch_navidad_55",
+    "category": "NAVIDAD",
+    "word": "Tocar furruco",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
+  },
+  {
+    "id": "ch_navidad_56",
+    "category": "NAVIDAD",
+    "word": "Pavo horneado",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
+  },
+  {
+    "id": "ch_navidad_57",
+    "category": "NAVIDAD",
+    "word": "Estrenar ropa",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
+  },
+  {
+    "id": "ch_navidad_58",
+    "category": "NAVIDAD",
+    "word": "Foto familiar",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
+  },
+  {
+    "id": "ch_navidad_59",
+    "category": "NAVIDAD",
+    "word": "Lazo de regalo",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
+  },
+  {
+    "id": "ch_navidad_60",
+    "category": "NAVIDAD",
+    "word": "Hacer hallacas",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
+  },
+  {
+    "id": "ch_navidad_61",
+    "category": "NAVIDAD",
+    "word": "Incienso y mirra",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
+  },
+  {
+    "id": "ch_navidad_62",
+    "category": "NAVIDAD",
+    "word": "Polo Norte",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
+  },
+  {
+    "id": "ch_navidad_63",
+    "category": "NAVIDAD",
+    "word": "Muérdago",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
+  },
+  {
+    "id": "ch_navidad_64",
+    "category": "NAVIDAD",
+    "word": "El Grinch",
+    "kind": "PERSONAJE",
+    "difficulty": "HARD"
+  },
+  {
+    "id": "ch_navidad_65",
+    "category": "NAVIDAD",
+    "word": "Cascanueces",
+    "kind": "PERSONAJE",
+    "difficulty": "HARD"
+  },
+  {
+    "id": "ch_navidad_66",
+    "category": "NAVIDAD",
+    "word": "Reno Rodolfo",
+    "kind": "PERSONAJE",
+    "difficulty": "HARD"
+  },
+  {
+    "id": "ch_navidad_67",
+    "category": "NAVIDAD",
+    "word": "Misa de Gallo",
+    "kind": "ESCENA",
+    "difficulty": "HARD"
+  },
+  {
+    "id": "ch_navidad_68",
+    "category": "NAVIDAD",
+    "word": "Turrón",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
+  },
+  {
+    "id": "ch_navidad_69",
+    "category": "NAVIDAD",
+    "word": "Trineo volador",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
+  },
+  {
+    "id": "ch_navidad_70",
+    "category": "NAVIDAD",
+    "word": "Espíritu navideño",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
+  },
+  {
     "id": "ch_musica_1",
     "category": "MUSICA",
-    "word": "Tocar la batería",
-    "kind": "ACCIÓN"
+    "word": "Guitarra",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_musica_2",
     "category": "MUSICA",
-    "word": "Guitarra eléctrica",
-    "kind": "PALABRA"
+    "word": "Piano",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_musica_3",
     "category": "MUSICA",
-    "word": "Cantar en la ducha",
-    "kind": "ACCIÓN"
+    "word": "Batería",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_musica_4",
     "category": "MUSICA",
-    "word": "Director de orquesta",
-    "kind": "PERSONAJE"
+    "word": "Violín",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_musica_5",
     "category": "MUSICA",
-    "word": "Piano de cola",
-    "kind": "PALABRA"
+    "word": "Trompeta",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_musica_6",
     "category": "MUSICA",
-    "word": "Tocar el violín",
-    "kind": "ACCIÓN"
+    "word": "Flauta",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_musica_7",
     "category": "MUSICA",
-    "word": "Cantar ópera",
-    "kind": "ACCIÓN"
+    "word": "Tambor",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_musica_8",
     "category": "MUSICA",
-    "word": "Serenata con mariachi",
-    "kind": "ESCENA"
+    "word": "Maracas",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_musica_9",
     "category": "MUSICA",
-    "word": "Karaoke desafinado",
-    "kind": "ESCENA"
+    "word": "Micrófono",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_musica_10",
     "category": "MUSICA",
-    "word": "Bailar salsa",
-    "kind": "ACCIÓN"
+    "word": "Audífonos",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_musica_11",
     "category": "MUSICA",
-    "word": "Tocar la trompeta",
-    "kind": "ACCIÓN"
+    "word": "Cantar",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_musica_12",
     "category": "MUSICA",
-    "word": "DJ en una fiesta",
-    "kind": "PERSONAJE"
+    "word": "Bailar",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_musica_13",
     "category": "MUSICA",
-    "word": "Coro de iglesia",
-    "kind": "ESCENA"
+    "word": "Silbar",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_musica_14",
     "category": "MUSICA",
-    "word": "Saxofón",
-    "kind": "PALABRA"
+    "word": "Aplaudir",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_musica_15",
     "category": "MUSICA",
-    "word": "Bailar merengue",
-    "kind": "ACCIÓN"
+    "word": "Arpa",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_musica_16",
     "category": "MUSICA",
-    "word": "Tocar las maracas",
-    "kind": "ACCIÓN"
+    "word": "Saxofón",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_musica_17",
     "category": "MUSICA",
-    "word": "Micrófono con eco",
-    "kind": "PALABRA"
+    "word": "Acordeón",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_musica_18",
     "category": "MUSICA",
-    "word": "Concierto de rock",
-    "kind": "ESCENA"
+    "word": "Pandereta",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_musica_19",
     "category": "MUSICA",
-    "word": "Tocar el arpa",
-    "kind": "ACCIÓN"
+    "word": "Karaoke",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_musica_20",
     "category": "MUSICA",
-    "word": "Acordeón vallenato",
-    "kind": "PALABRA"
+    "word": "DJ",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_musica_21",
     "category": "MUSICA",
-    "word": "Tocar la flauta",
-    "kind": "ACCIÓN"
+    "word": "Coro",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_musica_22",
     "category": "MUSICA",
-    "word": "Pandereta",
-    "kind": "PALABRA"
+    "word": "Salsa",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_musica_23",
     "category": "MUSICA",
-    "word": "Banda de marcha",
-    "kind": "ESCENA"
+    "word": "Ballet",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_musica_24",
     "category": "MUSICA",
-    "word": "Reggaetón",
-    "kind": "PALABRA"
+    "word": "Rock",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_musica_25",
     "category": "MUSICA",
-    "word": "Bailar ballet",
-    "kind": "ACCIÓN"
+    "word": "Mariachi",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_musica_26",
     "category": "MUSICA",
-    "word": "Breakdance",
-    "kind": "ACCIÓN"
+    "word": "Platillos",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_musica_27",
     "category": "MUSICA",
-    "word": "Bailar tango",
-    "kind": "ACCIÓN"
+    "word": "Cantante",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_musica_28",
     "category": "MUSICA",
-    "word": "Silbar una canción",
-    "kind": "ACCIÓN"
+    "word": "Concierto",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_musica_29",
     "category": "MUSICA",
-    "word": "Chasquear los dedos al ritmo",
-    "kind": "ACCIÓN"
+    "word": "Radio",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_musica_30",
     "category": "MUSICA",
-    "word": "Audífonos a todo volumen",
-    "kind": "ESCENA"
+    "word": "Parlante",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_musica_31",
     "category": "MUSICA",
-    "word": "Tocar el bajo",
-    "kind": "ACCIÓN"
+    "word": "Teclado",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_musica_32",
     "category": "MUSICA",
-    "word": "Cantar alabanzas",
-    "kind": "ACCIÓN"
+    "word": "Merengue",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_musica_33",
     "category": "MUSICA",
-    "word": "Tambor de cuero",
-    "kind": "PALABRA"
+    "word": "Cantar en ducha",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_musica_34",
     "category": "MUSICA",
-    "word": "Triángulo musical",
-    "kind": "PALABRA"
+    "word": "Director de orquesta",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_musica_35",
     "category": "MUSICA",
-    "word": "Xilófono",
-    "kind": "PALABRA"
+    "word": "Guitarra eléctrica",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_musica_36",
     "category": "MUSICA",
-    "word": "Gaita escocesa",
-    "kind": "PALABRA"
+    "word": "Cantar ópera",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_musica_37",
     "category": "MUSICA",
-    "word": "Armónica",
-    "kind": "PALABRA"
+    "word": "Bailar tango",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_musica_38",
     "category": "MUSICA",
-    "word": "Platillos de batería",
-    "kind": "PALABRA"
+    "word": "Bailar vals",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_musica_39",
     "category": "MUSICA",
-    "word": "Bailar vals",
-    "kind": "ACCIÓN"
+    "word": "Bailar reggaetón",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_musica_40",
     "category": "MUSICA",
-    "word": "Zapateo flamenco",
-    "kind": "ACCIÓN"
+    "word": "Breakdance",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_musica_41",
     "category": "MUSICA",
-    "word": "Hacer beatbox",
-    "kind": "ACCIÓN"
+    "word": "Serenata",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_musica_42",
     "category": "MUSICA",
-    "word": "Rapear improvisando",
-    "kind": "ACCIÓN"
+    "word": "Afinar guitarra",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_musica_43",
     "category": "MUSICA",
-    "word": "Bajar el volumen rápido",
-    "kind": "ACCIÓN"
+    "word": "Tocar congas",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_musica_44",
     "category": "MUSICA",
-    "word": "Afinar una guitarra",
-    "kind": "ACCIÓN"
+    "word": "Tocar ukelele",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_musica_45",
     "category": "MUSICA",
-    "word": "Disco de vinilo",
-    "kind": "PALABRA"
+    "word": "Tocar trombón",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_musica_46",
     "category": "MUSICA",
-    "word": "Cantar cumpleaños feliz",
-    "kind": "ESCENA"
+    "word": "Armónica",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_musica_47",
     "category": "MUSICA",
-    "word": "Canción de cuna",
-    "kind": "ESCENA"
+    "word": "Xilófono",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_musica_48",
     "category": "MUSICA",
-    "word": "Cantar en un estadio lleno",
-    "kind": "ESCENA"
+    "word": "Triángulo musical",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_musica_49",
     "category": "MUSICA",
-    "word": "Bailar bachata",
-    "kind": "ACCIÓN"
+    "word": "Baile de robot",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_musica_50",
     "category": "MUSICA",
-    "word": "Bailar cumbia",
-    "kind": "ACCIÓN"
+    "word": "Banda de marcha",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_musica_51",
     "category": "MUSICA",
-    "word": "Tocar el ukelele",
-    "kind": "ACCIÓN"
+    "word": "Rapear",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_musica_52",
     "category": "MUSICA",
-    "word": "Tocar las congas",
-    "kind": "ACCIÓN"
+    "word": "Cantar alabanzas",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_musica_53",
     "category": "MUSICA",
-    "word": "Tocar el teclado",
-    "kind": "ACCIÓN"
+    "word": "Beatbox",
+    "kind": "ACCIÓN",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_musica_54",
     "category": "MUSICA",
-    "word": "Cantar a dúo",
-    "kind": "ACCIÓN"
+    "word": "Gaita escocesa",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_musica_55",
     "category": "MUSICA",
-    "word": "Pedir autógrafo a un cantante",
-    "kind": "ESCENA"
+    "word": "Disco de vinilo",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_musica_56",
     "category": "MUSICA",
-    "word": "Baile de robot",
-    "kind": "ACCIÓN"
+    "word": "Zapateo flamenco",
+    "kind": "ACCIÓN",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_musica_57",
     "category": "MUSICA",
-    "word": "Paso lunar de Michael Jackson",
-    "kind": "ACCIÓN"
+    "word": "Paso lunar",
+    "kind": "ACCIÓN",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_musica_58",
     "category": "MUSICA",
-    "word": "Aplaudir al ritmo de la música",
-    "kind": "ACCIÓN"
+    "word": "Canción de cuna",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_musica_59",
     "category": "MUSICA",
-    "word": "Olvidar la letra cantando",
-    "kind": "ESCENA"
+    "word": "Himno nacional",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_musica_60",
     "category": "MUSICA",
-    "word": "Tocar la campana",
-    "kind": "ACCIÓN"
+    "word": "Sinfonía",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_musica_61",
     "category": "MUSICA",
-    "word": "Himno nacional",
-    "kind": "PALABRA"
+    "word": "Pedir autógrafo",
+    "kind": "ACCIÓN",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_musica_62",
     "category": "MUSICA",
-    "word": "Sinfonía clásica",
-    "kind": "PALABRA"
-  },
-  {
-    "id": "ch_musica_63",
-    "category": "MUSICA",
-    "word": "Sonido de guitarra acústica",
-    "kind": "PALABRA"
-  },
-  {
-    "id": "ch_musica_64",
-    "category": "MUSICA",
-    "word": "Tocar el trombón",
-    "kind": "ACCIÓN"
-  },
-  {
-    "id": "ch_musica_65",
-    "category": "MUSICA",
-    "word": "Bailar con escoba",
-    "kind": "ESCENA"
+    "word": "Olvidar la letra",
+    "kind": "ESCENA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_trabajo_1",
     "category": "TRABAJO",
-    "word": "Bombero apagando un incendio",
-    "kind": "PERSONAJE"
+    "word": "Bombero",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_trabajo_2",
     "category": "TRABAJO",
-    "word": "Dentista revisando muelas",
-    "kind": "PERSONAJE"
+    "word": "Policía",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_trabajo_3",
     "category": "TRABAJO",
-    "word": "Cirujano en quirófano",
-    "kind": "PERSONAJE"
+    "word": "Doctor",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_trabajo_4",
     "category": "TRABAJO",
-    "word": "Chef cocinando",
-    "kind": "PERSONAJE"
+    "word": "Dentista",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_trabajo_5",
     "category": "TRABAJO",
-    "word": "Piloto de avión",
-    "kind": "PERSONAJE"
+    "word": "Chef",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_trabajo_6",
     "category": "TRABAJO",
-    "word": "Barbero afeitando",
-    "kind": "PERSONAJE"
+    "word": "Maestro",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_trabajo_7",
     "category": "TRABAJO",
-    "word": "Peluquero cortando cabello",
-    "kind": "PERSONAJE"
+    "word": "Piloto",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_trabajo_8",
     "category": "TRABAJO",
-    "word": "Mecánico debajo del carro",
-    "kind": "PERSONAJE"
+    "word": "Barbero",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_trabajo_9",
     "category": "TRABAJO",
-    "word": "Fotógrafo profesional",
-    "kind": "PERSONAJE"
+    "word": "Peluquero",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_trabajo_10",
     "category": "TRABAJO",
-    "word": "Electricista revisando cables",
-    "kind": "PERSONAJE"
+    "word": "Pintor",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_trabajo_11",
     "category": "TRABAJO",
-    "word": "Veterinario curando un perro",
-    "kind": "PERSONAJE"
+    "word": "Mecánico",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_trabajo_12",
     "category": "TRABAJO",
-    "word": "Carpintero serruchando madera",
-    "kind": "PERSONAJE"
+    "word": "Fotógrafo",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_trabajo_13",
     "category": "TRABAJO",
-    "word": "Mesero cargando bandeja",
-    "kind": "PERSONAJE"
+    "word": "Mesero",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_trabajo_14",
     "category": "TRABAJO",
-    "word": "Policía de tránsito",
-    "kind": "PERSONAJE"
+    "word": "Panadero",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_trabajo_15",
     "category": "TRABAJO",
-    "word": "Panadero amasando",
-    "kind": "PERSONAJE"
+    "word": "Carpintero",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_trabajo_16",
     "category": "TRABAJO",
-    "word": "Arquitecto viendo planos",
-    "kind": "PERSONAJE"
+    "word": "Jardinero",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_trabajo_17",
     "category": "TRABAJO",
-    "word": "Pintor de paredes",
-    "kind": "PERSONAJE"
+    "word": "Payaso",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_trabajo_18",
     "category": "TRABAJO",
-    "word": "Cajero de supermercado",
-    "kind": "PERSONAJE"
+    "word": "Mago",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_trabajo_19",
     "category": "TRABAJO",
-    "word": "Reportero de noticias",
-    "kind": "PERSONAJE"
+    "word": "Taxista",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_trabajo_20",
     "category": "TRABAJO",
-    "word": "Cartero entregando cartas",
-    "kind": "PERSONAJE"
+    "word": "Astronauta",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_trabajo_21",
     "category": "TRABAJO",
-    "word": "Maestro escribiendo en pizarra",
-    "kind": "PERSONAJE"
+    "word": "Pescador",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_trabajo_22",
     "category": "TRABAJO",
-    "word": "Juez golpeando el mazo",
-    "kind": "PERSONAJE"
+    "word": "Enfermero",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_trabajo_23",
     "category": "TRABAJO",
-    "word": "Abogado defendiendo un caso",
-    "kind": "PERSONAJE"
+    "word": "Veterinario",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_trabajo_24",
     "category": "TRABAJO",
-    "word": "Astronauta flotando",
-    "kind": "PERSONAJE"
+    "word": "Cajero",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_trabajo_25",
     "category": "TRABAJO",
-    "word": "Buzo bajo el mar",
-    "kind": "PERSONAJE"
+    "word": "Cartero",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_trabajo_26",
     "category": "TRABAJO",
-    "word": "Salvavidas en la playa",
-    "kind": "PERSONAJE"
+    "word": "Granjero",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_trabajo_27",
     "category": "TRABAJO",
-    "word": "Granjero ordeñando vacas",
-    "kind": "PERSONAJE"
+    "word": "Albañil",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_trabajo_28",
     "category": "TRABAJO",
-    "word": "Jardinero podando árboles",
-    "kind": "PERSONAJE"
+    "word": "Leñador",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_trabajo_29",
     "category": "TRABAJO",
-    "word": "Plomero destapando tubería",
-    "kind": "PERSONAJE"
+    "word": "Pastor",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_trabajo_30",
     "category": "TRABAJO",
-    "word": "Albañil poniendo ladrillos",
-    "kind": "PERSONAJE"
+    "word": "Buzo",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_trabajo_31",
     "category": "TRABAJO",
-    "word": "Programador en la computadora",
-    "kind": "PERSONAJE"
+    "word": "Juez",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_trabajo_32",
     "category": "TRABAJO",
-    "word": "Enfermero poniendo inyección",
-    "kind": "PERSONAJE"
+    "word": "Reportero",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_trabajo_33",
     "category": "TRABAJO",
-    "word": "Repartidor en moto",
-    "kind": "PERSONAJE"
+    "word": "Cirujano",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_trabajo_34",
     "category": "TRABAJO",
-    "word": "Taxista manejando",
-    "kind": "PERSONAJE"
+    "word": "Electricista",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_trabajo_35",
     "category": "TRABAJO",
-    "word": "Chofer de autobús",
-    "kind": "PERSONAJE"
+    "word": "Plomero",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_trabajo_36",
     "category": "TRABAJO",
-    "word": "Entrenador de gimnasio",
-    "kind": "PERSONAJE"
+    "word": "Salvavidas",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_trabajo_37",
     "category": "TRABAJO",
-    "word": "Científico en laboratorio",
-    "kind": "PERSONAJE"
+    "word": "Arquitecto",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_trabajo_38",
     "category": "TRABAJO",
-    "word": "Arqueólogo excavando fósiles",
-    "kind": "PERSONAJE"
+    "word": "Abogado",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_trabajo_39",
     "category": "TRABAJO",
-    "word": "Escultor tallando piedra",
-    "kind": "PERSONAJE"
+    "word": "Científico",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_trabajo_40",
     "category": "TRABAJO",
-    "word": "Sastre tomando medidas",
-    "kind": "PERSONAJE"
+    "word": "Programador",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_trabajo_41",
     "category": "TRABAJO",
-    "word": "Zapatero arreglando zapatos",
-    "kind": "PERSONAJE"
+    "word": "Sastre",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_trabajo_42",
     "category": "TRABAJO",
-    "word": "Joyero con lupa",
-    "kind": "PERSONAJE"
+    "word": "Zapatero",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_trabajo_43",
     "category": "TRABAJO",
-    "word": "Guardia de seguridad",
-    "kind": "PERSONAJE"
+    "word": "Soldador",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_trabajo_44",
     "category": "TRABAJO",
-    "word": "Recepcionista de hotel",
-    "kind": "PERSONAJE"
+    "word": "Minero",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_trabajo_45",
     "category": "TRABAJO",
-    "word": "Azafata dando instrucciones",
-    "kind": "PERSONAJE"
+    "word": "Azafata",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_trabajo_46",
     "category": "TRABAJO",
-    "word": "Bibliotecario pidiendo silencio",
-    "kind": "PERSONAJE"
+    "word": "Bibliotecario",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_trabajo_47",
     "category": "TRABAJO",
-    "word": "Vendedor de helados",
-    "kind": "PERSONAJE"
+    "word": "Camarógrafo",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_trabajo_48",
     "category": "TRABAJO",
-    "word": "Vendedor de globos",
-    "kind": "PERSONAJE"
+    "word": "Maquillador",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_trabajo_49",
     "category": "TRABAJO",
-    "word": "Mago haciendo trucos",
-    "kind": "PERSONAJE"
+    "word": "Entrenador",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_trabajo_50",
     "category": "TRABAJO",
-    "word": "Payaso haciendo reír",
-    "kind": "PERSONAJE"
+    "word": "Repartidor",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_trabajo_51",
     "category": "TRABAJO",
-    "word": "Acróbata de circo",
-    "kind": "PERSONAJE"
+    "word": "Guardia",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_trabajo_52",
     "category": "TRABAJO",
-    "word": "Pescador lanzando la caña",
-    "kind": "PERSONAJE"
+    "word": "Escultor",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_trabajo_53",
     "category": "TRABAJO",
-    "word": "Minero con casco y pico",
-    "kind": "PERSONAJE"
+    "word": "Arqueólogo",
+    "kind": "PERSONAJE",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_trabajo_54",
     "category": "TRABAJO",
-    "word": "Leñador cortando un árbol",
-    "kind": "PERSONAJE"
+    "word": "Joyero",
+    "kind": "PERSONAJE",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_trabajo_55",
     "category": "TRABAJO",
-    "word": "Soldador con máscara",
-    "kind": "PERSONAJE"
+    "word": "Contador",
+    "kind": "PERSONAJE",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_trabajo_56",
     "category": "TRABAJO",
-    "word": "Contador sacando cuentas",
-    "kind": "PERSONAJE"
+    "word": "Psicólogo",
+    "kind": "PERSONAJE",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_trabajo_57",
     "category": "TRABAJO",
-    "word": "Psicólogo tomando notas",
-    "kind": "PERSONAJE"
+    "word": "Oftalmólogo",
+    "kind": "PERSONAJE",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_trabajo_58",
     "category": "TRABAJO",
-    "word": "Oftalmólogo revisando la vista",
-    "kind": "PERSONAJE"
+    "word": "Recepcionista",
+    "kind": "PERSONAJE",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_trabajo_59",
     "category": "TRABAJO",
-    "word": "Pastor predicando",
-    "kind": "PERSONAJE"
+    "word": "Florista",
+    "kind": "PERSONAJE",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_trabajo_60",
     "category": "TRABAJO",
-    "word": "Presentador de televisión",
-    "kind": "PERSONAJE"
+    "word": "Acróbata",
+    "kind": "PERSONAJE",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_trabajo_61",
     "category": "TRABAJO",
-    "word": "Camarógrafo grabando",
-    "kind": "PERSONAJE"
+    "word": "Ventrílocuo",
+    "kind": "PERSONAJE",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_trabajo_62",
     "category": "TRABAJO",
-    "word": "Maquillador profesional",
-    "kind": "PERSONAJE"
-  },
-  {
-    "id": "ch_trabajo_63",
-    "category": "TRABAJO",
-    "word": "Florista armando un ramo",
-    "kind": "PERSONAJE"
-  },
-  {
-    "id": "ch_trabajo_64",
-    "category": "TRABAJO",
-    "word": "Limpiador de ventanas en edificio",
-    "kind": "PERSONAJE"
-  },
-  {
-    "id": "ch_trabajo_65",
-    "category": "TRABAJO",
-    "word": "Entrevista de trabajo",
-    "kind": "ESCENA"
+    "word": "Entrevista laboral",
+    "kind": "ESCENA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_deportes_1",
     "category": "DEPORTES",
     "word": "Fútbol",
-    "kind": "PALABRA"
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_deportes_2",
     "category": "DEPORTES",
     "word": "Béisbol",
-    "kind": "PALABRA"
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_deportes_3",
     "category": "DEPORTES",
     "word": "Baloncesto",
-    "kind": "PALABRA"
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_deportes_4",
     "category": "DEPORTES",
     "word": "Natación",
-    "kind": "PALABRA"
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_deportes_5",
     "category": "DEPORTES",
     "word": "Boxeo",
-    "kind": "PALABRA"
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_deportes_6",
     "category": "DEPORTES",
     "word": "Tenis",
-    "kind": "PALABRA"
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_deportes_7",
     "category": "DEPORTES",
     "word": "Voleibol",
-    "kind": "PALABRA"
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_deportes_8",
     "category": "DEPORTES",
     "word": "Golf",
-    "kind": "PALABRA"
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_deportes_9",
     "category": "DEPORTES",
-    "word": "Surfear una ola",
-    "kind": "ACCIÓN"
+    "word": "Karate",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_deportes_10",
     "category": "DEPORTES",
-    "word": "Esquiar en la nieve",
-    "kind": "ACCIÓN"
+    "word": "Ciclismo",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_deportes_11",
     "category": "DEPORTES",
-    "word": "Karate",
-    "kind": "PALABRA"
+    "word": "Correr",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_deportes_12",
     "category": "DEPORTES",
-    "word": "Patinaje sobre hielo",
-    "kind": "PALABRA"
+    "word": "Nadar",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_deportes_13",
     "category": "DEPORTES",
-    "word": "Gimnasia olímpica",
-    "kind": "PALABRA"
+    "word": "Patinar",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_deportes_14",
     "category": "DEPORTES",
-    "word": "Tiro con arco",
-    "kind": "ACCIÓN"
+    "word": "Pesas",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_deportes_15",
     "category": "DEPORTES",
-    "word": "Levantamiento de pesas",
-    "kind": "ACCIÓN"
+    "word": "Surf",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_deportes_16",
     "category": "DEPORTES",
-    "word": "Boliche / Bowling",
-    "kind": "PALABRA"
+    "word": "Esquí",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_deportes_17",
     "category": "DEPORTES",
-    "word": "Esgrima",
-    "kind": "PALABRA"
+    "word": "Boliche",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_deportes_18",
     "category": "DEPORTES",
-    "word": "Paracaidismo",
-    "kind": "PALABRA"
+    "word": "Saltar cuerda",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_deportes_19",
     "category": "DEPORTES",
-    "word": "Patear un penalti",
-    "kind": "ACCIÓN"
+    "word": "Hula-hula",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_deportes_20",
     "category": "DEPORTES",
-    "word": "Batear un jonrón",
-    "kind": "ACCIÓN"
+    "word": "Dominó",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_deportes_21",
     "category": "DEPORTES",
-    "word": "Clavada en baloncesto",
-    "kind": "ACCIÓN"
+    "word": "Ajedrez",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_deportes_22",
     "category": "DEPORTES",
-    "word": "Ciclismo de montaña",
-    "kind": "PALABRA"
+    "word": "Dardos",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_deportes_23",
     "category": "DEPORTES",
-    "word": "Carrera de relevos",
-    "kind": "ESCENA"
+    "word": "Portero",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_deportes_24",
     "category": "DEPORTES",
-    "word": "Salto con garrocha",
-    "kind": "ACCIÓN"
+    "word": "Gol",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_deportes_25",
     "category": "DEPORTES",
-    "word": "Salto largo",
-    "kind": "ACCIÓN"
+    "word": "Penalti",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_deportes_26",
     "category": "DEPORTES",
-    "word": "Lanzamiento de jabalina",
-    "kind": "ACCIÓN"
+    "word": "Jonrón",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_deportes_27",
     "category": "DEPORTES",
-    "word": "Lanzamiento de bala",
-    "kind": "ACCIÓN"
+    "word": "Medalla",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_deportes_28",
     "category": "DEPORTES",
-    "word": "Lucha libre",
-    "kind": "PALABRA"
+    "word": "Árbitro",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_deportes_29",
     "category": "DEPORTES",
-    "word": "Judo",
-    "kind": "PALABRA"
+    "word": "Gimnasio",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_deportes_30",
     "category": "DEPORTES",
-    "word": "Taekwondo",
-    "kind": "PALABRA"
+    "word": "Abdominales",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_deportes_31",
     "category": "DEPORTES",
-    "word": "Ping-pong / Tenis de mesa",
-    "kind": "PALABRA"
+    "word": "Flexiones",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_deportes_32",
     "category": "DEPORTES",
-    "word": "Bádminton",
-    "kind": "PALABRA"
+    "word": "Billar",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_deportes_33",
     "category": "DEPORTES",
-    "word": "Fútbol americano",
-    "kind": "PALABRA"
+    "word": "Tiro con arco",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_deportes_34",
     "category": "DEPORTES",
-    "word": "Rugby",
-    "kind": "PALABRA"
+    "word": "Esgrima",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_deportes_35",
     "category": "DEPORTES",
-    "word": "Hockey sobre hielo",
-    "kind": "PALABRA"
+    "word": "Patinaje en hielo",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_deportes_36",
     "category": "DEPORTES",
-    "word": "Remo en equipo",
-    "kind": "ACCIÓN"
+    "word": "Gimnasia",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_deportes_37",
     "category": "DEPORTES",
-    "word": "Escalada en roca",
-    "kind": "ACCIÓN"
+    "word": "Paracaidismo",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_deportes_38",
     "category": "DEPORTES",
-    "word": "Buceo con tanque",
-    "kind": "ACCIÓN"
+    "word": "Lucha libre",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_deportes_39",
     "category": "DEPORTES",
-    "word": "Clavado desde trampolín",
-    "kind": "ACCIÓN"
+    "word": "Ping-pong",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_deportes_40",
     "category": "DEPORTES",
-    "word": "Carrera de Fórmula 1",
-    "kind": "ESCENA"
+    "word": "Fútbol americano",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_deportes_41",
     "category": "DEPORTES",
-    "word": "Equitación / Montar caballo",
-    "kind": "ACCIÓN"
+    "word": "Hockey",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_deportes_42",
     "category": "DEPORTES",
-    "word": "Billar / Pool",
-    "kind": "PALABRA"
+    "word": "Remo",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_deportes_43",
     "category": "DEPORTES",
-    "word": "Ajedrez",
-    "kind": "PALABRA"
+    "word": "Escalada",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_deportes_44",
     "category": "DEPORTES",
-    "word": "Dominó",
-    "kind": "PALABRA"
+    "word": "Clavado",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_deportes_45",
     "category": "DEPORTES",
-    "word": "Jugar a las escondidas",
-    "kind": "ESCENA"
+    "word": "Fórmula 1",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_deportes_46",
     "category": "DEPORTES",
-    "word": "Saltar la cuerda",
-    "kind": "ACCIÓN"
+    "word": "Equitación",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_deportes_47",
     "category": "DEPORTES",
-    "word": "Hula-hula",
-    "kind": "ACCIÓN"
+    "word": "Tarjeta roja",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_deportes_48",
     "category": "DEPORTES",
-    "word": "Lanzar frisbee",
-    "kind": "ACCIÓN"
+    "word": "Frisbee",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_deportes_49",
     "category": "DEPORTES",
-    "word": "Jugar a los dardos",
-    "kind": "ACCIÓN"
+    "word": "Maratón",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_deportes_50",
     "category": "DEPORTES",
-    "word": "Portero atajando un gol",
-    "kind": "ESCENA"
+    "word": "Pulso de brazo",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_deportes_51",
     "category": "DEPORTES",
-    "word": "Árbitro sacando tarjeta roja",
-    "kind": "ESCENA"
+    "word": "Tira y afloja",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_deportes_52",
     "category": "DEPORTES",
-    "word": "Celebrar un gol",
-    "kind": "ACCIÓN"
+    "word": "Clavada",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_deportes_53",
     "category": "DEPORTES",
-    "word": "Maratón agotador",
-    "kind": "ESCENA"
+    "word": "Salto con garrocha",
+    "kind": "ACCIÓN",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_deportes_54",
     "category": "DEPORTES",
-    "word": "Hacer abdominales",
-    "kind": "ACCIÓN"
+    "word": "Lanzar jabalina",
+    "kind": "ACCIÓN",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_deportes_55",
     "category": "DEPORTES",
-    "word": "Hacer flexiones de pecho",
-    "kind": "ACCIÓN"
+    "word": "Lanzar bala",
+    "kind": "ACCIÓN",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_deportes_56",
     "category": "DEPORTES",
-    "word": "Estirar antes de correr",
-    "kind": "ACCIÓN"
+    "word": "Carrera de relevos",
+    "kind": "ESCENA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_deportes_57",
     "category": "DEPORTES",
-    "word": "Subir al podio con medalla",
-    "kind": "ESCENA"
+    "word": "Bádminton",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_deportes_58",
     "category": "DEPORTES",
-    "word": "Patinar en patineta",
-    "kind": "ACCIÓN"
+    "word": "Rugby",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_deportes_59",
     "category": "DEPORTES",
-    "word": "Jugar a la rayuela / Avioncito",
-    "kind": "ACCIÓN"
+    "word": "Taekwondo",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_deportes_60",
     "category": "DEPORTES",
-    "word": "Tiro libre con barrera",
-    "kind": "ESCENA"
+    "word": "Búmeran",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_deportes_61",
     "category": "DEPORTES",
-    "word": "Cancha de pádel",
-    "kind": "PALABRA"
+    "word": "Pádel",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_deportes_62",
     "category": "DEPORTES",
-    "word": "Pesca deportiva",
-    "kind": "PALABRA"
-  },
-  {
-    "id": "ch_deportes_63",
-    "category": "DEPORTES",
-    "word": "Lanzar un búmeran",
-    "kind": "ACCIÓN"
-  },
-  {
-    "id": "ch_deportes_64",
-    "category": "DEPORTES",
-    "word": "Pulso / Vencidas de brazo",
-    "kind": "ACCIÓN"
-  },
-  {
-    "id": "ch_deportes_65",
-    "category": "DEPORTES",
-    "word": "Tira y afloja con cuerda",
-    "kind": "ESCENA"
+    "word": "Rayuela",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_cine_1",
     "category": "CINE",
     "word": "Titanic",
-    "kind": "PALABRA"
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_cine_2",
     "category": "CINE",
-    "word": "El Rey León",
-    "kind": "PALABRA"
+    "word": "Spider-Man",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_cine_3",
     "category": "CINE",
-    "word": "Toy Story",
-    "kind": "PALABRA"
+    "word": "Batman",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_cine_4",
     "category": "CINE",
-    "word": "Spider-Man",
-    "kind": "PERSONAJE"
+    "word": "El Rey León",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_cine_5",
     "category": "CINE",
-    "word": "Batman",
-    "kind": "PERSONAJE"
+    "word": "Toy Story",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_cine_6",
     "category": "CINE",
     "word": "Frozen",
-    "kind": "PALABRA"
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_cine_7",
     "category": "CINE",
-    "word": "Jurassic Park",
-    "kind": "PALABRA"
+    "word": "Shrek",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_cine_8",
     "category": "CINE",
-    "word": "Shrek",
-    "kind": "PERSONAJE"
+    "word": "Harry Potter",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_cine_9",
     "category": "CINE",
-    "word": "Buscando a Nemo",
-    "kind": "PALABRA"
+    "word": "Jurassic Park",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_cine_10",
     "category": "CINE",
-    "word": "Mi Pobre Angelito",
-    "kind": "PALABRA"
+    "word": "King Kong",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_cine_11",
     "category": "CINE",
-    "word": "Rocky Balboa",
-    "kind": "PERSONAJE"
+    "word": "Bob Esponja",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_cine_12",
     "category": "CINE",
-    "word": "Harry Potter",
-    "kind": "PERSONAJE"
+    "word": "El Chavo",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_cine_13",
     "category": "CINE",
-    "word": "Star Wars",
-    "kind": "PALABRA"
+    "word": "Chapulín Colorado",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_cine_14",
     "category": "CINE",
-    "word": "Los Vengadores",
-    "kind": "PALABRA"
+    "word": "Cars",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_cine_15",
     "category": "CINE",
-    "word": "Ratatouille",
-    "kind": "PALABRA"
+    "word": "Minions",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_cine_16",
     "category": "CINE",
-    "word": "Intensamente",
-    "kind": "PALABRA"
+    "word": "Tarzán",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_cine_17",
     "category": "CINE",
-    "word": "Coco",
-    "kind": "PALABRA"
+    "word": "Rocky",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_cine_18",
     "category": "CINE",
-    "word": "Encanto",
-    "kind": "PALABRA"
+    "word": "Buscando a Nemo",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_cine_19",
     "category": "CINE",
-    "word": "El Chavo del 8",
-    "kind": "PERSONAJE"
+    "word": "Coco",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_cine_20",
     "category": "CINE",
-    "word": "Chapulín Colorado",
-    "kind": "PERSONAJE"
+    "word": "Encanto",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_cine_21",
     "category": "CINE",
-    "word": "La Bella y la Bestia",
-    "kind": "PALABRA"
+    "word": "Aladdín",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_cine_22",
     "category": "CINE",
-    "word": "Aladdín y la lámpara",
-    "kind": "PALABRA"
+    "word": "Tom y Jerry",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_cine_23",
     "category": "CINE",
-    "word": "Mulan",
-    "kind": "PERSONAJE"
+    "word": "Scooby-Doo",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_cine_24",
     "category": "CINE",
-    "word": "Los Increíbles",
-    "kind": "PALABRA"
+    "word": "Super Mario",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_cine_25",
     "category": "CINE",
-    "word": "Monsters, Inc.",
-    "kind": "PALABRA"
+    "word": "Sonic",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_cine_26",
     "category": "CINE",
-    "word": "Cars",
-    "kind": "PALABRA"
+    "word": "Dragon Ball",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_cine_27",
     "category": "CINE",
-    "word": "Up: una aventura de altura",
-    "kind": "PALABRA"
+    "word": "Star Wars",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_cine_28",
     "category": "CINE",
-    "word": "Kung Fu Panda",
-    "kind": "PERSONAJE"
+    "word": "Los Vengadores",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_cine_29",
     "category": "CINE",
-    "word": "Madagascar",
-    "kind": "PALABRA"
+    "word": "Kung Fu Panda",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_cine_30",
     "category": "CINE",
-    "word": "La Era de Hielo",
-    "kind": "PALABRA"
+    "word": "Godzilla",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_cine_31",
     "category": "CINE",
-    "word": "Mi Villano Favorito / Minions",
-    "kind": "PALABRA"
+    "word": "Cámara lenta",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_cine_32",
     "category": "CINE",
-    "word": "Piratas del Caribe",
-    "kind": "PALABRA"
+    "word": "Película de terror",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_cine_33",
     "category": "CINE",
-    "word": "Rápidos y Furiosos",
-    "kind": "PALABRA"
+    "word": "Mi Pobre Angelito",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_cine_34",
     "category": "CINE",
-    "word": "Misión Imposible",
-    "kind": "PALABRA"
+    "word": "Ratatouille",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_cine_35",
     "category": "CINE",
-    "word": "Karate Kid",
-    "kind": "PALABRA"
+    "word": "Intensamente",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_cine_36",
     "category": "CINE",
-    "word": "Volver al Futuro",
-    "kind": "PALABRA"
+    "word": "La Bella y Bestia",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_cine_37",
     "category": "CINE",
-    "word": "E.T. el extraterrestre",
-    "kind": "PERSONAJE"
+    "word": "Mulan",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_cine_38",
     "category": "CINE",
-    "word": "King Kong",
-    "kind": "PERSONAJE"
+    "word": "Los Increíbles",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_cine_39",
     "category": "CINE",
-    "word": "Godzilla",
-    "kind": "PERSONAJE"
+    "word": "Monsters, Inc.",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_cine_40",
     "category": "CINE",
-    "word": "Indiana Jones",
-    "kind": "PERSONAJE"
+    "word": "Up",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_cine_41",
     "category": "CINE",
-    "word": "El Señor de los Anillos",
-    "kind": "PALABRA"
+    "word": "Madagascar",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_cine_42",
     "category": "CINE",
-    "word": "Las Crónicas de Narnia",
-    "kind": "PALABRA"
+    "word": "La Era de Hielo",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_cine_43",
     "category": "CINE",
-    "word": "El Príncipe de Egipto",
-    "kind": "PALABRA"
+    "word": "Piratas del Caribe",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_cine_44",
     "category": "CINE",
-    "word": "La Pasión de Cristo",
-    "kind": "PALABRA"
+    "word": "Rápidos y Furiosos",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_cine_45",
     "category": "CINE",
-    "word": "Alfombra roja",
-    "kind": "ESCENA"
+    "word": "Karate Kid",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_cine_46",
     "category": "CINE",
-    "word": "Película de terror",
-    "kind": "ESCENA"
+    "word": "E.T.",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_cine_47",
     "category": "CINE",
-    "word": "Cámara lenta",
-    "kind": "ACCIÓN"
+    "word": "Indiana Jones",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_cine_48",
     "category": "CINE",
-    "word": "Ganar un Premio Óscar",
-    "kind": "ESCENA"
+    "word": "Los Picapiedra",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_cine_49",
     "category": "CINE",
-    "word": "Comer cotufas en el cine",
-    "kind": "ESCENA"
+    "word": "Alfombra roja",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_cine_50",
     "category": "CINE",
-    "word": "Director gritando ¡Corte!",
-    "kind": "ESCENA"
+    "word": "Premio Óscar",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_cine_51",
     "category": "CINE",
-    "word": "Doble de acción",
-    "kind": "PERSONAJE"
+    "word": "Telenovela",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_cine_52",
     "category": "CINE",
-    "word": "Telenovela dramática",
-    "kind": "ESCENA"
+    "word": "Charlie Chaplin",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_cine_53",
     "category": "CINE",
-    "word": "Noticiero en vivo",
-    "kind": "ESCENA"
+    "word": "Volver al Futuro",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_cine_54",
     "category": "CINE",
-    "word": "Concurso de preguntas en TV",
-    "kind": "ESCENA"
+    "word": "Misión Imposible",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_cine_55",
     "category": "CINE",
-    "word": "Comercial de champú",
-    "kind": "ESCENA"
+    "word": "Señor de los Anillos",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_cine_56",
     "category": "CINE",
-    "word": "Película muda en blanco y negro",
-    "kind": "ESCENA"
+    "word": "Narnia",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_cine_57",
     "category": "CINE",
-    "word": "Bob Esponja",
-    "kind": "PERSONAJE"
+    "word": "Príncipe de Egipto",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_cine_58",
     "category": "CINE",
-    "word": "Tom y Jerry",
-    "kind": "PERSONAJE"
+    "word": "Pasión de Cristo",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_cine_59",
     "category": "CINE",
-    "word": "Scooby-Doo",
-    "kind": "PERSONAJE"
+    "word": "Cine mudo",
+    "kind": "ESCENA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_cine_60",
     "category": "CINE",
-    "word": "Los Picapiedra",
-    "kind": "PALABRA"
+    "word": "Doble de acción",
+    "kind": "PERSONAJE",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_cine_61",
     "category": "CINE",
-    "word": "Dragon Ball",
-    "kind": "PALABRA"
+    "word": "Director gritando corte",
+    "kind": "ESCENA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_cine_62",
     "category": "CINE",
-    "word": "Super Mario Bros",
-    "kind": "PERSONAJE"
-  },
-  {
-    "id": "ch_cine_63",
-    "category": "CINE",
-    "word": "Sonic el erizo",
-    "kind": "PERSONAJE"
-  },
-  {
-    "id": "ch_cine_64",
-    "category": "CINE",
-    "word": "Tarzán en la selva",
-    "kind": "PERSONAJE"
-  },
-  {
-    "id": "ch_cine_65",
-    "category": "CINE",
-    "word": "Charlie Chaplin",
-    "kind": "PERSONAJE"
+    "word": "Noticiero en vivo",
+    "kind": "ESCENA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_acciones_1",
     "category": "ACCIONES",
-    "word": "Planchar una camisa",
-    "kind": "ACCIÓN"
+    "word": "Dormir",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_acciones_2",
     "category": "ACCIONES",
-    "word": "Estacionar en reversa",
-    "kind": "ACCIÓN"
+    "word": "Comer",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_acciones_3",
     "category": "ACCIONES",
-    "word": "Pisar un Lego descalzo",
-    "kind": "ACCIÓN"
+    "word": "Barrer",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_acciones_4",
     "category": "ACCIONES",
-    "word": "Abrir un frasco muy apretado",
-    "kind": "ACCIÓN"
+    "word": "Planchar",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_acciones_5",
     "category": "ACCIONES",
-    "word": "Cambiar una llanta / caucho",
-    "kind": "ACCIÓN"
+    "word": "Cocinar",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_acciones_6",
     "category": "ACCIONES",
-    "word": "Tomarse una selfie",
-    "kind": "ACCIÓN"
+    "word": "Lavar platos",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_acciones_7",
     "category": "ACCIONES",
-    "word": "Colgar ropa en el tendedero",
-    "kind": "ACCIÓN"
+    "word": "Cepillarse dientes",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_acciones_8",
     "category": "ACCIONES",
-    "word": "Soplar velas de cumpleaños",
-    "kind": "ACCIÓN"
+    "word": "Peinarse",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_acciones_9",
     "category": "ACCIONES",
-    "word": "Remar en canoa",
-    "kind": "ACCIÓN"
+    "word": "Manejar",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_acciones_10",
     "category": "ACCIONES",
-    "word": "Escalar una montaña",
-    "kind": "ACCIÓN"
+    "word": "Leer",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_acciones_11",
     "category": "ACCIONES",
-    "word": "Hacer malabares",
-    "kind": "ACCIÓN"
+    "word": "Escribir",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_acciones_12",
     "category": "ACCIONES",
-    "word": "Cortar cebolla llorando",
-    "kind": "ACCIÓN"
+    "word": "Pintar",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_acciones_13",
     "category": "ACCIONES",
-    "word": "Pasar por detector de metales",
-    "kind": "ACCIÓN"
+    "word": "Regar plantas",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_acciones_14",
     "category": "ACCIONES",
-    "word": "Cepillarse los dientes",
-    "kind": "ACCIÓN"
+    "word": "Tomar selfie",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_acciones_15",
     "category": "ACCIONES",
-    "word": "Atarse los cordones",
-    "kind": "ACCIÓN"
+    "word": "Inflar globo",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_acciones_16",
     "category": "ACCIONES",
-    "word": "Barrer la casa",
-    "kind": "ACCIÓN"
+    "word": "Soplar velas",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_acciones_17",
     "category": "ACCIONES",
-    "word": "Trapear el piso",
-    "kind": "ACCIÓN"
+    "word": "Remar",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_acciones_18",
     "category": "ACCIONES",
-    "word": "Lavar los platos",
-    "kind": "ACCIÓN"
+    "word": "Escalar",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_acciones_19",
     "category": "ACCIONES",
-    "word": "Doblar una sábana grande",
-    "kind": "ACCIÓN"
+    "word": "Pescar",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_acciones_20",
     "category": "ACCIONES",
-    "word": "Tender la cama",
-    "kind": "ACCIÓN"
+    "word": "Martillar",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_acciones_21",
     "category": "ACCIONES",
-    "word": "Inflar un globo",
-    "kind": "ACCIÓN"
+    "word": "Trapear",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_acciones_22",
     "category": "ACCIONES",
-    "word": "Enhebrar una aguja",
-    "kind": "ACCIÓN"
+    "word": "Saltar",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_acciones_23",
     "category": "ACCIONES",
-    "word": "Clavar un clavo con martillo",
-    "kind": "ACCIÓN"
+    "word": "Gatear",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_acciones_24",
     "category": "ACCIONES",
-    "word": "Pintar un cuadro",
-    "kind": "ACCIÓN"
+    "word": "Rezar",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_acciones_25",
     "category": "ACCIONES",
-    "word": "Regar las plantas",
-    "kind": "ACCIÓN"
+    "word": "Llamar por teléfono",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_acciones_26",
     "category": "ACCIONES",
-    "word": "Pasear un perro inquieto",
-    "kind": "ACCIÓN"
+    "word": "Sacar foto",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_acciones_27",
     "category": "ACCIONES",
-    "word": "Darle biberón a un bebé",
-    "kind": "ACCIÓN"
+    "word": "Atarse cordones",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_acciones_28",
     "category": "ACCIONES",
-    "word": "Cambiar un pañal",
-    "kind": "ACCIÓN"
+    "word": "Lavarse manos",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_acciones_29",
     "category": "ACCIONES",
-    "word": "Leer el periódico",
-    "kind": "ACCIÓN"
+    "word": "Bañarse",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_acciones_30",
     "category": "ACCIONES",
-    "word": "Escribir a máquina rápido",
-    "kind": "ACCIÓN"
+    "word": "Beber agua",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_acciones_31",
     "category": "ACCIONES",
-    "word": "Enviar un mensaje de voz",
-    "kind": "ACCIÓN"
+    "word": "Caminar",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_acciones_32",
     "category": "ACCIONES",
-    "word": "Cargar cajas pesadas",
-    "kind": "ACCIÓN"
+    "word": "Toser",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_acciones_33",
     "category": "ACCIONES",
-    "word": "Empujar un carro varado",
-    "kind": "ACCIÓN"
+    "word": "Cortar cebolla",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_acciones_34",
     "category": "ACCIONES",
-    "word": "Hacer dedo en la carretera",
-    "kind": "ACCIÓN"
+    "word": "Hacer malabares",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_acciones_35",
     "category": "ACCIONES",
-    "word": "Cruzar una cuerda floja",
-    "kind": "ACCIÓN"
+    "word": "Colgar ropa",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_acciones_36",
     "category": "ACCIONES",
-    "word": "Caminar sobre hielo resbaloso",
-    "kind": "ACCIÓN"
+    "word": "Tender la cama",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_acciones_37",
     "category": "ACCIONES",
-    "word": "Caminar contra el viento fuerte",
-    "kind": "ACCIÓN"
+    "word": "Pasear un perro",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_acciones_38",
     "category": "ACCIONES",
-    "word": "Abrir un paraguas con viento",
-    "kind": "ACCIÓN"
+    "word": "Cambiar pañal",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_acciones_39",
     "category": "ACCIONES",
-    "word": "Sacudir una alfombra",
-    "kind": "ACCIÓN"
+    "word": "Cargar cajas",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_acciones_40",
     "category": "ACCIONES",
-    "word": "Destapar un refresco agitado",
-    "kind": "ACCIÓN"
+    "word": "Empujar un carro",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_acciones_41",
     "category": "ACCIONES",
-    "word": "Pelar una naranja",
-    "kind": "ACCIÓN"
+    "word": "Hacer dedo",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_acciones_42",
     "category": "ACCIONES",
-    "word": "Rallar queso",
-    "kind": "ACCIÓN"
+    "word": "Exprimir limones",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_acciones_43",
     "category": "ACCIONES",
-    "word": "Exprimir limones",
-    "kind": "ACCIÓN"
+    "word": "Rallar queso",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_acciones_44",
     "category": "ACCIONES",
-    "word": "Amasar pizza en el aire",
-    "kind": "ACCIÓN"
+    "word": "Pelar naranja",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_acciones_45",
     "category": "ACCIONES",
-    "word": "Poner gasolina al carro",
-    "kind": "ACCIÓN"
+    "word": "Poner gasolina",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_acciones_46",
     "category": "ACCIONES",
-    "word": "Limpiar los lentes",
-    "kind": "ACCIÓN"
+    "word": "Limpiar lentes",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_acciones_47",
     "category": "ACCIONES",
-    "word": "Ponerse crema bloqueadora",
-    "kind": "ACCIÓN"
+    "word": "Nudo de corbata",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_acciones_48",
     "category": "ACCIONES",
-    "word": "Peinarse frente al espejo",
-    "kind": "ACCIÓN"
+    "word": "Contar billetes",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_acciones_49",
     "category": "ACCIONES",
-    "word": "Hacer un nudo de corbata",
-    "kind": "ACCIÓN"
+    "word": "Buscar llaves",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_acciones_50",
     "category": "ACCIONES",
-    "word": "Ponerse unos jeans apretados",
-    "kind": "ACCIÓN"
+    "word": "Apagar alarma",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_acciones_51",
     "category": "ACCIONES",
-    "word": "Quitarse un chicle del zapato",
-    "kind": "ACCIÓN"
+    "word": "Afilar cuchillo",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_acciones_52",
     "category": "ACCIONES",
-    "word": "Espantar una mosca molesta",
-    "kind": "ACCIÓN"
+    "word": "Avioncito de papel",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_acciones_53",
     "category": "ACCIONES",
-    "word": "Atrapar una mariposa",
-    "kind": "ACCIÓN"
+    "word": "Estacionar en reversa",
+    "kind": "ACCIÓN",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_acciones_54",
     "category": "ACCIONES",
-    "word": "Buscar las llaves perdidas",
-    "kind": "ACCIÓN"
+    "word": "Cambiar un caucho",
+    "kind": "ACCIÓN",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_acciones_55",
     "category": "ACCIONES",
-    "word": "Apagar el despertador",
-    "kind": "ACCIÓN"
+    "word": "Enhebrar aguja",
+    "kind": "ACCIÓN",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_acciones_56",
     "category": "ACCIONES",
-    "word": "Bajar unas escaleras a oscuras",
-    "kind": "ACCIÓN"
+    "word": "Cuerda floja",
+    "kind": "ACCIÓN",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_acciones_57",
     "category": "ACCIONES",
-    "word": "Subir un cierre atascado",
-    "kind": "ACCIÓN"
+    "word": "Detector de metales",
+    "kind": "ACCIÓN",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_acciones_58",
     "category": "ACCIONES",
-    "word": "Envolver un regalo",
-    "kind": "ACCIÓN"
+    "word": "Abrir frasco apretado",
+    "kind": "ACCIÓN",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_acciones_59",
     "category": "ACCIONES",
-    "word": "Sacar dinero de un cajero",
-    "kind": "ACCIÓN"
+    "word": "Doblar sábana",
+    "kind": "ACCIÓN",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_acciones_60",
     "category": "ACCIONES",
-    "word": "Pagar con tarjeta sin contacto",
-    "kind": "ACCIÓN"
+    "word": "Armar rompecabezas",
+    "kind": "ACCIÓN",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_acciones_61",
     "category": "ACCIONES",
-    "word": "Contar billetes",
-    "kind": "ACCIÓN"
+    "word": "Medir con cinta",
+    "kind": "ACCIÓN",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_acciones_62",
     "category": "ACCIONES",
-    "word": "Hacer un avioncito de papel",
-    "kind": "ACCIÓN"
-  },
-  {
-    "id": "ch_acciones_63",
-    "category": "ACCIONES",
-    "word": "Armar un rompecabezas",
-    "kind": "ACCIÓN"
-  },
-  {
-    "id": "ch_acciones_64",
-    "category": "ACCIONES",
-    "word": "Medir con cinta métrica",
-    "kind": "ACCIÓN"
-  },
-  {
-    "id": "ch_acciones_65",
-    "category": "ACCIONES",
-    "word": "Afilar un cuchillo",
-    "kind": "ACCIÓN"
+    "word": "Sacar de cajero",
+    "kind": "ACCIÓN",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_animales_1",
     "category": "ANIMALES",
-    "word": "Pingüino",
-    "kind": "PALABRA"
+    "word": "Perro",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_animales_2",
     "category": "ANIMALES",
-    "word": "Canguro",
-    "kind": "PALABRA"
+    "word": "Gato",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_animales_3",
     "category": "ANIMALES",
-    "word": "Jirafa",
-    "kind": "PALABRA"
+    "word": "León",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_animales_4",
     "category": "ANIMALES",
     "word": "Elefante",
-    "kind": "PALABRA"
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_animales_5",
     "category": "ANIMALES",
-    "word": "Mono comiendo cambur",
-    "kind": "PALABRA"
+    "word": "Mono",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_animales_6",
     "category": "ANIMALES",
-    "word": "Pulpo",
-    "kind": "PALABRA"
+    "word": "Jirafa",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_animales_7",
     "category": "ANIMALES",
-    "word": "Cocodrilo",
-    "kind": "PALABRA"
+    "word": "Pingüino",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_animales_8",
     "category": "ANIMALES",
-    "word": "Águila volando",
-    "kind": "PALABRA"
+    "word": "Canguro",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_animales_9",
     "category": "ANIMALES",
-    "word": "Tortuga lenta",
-    "kind": "PALABRA"
+    "word": "Cocodrilo",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_animales_10",
     "category": "ANIMALES",
-    "word": "Flamenco en una pata",
-    "kind": "PALABRA"
+    "word": "Serpiente",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_animales_11",
     "category": "ANIMALES",
-    "word": "Camaleón",
-    "kind": "PALABRA"
+    "word": "Rana",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_animales_12",
     "category": "ANIMALES",
-    "word": "Oso perezoso",
-    "kind": "PALABRA"
+    "word": "Conejo",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_animales_13",
     "category": "ANIMALES",
-    "word": "Tiburón",
-    "kind": "PALABRA"
+    "word": "Caballo",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_animales_14",
     "category": "ANIMALES",
-    "word": "Abeja zumbando",
-    "kind": "PALABRA"
+    "word": "Vaca",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_animales_15",
     "category": "ANIMALES",
-    "word": "Gallo cantando al amanecer",
-    "kind": "PALABRA"
+    "word": "Cerdo",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_animales_16",
     "category": "ANIMALES",
-    "word": "Gato acicalándose",
-    "kind": "PALABRA"
+    "word": "Oveja",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_animales_17",
     "category": "ANIMALES",
-    "word": "Perro persiguiendo su cola",
-    "kind": "PALABRA"
+    "word": "Gallina",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_animales_18",
     "category": "ANIMALES",
-    "word": "Delfín saltando",
-    "kind": "PALABRA"
+    "word": "Gallo",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_animales_19",
     "category": "ANIMALES",
-    "word": "Murciélago",
-    "kind": "PALABRA"
+    "word": "Pato",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_animales_20",
     "category": "ANIMALES",
-    "word": "León rugiendo",
-    "kind": "PALABRA"
+    "word": "Águila",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_animales_21",
     "category": "ANIMALES",
-    "word": "Serpiente arrastrándose",
-    "kind": "PALABRA"
+    "word": "Tortuga",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_animales_22",
     "category": "ANIMALES",
-    "word": "Rana saltando",
-    "kind": "PALABRA"
+    "word": "Tiburón",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_animales_23",
     "category": "ANIMALES",
-    "word": "Conejo saltando",
-    "kind": "PALABRA"
+    "word": "Delfín",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_animales_24",
     "category": "ANIMALES",
-    "word": "Caballo galopando",
-    "kind": "PALABRA"
+    "word": "Ballena",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_animales_25",
     "category": "ANIMALES",
-    "word": "Vaca pastando",
-    "kind": "PALABRA"
+    "word": "Pulpo",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_animales_26",
     "category": "ANIMALES",
-    "word": "Cerdo en el lodo",
-    "kind": "PALABRA"
+    "word": "Abeja",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_animales_27",
     "category": "ANIMALES",
-    "word": "Oveja lanuda",
-    "kind": "PALABRA"
+    "word": "Mariposa",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_animales_28",
     "category": "ANIMALES",
-    "word": "Gallina poniendo huevo",
-    "kind": "PALABRA"
+    "word": "Araña",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_animales_29",
     "category": "ANIMALES",
-    "word": "Pato nadando",
-    "kind": "PALABRA"
+    "word": "Oso",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_animales_30",
     "category": "ANIMALES",
-    "word": "Pavo real abriendo su cola",
-    "kind": "PALABRA"
+    "word": "Lobo",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_animales_31",
     "category": "ANIMALES",
-    "word": "Loro repitiendo palabras",
-    "kind": "PALABRA"
+    "word": "Gorila",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_animales_32",
     "category": "ANIMALES",
-    "word": "Colibrí",
-    "kind": "PALABRA"
+    "word": "Dinosaurio",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_animales_33",
     "category": "ANIMALES",
-    "word": "Búho nocturno",
-    "kind": "PALABRA"
+    "word": "Flamenco",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_animales_34",
     "category": "ANIMALES",
-    "word": "Avestruz escondiendo la cabeza",
-    "kind": "PALABRA"
+    "word": "Murciélago",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_animales_35",
     "category": "ANIMALES",
-    "word": "Cangrejo caminando de lado",
-    "kind": "PALABRA"
+    "word": "Loro",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_animales_36",
     "category": "ANIMALES",
-    "word": "Ballena lanzando agua",
-    "kind": "PALABRA"
+    "word": "Búho",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_animales_37",
     "category": "ANIMALES",
-    "word": "Foca aplaudiendo",
-    "kind": "PALABRA"
+    "word": "Pavo real",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_animales_38",
     "category": "ANIMALES",
-    "word": "Medusa flotando",
-    "kind": "PALABRA"
+    "word": "Avestruz",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_animales_39",
     "category": "ANIMALES",
-    "word": "Estrella de mar",
-    "kind": "PALABRA"
+    "word": "Cangrejo",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_animales_40",
     "category": "ANIMALES",
-    "word": "Caballito de mar",
-    "kind": "PALABRA"
+    "word": "Foca",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_animales_41",
     "category": "ANIMALES",
-    "word": "Araña tejiendo su tela",
-    "kind": "PALABRA"
+    "word": "Camello",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_animales_42",
     "category": "ANIMALES",
-    "word": "Hormiga cargando una hoja",
-    "kind": "PALABRA"
+    "word": "Rinoceronte",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_animales_43",
     "category": "ANIMALES",
-    "word": "Mariposa saliendo del capullo",
-    "kind": "PALABRA"
+    "word": "Hipopótamo",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_animales_44",
     "category": "ANIMALES",
-    "word": "Caracol",
-    "kind": "PALABRA"
+    "word": "Koala",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_animales_45",
     "category": "ANIMALES",
-    "word": "Erizo enrollado",
-    "kind": "PALABRA"
+    "word": "Ardilla",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_animales_46",
     "category": "ANIMALES",
-    "word": "Zorrillo",
-    "kind": "PALABRA"
+    "word": "Caracol",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_animales_47",
     "category": "ANIMALES",
-    "word": "Ardilla comiendo nueces",
-    "kind": "PALABRA"
+    "word": "Hormiga",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_animales_48",
     "category": "ANIMALES",
-    "word": "Castor construyendo represa",
-    "kind": "PALABRA"
+    "word": "Oso perezoso",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_animales_49",
     "category": "ANIMALES",
-    "word": "Oso pescando salmón",
-    "kind": "PALABRA"
+    "word": "Volcán",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_animales_50",
     "category": "ANIMALES",
-    "word": "Lobo aullando a la luna",
-    "kind": "PALABRA"
+    "word": "Arcoíris",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_animales_51",
     "category": "ANIMALES",
-    "word": "Camello en el desierto",
-    "kind": "PALABRA"
+    "word": "Tornado",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_animales_52",
     "category": "ANIMALES",
-    "word": "Rinoceronte",
-    "kind": "PALABRA"
+    "word": "Terremoto",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_animales_53",
     "category": "ANIMALES",
-    "word": "Hipopótamo bostezando",
-    "kind": "PALABRA"
+    "word": "Camaleón",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_animales_54",
     "category": "ANIMALES",
-    "word": "Gorila golpeándose el pecho",
-    "kind": "PALABRA"
+    "word": "Colibrí",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_animales_55",
     "category": "ANIMALES",
-    "word": "Koala abrazando un árbol",
-    "kind": "PALABRA"
+    "word": "Medusa",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_animales_56",
     "category": "ANIMALES",
-    "word": "Chigüire / Capibara",
-    "kind": "PALABRA"
+    "word": "Caballito de mar",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_animales_57",
     "category": "ANIMALES",
-    "word": "Tucán",
-    "kind": "PALABRA"
+    "word": "Estrella de mar",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_animales_58",
     "category": "ANIMALES",
-    "word": "Dinosaurio T-Rex",
-    "kind": "PALABRA"
+    "word": "Erizo",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_animales_59",
     "category": "ANIMALES",
-    "word": "Volcán en erupción",
-    "kind": "ESCENA"
+    "word": "Zorrillo",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_animales_60",
     "category": "ANIMALES",
-    "word": "Arcoíris después de la lluvia",
-    "kind": "PALABRA"
+    "word": "Castor",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_animales_61",
     "category": "ANIMALES",
-    "word": "Tormenta con truenos",
-    "kind": "ESCENA"
+    "word": "Tucán",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_animales_62",
     "category": "ANIMALES",
-    "word": "Tornado",
-    "kind": "PALABRA"
-  },
-  {
-    "id": "ch_animales_63",
-    "category": "ANIMALES",
-    "word": "Terremoto",
-    "kind": "ESCENA"
-  },
-  {
-    "id": "ch_animales_64",
-    "category": "ANIMALES",
-    "word": "Catarata gigante",
-    "kind": "PALABRA"
-  },
-  {
-    "id": "ch_animales_65",
-    "category": "ANIMALES",
-    "word": "Árbol creciendo desde semilla",
-    "kind": "ESCENA"
+    "word": "Chigüire",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_comida_1",
     "category": "COMIDA",
-    "word": "Pizza con queso derretido",
-    "kind": "PALABRA"
+    "word": "Pizza",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_comida_2",
     "category": "COMIDA",
-    "word": "Hamburguesa gigante",
-    "kind": "PALABRA"
+    "word": "Hamburguesa",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_comida_3",
     "category": "COMIDA",
-    "word": "Comer espagueti largo",
-    "kind": "ACCIÓN"
+    "word": "Helado",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_comida_4",
     "category": "COMIDA",
-    "word": "Helado derritiéndose",
-    "kind": "PALABRA"
+    "word": "Espagueti",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_comida_5",
     "category": "COMIDA",
-    "word": "Morder un limón ácido",
-    "kind": "ACCIÓN"
+    "word": "Limón",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_comida_6",
     "category": "COMIDA",
-    "word": "Comer algo muy picante",
-    "kind": "ACCIÓN"
+    "word": "Picante",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_comida_7",
     "category": "COMIDA",
-    "word": "Sushi con palillos chinos",
-    "kind": "PALABRA"
+    "word": "Café",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_comida_8",
     "category": "COMIDA",
-    "word": "Palomitas de maíz",
-    "kind": "PALABRA"
+    "word": "Torta",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_comida_9",
     "category": "COMIDA",
-    "word": "Algodón de azúcar",
-    "kind": "PALABRA"
+    "word": "Manzana",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_comida_10",
     "category": "COMIDA",
-    "word": "Sandía con semillas",
-    "kind": "PALABRA"
+    "word": "Cambur",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_comida_11",
     "category": "COMIDA",
-    "word": "Taza de café hirviendo",
-    "kind": "PALABRA"
+    "word": "Sandía",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_comida_12",
     "category": "COMIDA",
-    "word": "Batir huevos",
-    "kind": "ACCIÓN"
+    "word": "Uvas",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_comida_13",
     "category": "COMIDA",
-    "word": "Amasar pan",
-    "kind": "ACCIÓN"
+    "word": "Piña",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_comida_14",
     "category": "COMIDA",
-    "word": "Asar carne en parrilla",
-    "kind": "ACCIÓN"
+    "word": "Mango",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_comida_15",
     "category": "COMIDA",
-    "word": "Tacos mexicanos",
-    "kind": "PALABRA"
+    "word": "Huevo frito",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_comida_16",
     "category": "COMIDA",
-    "word": "Perro caliente / Hot dog",
-    "kind": "PALABRA"
+    "word": "Sopa",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_comida_17",
     "category": "COMIDA",
-    "word": "Papas fritas crujientes",
-    "kind": "PALABRA"
+    "word": "Papas fritas",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_comida_18",
     "category": "COMIDA",
     "word": "Pollo frito",
-    "kind": "PALABRA"
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_comida_19",
     "category": "COMIDA",
-    "word": "Sopa muy caliente",
-    "kind": "PALABRA"
+    "word": "Hot dog",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_comida_20",
     "category": "COMIDA",
-    "word": "Ensalada César",
-    "kind": "PALABRA"
+    "word": "Tacos",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_comida_21",
     "category": "COMIDA",
-    "word": "Torta de cumpleaños",
-    "kind": "PALABRA"
+    "word": "Cotufas",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_comida_22",
     "category": "COMIDA",
-    "word": "Churros con chocolate",
-    "kind": "PALABRA"
+    "word": "Empanada",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_comida_23",
     "category": "COMIDA",
-    "word": "Donas glaseadas",
-    "kind": "PALABRA"
+    "word": "Chicle",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_comida_24",
     "category": "COMIDA",
-    "word": "Panqueques con miel",
-    "kind": "PALABRA"
+    "word": "Chupeta",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_comida_25",
     "category": "COMIDA",
-    "word": "Huevo frito",
-    "kind": "PALABRA"
+    "word": "Pan",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_comida_26",
     "category": "COMIDA",
-    "word": "Tostada con mantequilla",
-    "kind": "PALABRA"
+    "word": "Queso",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_comida_27",
     "category": "COMIDA",
-    "word": "Cereal con leche",
-    "kind": "PALABRA"
+    "word": "Zanahoria",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_comida_28",
     "category": "COMIDA",
-    "word": "Chocolate caliente con malvaviscos",
-    "kind": "PALABRA"
+    "word": "Maíz",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_comida_29",
     "category": "COMIDA",
-    "word": "Limonada bien fría",
-    "kind": "PALABRA"
+    "word": "Donas",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_comida_30",
     "category": "COMIDA",
-    "word": "Batido de fresa",
-    "kind": "PALABRA"
+    "word": "Sándwich",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_comida_31",
     "category": "COMIDA",
-    "word": "Coco con pitillo",
-    "kind": "PALABRA"
+    "word": "Agua de coco",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_comida_32",
     "category": "COMIDA",
-    "word": "Mango maduro jugoso",
-    "kind": "PALABRA"
+    "word": "Limonada",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_comida_33",
     "category": "COMIDA",
-    "word": "Piña con corona",
-    "kind": "PALABRA"
+    "word": "Sushi",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_comida_34",
     "category": "COMIDA",
-    "word": "Uvas",
-    "kind": "PALABRA"
+    "word": "Algodón de azúcar",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_comida_35",
     "category": "COMIDA",
-    "word": "Manzana crujiente",
-    "kind": "PALABRA"
+    "word": "Batir huevos",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_comida_36",
     "category": "COMIDA",
-    "word": "Banana / Cambur",
-    "kind": "PALABRA"
+    "word": "Amasar pan",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_comida_37",
     "category": "COMIDA",
-    "word": "Aguacate / Palta",
-    "kind": "PALABRA"
+    "word": "Parrilla",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_comida_38",
     "category": "COMIDA",
-    "word": "Maíz en mazorca",
-    "kind": "PALABRA"
+    "word": "Ensalada",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_comida_39",
     "category": "COMIDA",
-    "word": "Brócoli",
-    "kind": "PALABRA"
+    "word": "Churros",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_comida_40",
     "category": "COMIDA",
-    "word": "Zanahoria",
-    "kind": "PALABRA"
+    "word": "Panqueques",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_comida_41",
     "category": "COMIDA",
-    "word": "Ajo",
-    "kind": "PALABRA"
+    "word": "Cereal con leche",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_comida_42",
     "category": "COMIDA",
-    "word": "Queso rallado",
-    "kind": "PALABRA"
+    "word": "Aguacate",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_comida_43",
     "category": "COMIDA",
-    "word": "Lasaña al horno",
-    "kind": "PALABRA"
+    "word": "Brócoli",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_comida_44",
     "category": "COMIDA",
-    "word": "Arroz chino",
-    "kind": "PALABRA"
+    "word": "Ajo",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_comida_45",
     "category": "COMIDA",
-    "word": "Paella de mariscos",
-    "kind": "PALABRA"
+    "word": "Gelatina",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_comida_46",
     "category": "COMIDA",
-    "word": "Ceviche",
-    "kind": "PALABRA"
+    "word": "Miel",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_comida_47",
     "category": "COMIDA",
-    "word": "Empanada recién frita",
-    "kind": "PALABRA"
+    "word": "Kétchup",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_comida_48",
     "category": "COMIDA",
-    "word": "Chicle inflando bomba",
-    "kind": "ACCIÓN"
+    "word": "Lasaña",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_comida_49",
     "category": "COMIDA",
-    "word": "Chupeta / Paleta de caramelo",
-    "kind": "PALABRA"
+    "word": "Arroz chino",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_comida_50",
     "category": "COMIDA",
-    "word": "Galletas con chispas de chocolate",
-    "kind": "PALABRA"
+    "word": "Alitas de pollo",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_comida_51",
     "category": "COMIDA",
-    "word": "Flan / Quesillo",
-    "kind": "PALABRA"
+    "word": "Abrir lata",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_comida_52",
     "category": "COMIDA",
-    "word": "Gelatina temblorosa",
-    "kind": "PALABRA"
+    "word": "Cortar pastel",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_comida_53",
     "category": "COMIDA",
-    "word": "Miel de abeja pegajosa",
-    "kind": "PALABRA"
+    "word": "Paella",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_comida_54",
     "category": "COMIDA",
-    "word": "Salsa de tomate / Kétchup",
-    "kind": "PALABRA"
+    "word": "Ceviche",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_comida_55",
     "category": "COMIDA",
-    "word": "Salero tapado",
-    "kind": "ESCENA"
+    "word": "Quesillo",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_comida_56",
     "category": "COMIDA",
-    "word": "Freír sin salpicarse",
-    "kind": "ESCENA"
+    "word": "Salero tapado",
+    "kind": "ESCENA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_comida_57",
     "category": "COMIDA",
-    "word": "Probar la comida del caldero",
-    "kind": "ACCIÓN"
+    "word": "Batido de fresa",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_comida_58",
     "category": "COMIDA",
-    "word": "Hervir agua para pasta",
-    "kind": "ACCIÓN"
+    "word": "Tostada",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_comida_59",
     "category": "COMIDA",
-    "word": "Abrir una lata de atún",
-    "kind": "ACCIÓN"
+    "word": "Oler pan caliente",
+    "kind": "ACCIÓN",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_comida_60",
     "category": "COMIDA",
-    "word": "Cortar un pastel en porciones",
-    "kind": "ACCIÓN"
+    "word": "Probar la sopa",
+    "kind": "ACCIÓN",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_comida_61",
     "category": "COMIDA",
-    "word": "Brindar con copas",
-    "kind": "ACCIÓN"
+    "word": "Masticar hielo",
+    "kind": "ACCIÓN",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_comida_62",
     "category": "COMIDA",
-    "word": "Hacer un sándwich triple",
-    "kind": "ACCIÓN"
-  },
-  {
-    "id": "ch_comida_63",
-    "category": "COMIDA",
-    "word": "Comer alitas de pollo",
-    "kind": "ACCIÓN"
-  },
-  {
-    "id": "ch_comida_64",
-    "category": "COMIDA",
-    "word": "Masticar hielo",
-    "kind": "ACCIÓN"
-  },
-  {
-    "id": "ch_comida_65",
-    "category": "COMIDA",
-    "word": "Oler pan recién horneado",
-    "kind": "ACCIÓN"
+    "word": "Hervir agua",
+    "kind": "ACCIÓN",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_biblia_1",
     "category": "BIBLIA",
     "word": "David y Goliat",
-    "kind": "ESCENA"
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_biblia_2",
     "category": "BIBLIA",
-    "word": "El Arca de Noé",
-    "kind": "ESCENA"
+    "word": "Arca de Noé",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_biblia_3",
     "category": "BIBLIA",
-    "word": "Moisés abriendo el Mar Rojo",
-    "kind": "ESCENA"
+    "word": "Mar Rojo",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_biblia_4",
     "category": "BIBLIA",
-    "word": "Jonás y el gran pez",
-    "kind": "ESCENA"
+    "word": "Jonás y el pez",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_biblia_5",
     "category": "BIBLIA",
-    "word": "Daniel en el foso de los leones",
-    "kind": "ESCENA"
+    "word": "Foso de leones",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_biblia_6",
     "category": "BIBLIA",
-    "word": "Sansón derribando las columnas",
-    "kind": "ESCENA"
+    "word": "Sansón",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_biblia_7",
     "category": "BIBLIA",
-    "word": "Jesús caminando sobre el agua",
-    "kind": "ESCENA"
+    "word": "Adán y Eva",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_biblia_8",
     "category": "BIBLIA",
-    "word": "Multiplicación de panes y peces",
-    "kind": "ESCENA"
+    "word": "Panes y peces",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_biblia_9",
     "category": "BIBLIA",
-    "word": "Zaqueo subido al árbol",
-    "kind": "ESCENA"
+    "word": "Zaqueo en árbol",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_biblia_10",
     "category": "BIBLIA",
-    "word": "El Buen Samaritano",
-    "kind": "ESCENA"
+    "word": "Muros de Jericó",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_biblia_11",
     "category": "BIBLIA",
-    "word": "Los muros de Jericó cayendo",
-    "kind": "ESCENA"
+    "word": "Zarza ardiente",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_biblia_12",
     "category": "BIBLIA",
-    "word": "Adán y Eva en el Edén",
-    "kind": "ESCENA"
+    "word": "Diez Mandamientos",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_biblia_13",
     "category": "BIBLIA",
-    "word": "La zarza ardiente",
-    "kind": "ESCENA"
+    "word": "Torre de Babel",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_biblia_14",
     "category": "BIBLIA",
-    "word": "Las tablas de los Diez Mandamientos",
-    "kind": "PALABRA"
+    "word": "Paloma de Noé",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_biblia_15",
     "category": "BIBLIA",
-    "word": "La túnica de colores de José",
-    "kind": "PALABRA"
+    "word": "Bautismo",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_biblia_16",
     "category": "BIBLIA",
-    "word": "El becerro de oro",
-    "kind": "PALABRA"
+    "word": "Caminar sobre agua",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_biblia_17",
     "category": "BIBLIA",
-    "word": "La torre de Babel",
-    "kind": "PALABRA"
+    "word": "Última Cena",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_biblia_18",
     "category": "BIBLIA",
-    "word": "La paloma con rama de olivo",
-    "kind": "PALABRA"
+    "word": "Lavado de pies",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_biblia_19",
     "category": "BIBLIA",
-    "word": "El nacimiento en el pesebre",
-    "kind": "ESCENA"
+    "word": "Oveja perdida",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_biblia_20",
     "category": "BIBLIA",
-    "word": "Los Reyes Magos siguiendo la estrella",
-    "kind": "ESCENA"
+    "word": "Leer la Biblia",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_biblia_21",
     "category": "BIBLIA",
-    "word": "El bautismo en el río Jordán",
-    "kind": "ESCENA"
+    "word": "Orar de rodillas",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_biblia_22",
     "category": "BIBLIA",
-    "word": "Las bodas de Caná",
-    "kind": "ESCENA"
+    "word": "Adorar",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_biblia_23",
     "category": "BIBLIA",
-    "word": "Jesús calmando la tormenta",
-    "kind": "ESCENA"
+    "word": "Ofrenda",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_biblia_24",
     "category": "BIBLIA",
-    "word": "Lázaro saliendo de la tumba",
-    "kind": "ESCENA"
+    "word": "Buen Pastor",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_biblia_25",
     "category": "BIBLIA",
-    "word": "La última cena",
-    "kind": "ESCENA"
+    "word": "Cruz",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_biblia_26",
     "category": "BIBLIA",
-    "word": "Pedro negando a Jesús al cantar el gallo",
-    "kind": "ESCENA"
+    "word": "Becerro de oro",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_biblia_27",
     "category": "BIBLIA",
-    "word": "El lavado de pies",
-    "kind": "ESCENA"
+    "word": "Túnica de José",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_biblia_28",
     "category": "BIBLIA",
-    "word": "La entrada triunfal en burro",
-    "kind": "ESCENA"
+    "word": "Calmar la tormenta",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_biblia_29",
     "category": "BIBLIA",
-    "word": "La resurrección y la piedra removida",
-    "kind": "ESCENA"
+    "word": "Lázaro resucita",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_biblia_30",
     "category": "BIBLIA",
-    "word": "Pentecostés con lenguas de fuego",
-    "kind": "ESCENA"
+    "word": "Entrada en burro",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_biblia_31",
     "category": "BIBLIA",
-    "word": "La conversión de Pablo camino a Damasco",
-    "kind": "ESCENA"
+    "word": "Pedro pescando",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_biblia_32",
     "category": "BIBLIA",
-    "word": "Pablo y Silas cantando en la cárcel",
-    "kind": "ESCENA"
+    "word": "Sembrador",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_biblia_33",
     "category": "BIBLIA",
-    "word": "El hijo pródigo regresando a casa",
-    "kind": "ESCENA"
+    "word": "Buen Samaritano",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_biblia_34",
     "category": "BIBLIA",
-    "word": "La oveja perdida",
-    "kind": "ESCENA"
+    "word": "Bodas de Caná",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_biblia_35",
     "category": "BIBLIA",
-    "word": "El sembrador echando semillas",
-    "kind": "ESCENA"
+    "word": "Hijo pródigo",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_biblia_36",
     "category": "BIBLIA",
-    "word": "La casa sobre la roca",
-    "kind": "ESCENA"
+    "word": "Casa sobre roca",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_biblia_37",
     "category": "BIBLIA",
-    "word": "Elías y el carro de fuego",
-    "kind": "ESCENA"
+    "word": "Carro de fuego",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_biblia_38",
     "category": "BIBLIA",
-    "word": "Eliseo y el aceite de la viuda",
-    "kind": "ESCENA"
+    "word": "Reina Ester",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_biblia_39",
     "category": "BIBLIA",
-    "word": "La reina Ester ante el rey",
-    "kind": "ESCENA"
+    "word": "Salomón",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_biblia_40",
     "category": "BIBLIA",
-    "word": "Rut espigando en el campo",
-    "kind": "ESCENA"
+    "word": "David con arpa",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_biblia_41",
     "category": "BIBLIA",
-    "word": "Gedeón con antorchas y cántaros",
-    "kind": "ESCENA"
+    "word": "Escalera de Jacob",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_biblia_42",
     "category": "BIBLIA",
-    "word": "Josué deteniendo el sol",
-    "kind": "ESCENA"
+    "word": "Horno de fuego",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_biblia_43",
     "category": "BIBLIA",
-    "word": "Balaam y la burra que habló",
-    "kind": "ESCENA"
+    "word": "Juan el Bautista",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_biblia_44",
     "category": "BIBLIA",
-    "word": "Salomón pidiendo sabiduría",
-    "kind": "ESCENA"
+    "word": "Armadura de Dios",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_biblia_45",
     "category": "BIBLIA",
-    "word": "David tocando el arpa para Saúl",
-    "kind": "ESCENA"
+    "word": "Pesca milagrosa",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_biblia_46",
     "category": "BIBLIA",
-    "word": "Abraham contando las estrellas",
-    "kind": "ESCENA"
+    "word": "Tocar shofar",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_biblia_47",
     "category": "BIBLIA",
-    "word": "La escalera de Jacob",
-    "kind": "ESCENA"
+    "word": "Ungir con aceite",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_biblia_48",
     "category": "BIBLIA",
-    "word": "Naamán sumergiéndose siete veces",
-    "kind": "ESCENA"
+    "word": "Pentecostés",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_biblia_49",
     "category": "BIBLIA",
-    "word": "Los tres jóvenes en el horno de fuego",
-    "kind": "ESCENA"
+    "word": "Contar estrellas",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_biblia_50",
     "category": "BIBLIA",
-    "word": "La escritura en la pared",
-    "kind": "ESCENA"
+    "word": "Gallo de Pedro",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_biblia_51",
     "category": "BIBLIA",
-    "word": "Juan el Bautista en el desierto",
-    "kind": "PERSONAJE"
+    "word": "Piedra removida",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_biblia_52",
     "category": "BIBLIA",
-    "word": "María Magdalena",
-    "kind": "PERSONAJE"
+    "word": "Pablo y Silas",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_biblia_53",
     "category": "BIBLIA",
-    "word": "El apóstol Pedro pescando",
-    "kind": "ESCENA"
+    "word": "Camino a Damasco",
+    "kind": "ESCENA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_biblia_54",
     "category": "BIBLIA",
-    "word": "Tomás queriendo ver las marcas",
-    "kind": "ESCENA"
+    "word": "Rut espigando",
+    "kind": "ESCENA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_biblia_55",
     "category": "BIBLIA",
-    "word": "La armadura de Dios",
-    "kind": "PALABRA"
+    "word": "Antorchas de Gedeón",
+    "kind": "ESCENA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_biblia_56",
     "category": "BIBLIA",
-    "word": "El fruto del Espíritu",
-    "kind": "PALABRA"
+    "word": "Detener el sol",
+    "kind": "ESCENA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_biblia_57",
     "category": "BIBLIA",
-    "word": "La gran comisión",
-    "kind": "ESCENA"
+    "word": "Burra de Balaam",
+    "kind": "ESCENA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_biblia_58",
     "category": "BIBLIA",
-    "word": "Leer la Biblia",
-    "kind": "ACCIÓN"
+    "word": "Aceite de viuda",
+    "kind": "ESCENA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_biblia_59",
     "category": "BIBLIA",
-    "word": "Orar de rodillas",
-    "kind": "ACCIÓN"
+    "word": "Naamán en el río",
+    "kind": "ESCENA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_biblia_60",
     "category": "BIBLIA",
-    "word": "Levantar las manos en adoración",
-    "kind": "ACCIÓN"
+    "word": "Escritura en pared",
+    "kind": "ESCENA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_biblia_61",
     "category": "BIBLIA",
-    "word": "Dar el diezmo / ofrenda",
-    "kind": "ACCIÓN"
+    "word": "Fruto del Espíritu",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_biblia_62",
     "category": "BIBLIA",
-    "word": "Tocar el shofar / trompeta",
-    "kind": "ACCIÓN"
-  },
-  {
-    "id": "ch_biblia_63",
-    "category": "BIBLIA",
-    "word": "Ungir con aceite",
-    "kind": "ACCIÓN"
-  },
-  {
-    "id": "ch_biblia_64",
-    "category": "BIBLIA",
-    "word": "El buen pastor con su cayado",
-    "kind": "PERSONAJE"
-  },
-  {
-    "id": "ch_biblia_65",
-    "category": "BIBLIA",
-    "word": "Pesca milagrosa rompiendo redes",
-    "kind": "ESCENA"
+    "word": "Tomás dudando",
+    "kind": "ESCENA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_venezuela_1",
     "category": "VENEZUELA",
-    "word": "Salto Ángel",
-    "kind": "PALABRA"
+    "word": "Arepa",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_venezuela_2",
     "category": "VENEZUELA",
-    "word": "Hacer arepas a mano",
-    "kind": "ACCIÓN"
+    "word": "Tequeño",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_venezuela_3",
     "category": "VENEZUELA",
-    "word": "Arepa Reina Pepiada",
-    "kind": "PALABRA"
+    "word": "Cachapa",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_venezuela_4",
     "category": "VENEZUELA",
-    "word": "Comer hallaca en Navidad",
-    "kind": "ESCENA"
+    "word": "Pabellón",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_venezuela_5",
     "category": "VENEZUELA",
-    "word": "Tequeños en una fiesta",
-    "kind": "PALABRA"
+    "word": "Cuatro venezolano",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_venezuela_6",
     "category": "VENEZUELA",
-    "word": "Cachapa con queso de mano",
-    "kind": "PALABRA"
+    "word": "Joropo",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_venezuela_7",
     "category": "VENEZUELA",
-    "word": "Pabellón criollo",
-    "kind": "PALABRA"
+    "word": "Metras",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_venezuela_8",
     "category": "VENEZUELA",
-    "word": "Tocar el cuatro venezolano",
-    "kind": "ACCIÓN"
+    "word": "Papagayo",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_venezuela_9",
     "category": "VENEZUELA",
-    "word": "Bailar joropo",
-    "kind": "ACCIÓN"
+    "word": "Trompo",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_venezuela_10",
     "category": "VENEZUELA",
-    "word": "Bailar tambor en la playa",
-    "kind": "ESCENA"
+    "word": "Perinola",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_venezuela_11",
     "category": "VENEZUELA",
-    "word": "Jugar metras",
-    "kind": "ACCIÓN"
+    "word": "Salto Ángel",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_venezuela_12",
     "category": "VENEZUELA",
-    "word": "Volar papagayo",
-    "kind": "ACCIÓN"
+    "word": "Ávila",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_venezuela_13",
     "category": "VENEZUELA",
-    "word": "Bailar un trompo",
-    "kind": "ACCIÓN"
+    "word": "Margarita",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_venezuela_14",
     "category": "VENEZUELA",
-    "word": "Jugar perinola",
-    "kind": "ACCIÓN"
+    "word": "Malta",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_venezuela_15",
     "category": "VENEZUELA",
-    "word": "Jugar chapita en la calle",
-    "kind": "ACCIÓN"
+    "word": "Chicha",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_venezuela_16",
     "category": "VENEZUELA",
-    "word": "Comer cepillado / raspao",
-    "kind": "ACCIÓN"
+    "word": "Patacón",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_venezuela_17",
     "category": "VENEZUELA",
-    "word": "Teleférico de Mérida",
-    "kind": "PALABRA"
+    "word": "Raspao",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_venezuela_18",
     "category": "VENEZUELA",
-    "word": "Subir al Ávila",
-    "kind": "ACCIÓN"
+    "word": "Chinchorro",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_venezuela_19",
     "category": "VENEZUELA",
-    "word": "Puente sobre el Lago de Maracaibo",
-    "kind": "PALABRA"
+    "word": "Turpial",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_venezuela_20",
     "category": "VENEZUELA",
-    "word": "Médanos de Coro",
-    "kind": "PALABRA"
+    "word": "Orquídea",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_venezuela_21",
     "category": "VENEZUELA",
-    "word": "Isla de Margarita",
-    "kind": "PALABRA"
+    "word": "Araguaney",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_venezuela_22",
     "category": "VENEZUELA",
-    "word": "Monte Roraima",
-    "kind": "PALABRA"
+    "word": "Vinotinto",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_venezuela_23",
     "category": "VENEZUELA",
-    "word": "Relámpago del Catatumbo",
-    "kind": "PALABRA"
+    "word": "Sancocho",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_venezuela_24",
     "category": "VENEZUELA",
-    "word": "Gaita zuliana en diciembre",
-    "kind": "ESCENA"
+    "word": "Guasacaca",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_venezuela_25",
     "category": "VENEZUELA",
-    "word": "Tocar el furruco",
-    "kind": "ACCIÓN"
+    "word": "Golfeado",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_venezuela_26",
     "category": "VENEZUELA",
-    "word": "Patacón maracucho gigante",
-    "kind": "PALABRA"
+    "word": "Cocada",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_venezuela_27",
     "category": "VENEZUELA",
-    "word": "Pan de jamón navideño",
-    "kind": "PALABRA"
+    "word": "Chapita",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_venezuela_28",
     "category": "VENEZUELA",
-    "word": "Chicha venezolana con canela",
-    "kind": "PALABRA"
+    "word": "Tostones",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_venezuela_29",
     "category": "VENEZUELA",
-    "word": "Malta bien fría con empanada",
-    "kind": "PALABRA"
+    "word": "Tizana",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_venezuela_30",
     "category": "VENEZUELA",
-    "word": "Papelón con limón",
-    "kind": "PALABRA"
+    "word": "Café negrito",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_venezuela_31",
     "category": "VENEZUELA",
-    "word": "Cocada en la playa",
-    "kind": "PALABRA"
+    "word": "Mango con sal",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_venezuela_32",
     "category": "VENEZUELA",
-    "word": "Golfeado con queso",
-    "kind": "PALABRA"
+    "word": "Tambor playero",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_venezuela_33",
     "category": "VENEZUELA",
-    "word": "Sancocho de domingo en el río",
-    "kind": "ESCENA"
+    "word": "Reina Pepiada",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_venezuela_34",
     "category": "VENEZUELA",
-    "word": "Asado negro",
-    "kind": "PALABRA"
+    "word": "Hacer arepas",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_venezuela_35",
     "category": "VENEZUELA",
-    "word": "Pastelitos andinos",
-    "kind": "PALABRA"
+    "word": "Teleférico de Mérida",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_venezuela_36",
     "category": "VENEZUELA",
-    "word": "Arepas pelúas",
-    "kind": "PALABRA"
+    "word": "Lago de Maracaibo",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_venezuela_37",
     "category": "VENEZUELA",
-    "word": "Salsa guasacaca",
-    "kind": "PALABRA"
+    "word": "Médanos de Coro",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_venezuela_38",
     "category": "VENEZUELA",
-    "word": "Parrilla llanera con yuca",
-    "kind": "ESCENA"
+    "word": "Monte Roraima",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_venezuela_39",
     "category": "VENEZUELA",
-    "word": "Cantar Alma Llanera",
-    "kind": "ESCENA"
+    "word": "Papelón con limón",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_venezuela_40",
     "category": "VENEZUELA",
-    "word": "Cantar Caballo Viejo",
-    "kind": "ESCENA"
+    "word": "Asado negro",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_venezuela_41",
     "category": "VENEZUELA",
-    "word": "Diablos Danzantes de Yare",
-    "kind": "ESCENA"
+    "word": "Pastelito andino",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_venezuela_42",
     "category": "VENEZUELA",
-    "word": "Orquídea venezolana",
-    "kind": "PALABRA"
+    "word": "Arepa pelúa",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_venezuela_43",
     "category": "VENEZUELA",
-    "word": "Turpial cantando",
-    "kind": "PALABRA"
+    "word": "Alma Llanera",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_venezuela_44",
     "category": "VENEZUELA",
-    "word": "Araguaney amarillo",
-    "kind": "PALABRA"
+    "word": "Caballo Viejo",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_venezuela_45",
     "category": "VENEZUELA",
-    "word": "Juego Caracas vs Magallanes",
-    "kind": "ESCENA"
+    "word": "Yulimar Rojas",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_venezuela_46",
     "category": "VENEZUELA",
-    "word": "La Vinotinto celebrando",
-    "kind": "ESCENA"
+    "word": "Miguel Cabrera",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_venezuela_47",
     "category": "VENEZUELA",
-    "word": "Yulimar Rojas saltando",
-    "kind": "PERSONAJE"
+    "word": "Simón Díaz",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_venezuela_48",
     "category": "VENEZUELA",
-    "word": "Miguel Cabrera bateando",
-    "kind": "PERSONAJE"
+    "word": "Gurrufío",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_venezuela_49",
     "category": "VENEZUELA",
-    "word": "Simón Díaz cantando",
-    "kind": "PERSONAJE"
+    "word": "Dulce de lechosa",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_venezuela_50",
     "category": "VENEZUELA",
-    "word": "Dormir en un chinchorro",
-    "kind": "ACCIÓN"
+    "word": "Charrasca",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_venezuela_51",
     "category": "VENEZUELA",
-    "word": "Tomar café negrito en la mañana",
-    "kind": "ACCIÓN"
+    "word": "Camionetica",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_venezuela_52",
     "category": "VENEZUELA",
-    "word": "Pedir la ñapa en el mercado",
-    "kind": "ESCENA"
+    "word": "Parrilla llanera",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_venezuela_53",
     "category": "VENEZUELA",
-    "word": "Hacer una vaca entre panas",
-    "kind": "ESCENA"
+    "word": "Catatumbo",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_venezuela_54",
     "category": "VENEZUELA",
-    "word": "Echar un camarón en el sofá",
-    "kind": "ACCIÓN"
+    "word": "Diablos de Yare",
+    "kind": "ESCENA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_venezuela_55",
     "category": "VENEZUELA",
-    "word": "Estar pelando bola",
-    "kind": "ESCENA"
+    "word": "Caracas vs Magallanes",
+    "kind": "ESCENA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_venezuela_56",
     "category": "VENEZUELA",
-    "word": "Hablar maracucho emocionado",
-    "kind": "ESCENA"
+    "word": "Pedir la ñapa",
+    "kind": "ESCENA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_venezuela_57",
     "category": "VENEZUELA",
-    "word": "Jugar gurrufío",
-    "kind": "ACCIÓN"
+    "word": "Hacer una vaca",
+    "kind": "ESCENA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_venezuela_58",
     "category": "VENEZUELA",
-    "word": "Comer mango con sal y adobo",
-    "kind": "ACCIÓN"
+    "word": "Echar un camarón",
+    "kind": "ACCIÓN",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_venezuela_59",
     "category": "VENEZUELA",
-    "word": "Tostones con ensalada rallada",
-    "kind": "PALABRA"
+    "word": "Pelar bola",
+    "kind": "ESCENA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_venezuela_60",
     "category": "VENEZUELA",
-    "word": "Tizana bien fría",
-    "kind": "PALABRA"
+    "word": "Bienmesabe",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_venezuela_61",
     "category": "VENEZUELA",
-    "word": "Bienmesabe",
-    "kind": "PALABRA"
+    "word": "Hablar maracucho",
+    "kind": "ACCIÓN",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_venezuela_62",
     "category": "VENEZUELA",
-    "word": "Dulce de lechosa",
-    "kind": "PALABRA"
-  },
-  {
-    "id": "ch_venezuela_63",
-    "category": "VENEZUELA",
-    "word": "Tocar la charrasca",
-    "kind": "ACCIÓN"
-  },
-  {
-    "id": "ch_venezuela_64",
-    "category": "VENEZUELA",
-    "word": "Ir en por puesto / camionetica",
-    "kind": "ESCENA"
-  },
-  {
-    "id": "ch_venezuela_65",
-    "category": "VENEZUELA",
-    "word": "Poner música a todo volumen el domingo",
-    "kind": "ESCENA"
+    "word": "Bola criolla",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_objetos_1",
     "category": "OBJETOS",
-    "word": "Licuadora",
-    "kind": "PALABRA"
+    "word": "Celular",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_objetos_2",
     "category": "OBJETOS",
-    "word": "Aspiradora",
-    "kind": "PALABRA"
+    "word": "Paraguas",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_objetos_3",
     "category": "OBJETOS",
-    "word": "Horno microondas",
-    "kind": "PALABRA"
+    "word": "Cepillo dental",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_objetos_4",
     "category": "OBJETOS",
-    "word": "Teléfono celular",
-    "kind": "PALABRA"
+    "word": "Espejo",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_objetos_5",
     "category": "OBJETOS",
-    "word": "Reloj despertador",
-    "kind": "PALABRA"
+    "word": "Tijeras",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_objetos_6",
     "category": "OBJETOS",
-    "word": "Paraguas",
-    "kind": "PALABRA"
+    "word": "Escoba",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_objetos_7",
     "category": "OBJETOS",
-    "word": "Cepillo de dientes",
-    "kind": "PALABRA"
+    "word": "Plancha",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_objetos_8",
     "category": "OBJETOS",
-    "word": "Secador de pelo",
-    "kind": "PALABRA"
+    "word": "Ventilador",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_objetos_9",
     "category": "OBJETOS",
-    "word": "Plancha de ropa",
-    "kind": "PALABRA"
+    "word": "Reloj",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_objetos_10",
     "category": "OBJETOS",
-    "word": "Ventilador giratorio",
-    "kind": "PALABRA"
+    "word": "Linterna",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_objetos_11",
     "category": "OBJETOS",
-    "word": "Control remoto sin pilas",
-    "kind": "PALABRA"
+    "word": "Cámara",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_objetos_12",
     "category": "OBJETOS",
-    "word": "Silla mecedora",
-    "kind": "PALABRA"
+    "word": "Licuadora",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_objetos_13",
     "category": "OBJETOS",
-    "word": "Espejo",
-    "kind": "PALABRA"
+    "word": "Aspiradora",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_objetos_14",
     "category": "OBJETOS",
-    "word": "Linterna",
-    "kind": "PALABRA"
+    "word": "Microondas",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_objetos_15",
     "category": "OBJETOS",
-    "word": "Cámara fotográfica",
-    "kind": "PALABRA"
+    "word": "Nevera",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_objetos_16",
     "category": "OBJETOS",
-    "word": "Impresora atascada",
-    "kind": "PALABRA"
+    "word": "Lavadora",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_objetos_17",
     "category": "OBJETOS",
-    "word": "Cargador de celular",
-    "kind": "PALABRA"
+    "word": "Secador de pelo",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_objetos_18",
     "category": "OBJETOS",
-    "word": "Llave inglesa",
-    "kind": "PALABRA"
+    "word": "Almohada",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_objetos_19",
     "category": "OBJETOS",
-    "word": "Tijeras",
-    "kind": "PALABRA"
+    "word": "Cobija",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_objetos_20",
     "category": "OBJETOS",
-    "word": "Lavadora centrifugando",
-    "kind": "PALABRA"
+    "word": "Hamaca",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_objetos_21",
     "category": "OBJETOS",
-    "word": "Nevera / Refrigerador",
-    "kind": "PALABRA"
+    "word": "Maleta",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_objetos_22",
     "category": "OBJETOS",
-    "word": "Tostadora saltando pan",
-    "kind": "PALABRA"
+    "word": "Candado",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_objetos_23",
     "category": "OBJETOS",
-    "word": "Cafetera",
-    "kind": "PALABRA"
+    "word": "Televisor",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_objetos_24",
     "category": "OBJETOS",
-    "word": "Olla de presión silbando",
-    "kind": "PALABRA"
+    "word": "Laptop",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_objetos_25",
     "category": "OBJETOS",
-    "word": "Sartén antiadherente",
-    "kind": "PALABRA"
+    "word": "Control remoto",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_objetos_26",
     "category": "OBJETOS",
-    "word": "Cuchara sopera",
-    "kind": "PALABRA"
+    "word": "Cuchara",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_objetos_27",
     "category": "OBJETOS",
     "word": "Tenedor",
-    "kind": "PALABRA"
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_objetos_28",
     "category": "OBJETOS",
-    "word": "Sacacorchos",
-    "kind": "PALABRA"
+    "word": "Sartén",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_objetos_29",
     "category": "OBJETOS",
-    "word": "Abrelatas",
-    "kind": "PALABRA"
+    "word": "Manguera",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_objetos_30",
     "category": "OBJETOS",
-    "word": "Colador",
-    "kind": "PALABRA"
+    "word": "Taladro",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_objetos_31",
     "category": "OBJETOS",
-    "word": "Escoba y recogedor",
-    "kind": "PALABRA"
+    "word": "Serrucho",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_objetos_32",
     "category": "OBJETOS",
-    "word": "Manguera de jardín",
-    "kind": "PALABRA"
+    "word": "Peluche",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_objetos_33",
     "category": "OBJETOS",
-    "word": "Cortadora de césped",
-    "kind": "PALABRA"
+    "word": "Despertador",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_objetos_34",
     "category": "OBJETOS",
-    "word": "Taladro eléctrico",
-    "kind": "PALABRA"
+    "word": "Cargador",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_objetos_35",
     "category": "OBJETOS",
-    "word": "Serrucho",
-    "kind": "PALABRA"
+    "word": "Silla mecedora",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_objetos_36",
     "category": "OBJETOS",
-    "word": "Destornillador",
-    "kind": "PALABRA"
+    "word": "Tostadora",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_objetos_37",
     "category": "OBJETOS",
-    "word": "Cinta adhesiva / Teipe",
-    "kind": "PALABRA"
+    "word": "Cafetera",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_objetos_38",
     "category": "OBJETOS",
-    "word": "Grapadora",
-    "kind": "PALABRA"
+    "word": "Olla de presión",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_objetos_39",
     "category": "OBJETOS",
-    "word": "Calculadora",
-    "kind": "PALABRA"
+    "word": "Sacacorchos",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_objetos_40",
     "category": "OBJETOS",
-    "word": "Computadora portátil",
-    "kind": "PALABRA"
+    "word": "Abrelatas",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_objetos_41",
     "category": "OBJETOS",
-    "word": "Teclado y mouse",
-    "kind": "PALABRA"
+    "word": "Colador",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_objetos_42",
     "category": "OBJETOS",
-    "word": "Televisor pantalla gigante",
-    "kind": "PALABRA"
+    "word": "Llave inglesa",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_objetos_43",
     "category": "OBJETOS",
-    "word": "Consola de videojuegos",
-    "kind": "PALABRA"
+    "word": "Destornillador",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_objetos_44",
     "category": "OBJETOS",
-    "word": "Dron volando",
-    "kind": "PALABRA"
+    "word": "Grapadora",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_objetos_45",
     "category": "OBJETOS",
-    "word": "Gafas de realidad virtual",
-    "kind": "PALABRA"
+    "word": "Calculadora",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_objetos_46",
     "category": "OBJETOS",
-    "word": "Reloj inteligente",
-    "kind": "PALABRA"
+    "word": "Videojuegos",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_objetos_47",
     "category": "OBJETOS",
-    "word": "Corneta / Parlante Bluetooth",
-    "kind": "PALABRA"
+    "word": "Dron",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_objetos_48",
     "category": "OBJETOS",
-    "word": "Almohada suave",
-    "kind": "PALABRA"
+    "word": "Termómetro",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_objetos_49",
     "category": "OBJETOS",
-    "word": "Cobija / Manta",
-    "kind": "PALABRA"
+    "word": "Binoculares",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_objetos_50",
     "category": "OBJETOS",
-    "word": "Colchón inflable",
-    "kind": "PALABRA"
+    "word": "Telescopio",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_objetos_51",
     "category": "OBJETOS",
-    "word": "Hamaca",
-    "kind": "PALABRA"
+    "word": "Abanico",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_objetos_52",
     "category": "OBJETOS",
-    "word": "Lámpara de noche",
-    "kind": "PALABRA"
+    "word": "Extintor",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_objetos_53",
     "category": "OBJETOS",
-    "word": "Vela encendida",
-    "kind": "PALABRA"
+    "word": "Impresora",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_objetos_54",
     "category": "OBJETOS",
-    "word": "Candado con llave",
-    "kind": "PALABRA"
+    "word": "Realidad virtual",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_objetos_55",
     "category": "OBJETOS",
-    "word": "Maleta con ruedas",
-    "kind": "PALABRA"
+    "word": "Reloj inteligente",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_objetos_56",
     "category": "OBJETOS",
-    "word": "Balanza / Peso de baño",
-    "kind": "PALABRA"
+    "word": "Colchón inflable",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_objetos_57",
     "category": "OBJETOS",
-    "word": "Termómetro",
-    "kind": "PALABRA"
+    "word": "Balanza de baño",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_objetos_58",
     "category": "OBJETOS",
-    "word": "Binoculares",
-    "kind": "PALABRA"
+    "word": "Brújula",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_objetos_59",
     "category": "OBJETOS",
-    "word": "Telescopio",
-    "kind": "PALABRA"
+    "word": "Alcancía",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_objetos_60",
     "category": "OBJETOS",
-    "word": "Brújula",
-    "kind": "PALABRA"
+    "word": "Reloj de arena",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_objetos_61",
     "category": "OBJETOS",
-    "word": "Abanico de mano",
-    "kind": "PALABRA"
+    "word": "Cortadora de césped",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_objetos_62",
     "category": "OBJETOS",
-    "word": "Alcancía de cochinito",
-    "kind": "PALABRA"
-  },
-  {
-    "id": "ch_objetos_63",
-    "category": "OBJETOS",
-    "word": "Peluche gigante",
-    "kind": "PALABRA"
-  },
-  {
-    "id": "ch_objetos_64",
-    "category": "OBJETOS",
-    "word": "Reloj de arena",
-    "kind": "PALABRA"
-  },
-  {
-    "id": "ch_objetos_65",
-    "category": "OBJETOS",
-    "word": "Extintor de incendios",
-    "kind": "PALABRA"
+    "word": "Cinta adhesiva",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_lugares_1",
     "category": "LUGARES",
-    "word": "Aeropuerto",
-    "kind": "PALABRA"
+    "word": "Playa",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_lugares_2",
     "category": "LUGARES",
-    "word": "Playa soleada",
-    "kind": "PALABRA"
+    "word": "Hospital",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_lugares_3",
     "category": "LUGARES",
-    "word": "Hospital",
-    "kind": "PALABRA"
+    "word": "Cine",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_lugares_4",
     "category": "LUGARES",
-    "word": "Cine oscuro",
-    "kind": "PALABRA"
+    "word": "Iglesia",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_lugares_5",
     "category": "LUGARES",
-    "word": "Biblioteca en silencio",
-    "kind": "PALABRA"
+    "word": "Colegio",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_lugares_6",
     "category": "LUGARES",
-    "word": "Montaña rusa",
-    "kind": "PALABRA"
+    "word": "Aeropuerto",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_lugares_7",
     "category": "LUGARES",
     "word": "Supermercado",
-    "kind": "PALABRA"
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_lugares_8",
     "category": "LUGARES",
-    "word": "Gimnasio",
-    "kind": "PALABRA"
+    "word": "Zoológico",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_lugares_9",
     "category": "LUGARES",
-    "word": "Zoológico",
-    "kind": "PALABRA"
+    "word": "Peluquería",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_lugares_10",
     "category": "LUGARES",
-    "word": "Museo de arte",
-    "kind": "PALABRA"
+    "word": "Piscina",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_lugares_11",
     "category": "LUGARES",
-    "word": "Peluquería",
-    "kind": "PALABRA"
+    "word": "Circo",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_lugares_12",
     "category": "LUGARES",
-    "word": "Ascensor lleno de gente",
-    "kind": "ESCENA"
+    "word": "Estadio",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_lugares_13",
     "category": "LUGARES",
-    "word": "Campamento con fogata",
-    "kind": "ESCENA"
+    "word": "Desierto",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_lugares_14",
     "category": "LUGARES",
-    "word": "Estación de metro",
-    "kind": "PALABRA"
+    "word": "Selva",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_lugares_15",
     "category": "LUGARES",
-    "word": "Restaurante elegante",
-    "kind": "PALABRA"
+    "word": "Restaurante",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_lugares_16",
     "category": "LUGARES",
-    "word": "Desierto con calor",
-    "kind": "PALABRA"
+    "word": "Panadería",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_lugares_17",
     "category": "LUGARES",
-    "word": "Selva tropical",
-    "kind": "PALABRA"
+    "word": "Heladería",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_lugares_18",
     "category": "LUGARES",
-    "word": "Parque de diversiones",
-    "kind": "PALABRA"
+    "word": "Farmacia",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_lugares_19",
     "category": "LUGARES",
-    "word": "Estadio de fútbol",
-    "kind": "PALABRA"
+    "word": "Oficina",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_lugares_20",
     "category": "LUGARES",
-    "word": "Iglesia",
-    "kind": "PALABRA"
+    "word": "Banco",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_lugares_21",
     "category": "LUGARES",
-    "word": "Colegio / Salón de clases",
-    "kind": "PALABRA"
+    "word": "Granja",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_lugares_22",
     "category": "LUGARES",
-    "word": "Universidad",
-    "kind": "PALABRA"
+    "word": "Castillo",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_lugares_23",
     "category": "LUGARES",
-    "word": "Oficina",
-    "kind": "PALABRA"
+    "word": "Biblioteca",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_lugares_24",
     "category": "LUGARES",
-    "word": "Banco haciendo fila",
-    "kind": "ESCENA"
+    "word": "Museo",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_lugares_25",
     "category": "LUGARES",
-    "word": "Farmacia",
-    "kind": "PALABRA"
+    "word": "Teatro",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_lugares_26",
     "category": "LUGARES",
-    "word": "Panadería",
-    "kind": "PALABRA"
+    "word": "Campamento",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_lugares_27",
     "category": "LUGARES",
-    "word": "Heladería",
-    "kind": "PALABRA"
+    "word": "Metro",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_lugares_28",
     "category": "LUGARES",
-    "word": "Centro comercial",
-    "kind": "PALABRA"
+    "word": "Montaña",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_lugares_29",
     "category": "LUGARES",
-    "word": "Estacionamiento subterráneo",
-    "kind": "PALABRA"
+    "word": "Isla",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_lugares_30",
     "category": "LUGARES",
-    "word": "Estación de gasolina",
-    "kind": "PALABRA"
+    "word": "Espacio",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_lugares_31",
     "category": "LUGARES",
-    "word": "Taller mecánico",
-    "kind": "PALABRA"
+    "word": "Montaña rusa",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_lugares_32",
     "category": "LUGARES",
-    "word": "Consultorio del dentista",
-    "kind": "PALABRA"
+    "word": "Ascensor lleno",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_lugares_33",
     "category": "LUGARES",
-    "word": "Piscina olímpica",
-    "kind": "PALABRA"
+    "word": "Centro comercial",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_lugares_34",
     "category": "LUGARES",
-    "word": "Parque acuático",
-    "kind": "PALABRA"
+    "word": "Gasolinera",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_lugares_35",
     "category": "LUGARES",
-    "word": "Circo con carpa",
-    "kind": "PALABRA"
+    "word": "Taller mecánico",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_lugares_36",
     "category": "LUGARES",
-    "word": "Teatro",
-    "kind": "PALABRA"
+    "word": "Parque acuático",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_lugares_37",
     "category": "LUGARES",
-    "word": "Acuario gigante",
-    "kind": "PALABRA"
+    "word": "Acuario",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_lugares_38",
     "category": "LUGARES",
-    "word": "Granja con animales",
-    "kind": "PALABRA"
+    "word": "Pirámides",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_lugares_39",
     "category": "LUGARES",
-    "word": "Montaña nevada",
-    "kind": "PALABRA"
+    "word": "Torre Eiffel",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_lugares_40",
     "category": "LUGARES",
-    "word": "Isla desierta",
-    "kind": "PALABRA"
+    "word": "Muralla China",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_lugares_41",
     "category": "LUGARES",
-    "word": "Castillo medieval",
-    "kind": "PALABRA"
+    "word": "Casa embrujada",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_lugares_42",
     "category": "LUGARES",
-    "word": "Pirámides de Egipto",
-    "kind": "PALABRA"
+    "word": "Spa",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_lugares_43",
     "category": "LUGARES",
-    "word": "Torre Eiffel en París",
-    "kind": "PALABRA"
+    "word": "Lavandería",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_lugares_44",
     "category": "LUGARES",
-    "word": "Estatua de la Libertad",
-    "kind": "PALABRA"
+    "word": "Puerto",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_lugares_45",
     "category": "LUGARES",
-    "word": "Muralla China",
-    "kind": "PALABRA"
+    "word": "Sauna",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_lugares_46",
     "category": "LUGARES",
-    "word": "Espacio exterior",
-    "kind": "PALABRA"
+    "word": "Cueva oscura",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_lugares_47",
     "category": "LUGARES",
-    "word": "Fondo del océano",
-    "kind": "PALABRA"
+    "word": "Puente colgante",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_lugares_48",
     "category": "LUGARES",
-    "word": "Casa embrujada",
-    "kind": "PALABRA"
+    "word": "Faro",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_lugares_49",
     "category": "LUGARES",
-    "word": "Spa con masajes",
-    "kind": "PALABRA"
+    "word": "Mercado",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_lugares_50",
     "category": "LUGARES",
-    "word": "Lavandería automática",
-    "kind": "PALABRA"
+    "word": "Universidad",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_lugares_51",
     "category": "LUGARES",
-    "word": "Mercado de frutas",
-    "kind": "PALABRA"
+    "word": "Estatua Libertad",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_lugares_52",
     "category": "LUGARES",
-    "word": "Puerto con cruceros",
-    "kind": "PALABRA"
+    "word": "Estudio de música",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_lugares_53",
     "category": "LUGARES",
-    "word": "Estación de bomberos",
-    "kind": "PALABRA"
+    "word": "Fondo del mar",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_lugares_54",
     "category": "LUGARES",
-    "word": "Estudio de grabación",
-    "kind": "PALABRA"
+    "word": "Estacionamiento",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_lugares_55",
     "category": "LUGARES",
-    "word": "Sauna lleno de vapor",
-    "kind": "PALABRA"
+    "word": "Sala de espera",
+    "kind": "ESCENA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_lugares_56",
     "category": "LUGARES",
-    "word": "Cueva oscura con murciélagos",
-    "kind": "PALABRA"
+    "word": "Mirador",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_lugares_57",
     "category": "LUGARES",
-    "word": "Puente colgante",
-    "kind": "PALABRA"
+    "word": "Estación bomberos",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_lugares_58",
     "category": "LUGARES",
-    "word": "Faro junto al mar",
-    "kind": "PALABRA"
+    "word": "Consultorio",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_lugares_59",
     "category": "LUGARES",
-    "word": "Mirador en la montaña",
-    "kind": "PALABRA"
+    "word": "Parque diversiones",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_lugares_60",
     "category": "LUGARES",
-    "word": "Sala de espera aburrida",
-    "kind": "ESCENA"
+    "word": "Fila en el banco",
+    "kind": "ESCENA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_situaciones_1",
     "category": "SITUACIONES",
-    "word": "Llegar tarde y entrar en puntillas",
-    "kind": "ESCENA"
+    "word": "Sin batería",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_situaciones_2",
     "category": "SITUACIONES",
-    "word": "Buscar señal en el celular",
-    "kind": "ESCENA"
+    "word": "Se fue la luz",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_situaciones_3",
     "category": "SITUACIONES",
-    "word": "Quedarse sin papel en el baño",
-    "kind": "ESCENA"
+    "word": "Sin señal",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_situaciones_4",
     "category": "SITUACIONES",
-    "word": "Olvidar el nombre de alguien",
-    "kind": "ESCENA"
+    "word": "Llegar tarde",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_situaciones_5",
     "category": "SITUACIONES",
-    "word": "Fingir que no viste a alguien",
-    "kind": "ESCENA"
+    "word": "Agua helada",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_situaciones_6",
     "category": "SITUACIONES",
-    "word": "Quemarse la lengua con sopa",
-    "kind": "ESCENA"
+    "word": "Mosquito",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_situaciones_7",
     "category": "SITUACIONES",
-    "word": "Perseguir el autobús que se va",
-    "kind": "ESCENA"
+    "word": "Cucaracha",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_situaciones_8",
     "category": "SITUACIONES",
-    "word": "Matar un mosquito invisible",
-    "kind": "ESCENA"
+    "word": "Tropezar",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_situaciones_9",
     "category": "SITUACIONES",
-    "word": "Aguantar la risa en un lugar serio",
-    "kind": "ESCENA"
+    "word": "Resbalar",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_situaciones_10",
     "category": "SITUACIONES",
-    "word": "Abrir un regalo que no te gustó",
-    "kind": "ESCENA"
+    "word": "Sopa hirviendo",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_situaciones_11",
     "category": "SITUACIONES",
-    "word": "Quedarse sin batería en 1%",
-    "kind": "ESCENA"
+    "word": "Bostezar",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_situaciones_12",
     "category": "SITUACIONES",
-    "word": "Chocar contra una puerta de vidrio",
-    "kind": "ESCENA"
+    "word": "Estornudar",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_situaciones_13",
     "category": "SITUACIONES",
-    "word": "Tropezar y disimular que bailas",
-    "kind": "ESCENA"
+    "word": "Mal olor",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_situaciones_14",
     "category": "SITUACIONES",
-    "word": "Entrar al cuarto y olvidar a qué ibas",
-    "kind": "ESCENA"
+    "word": "Sin llaves",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_situaciones_15",
     "category": "SITUACIONES",
-    "word": "Saludar a alguien que saludaba al de atrás",
-    "kind": "ESCENA"
+    "word": "Perseguir autobús",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_situaciones_16",
     "category": "SITUACIONES",
-    "word": "Se fue la luz de repente",
-    "kind": "ESCENA"
+    "word": "Lluvia sin paraguas",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_situaciones_17",
     "category": "SITUACIONES",
-    "word": "Quedarse encerrado sin llaves",
-    "kind": "ESCENA"
+    "word": "Comer a escondidas",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_situaciones_18",
     "category": "SITUACIONES",
-    "word": "Darse un golpe en el dedo pequeño del pie",
-    "kind": "ESCENA"
+    "word": "Fingir dormir",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_situaciones_19",
     "category": "SITUACIONES",
-    "word": "Bañarse cuando el agua sale helada",
-    "kind": "ESCENA"
+    "word": "Espiar",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_situaciones_20",
     "category": "SITUACIONES",
-    "word": "Intentar dormir con calor y zancudos",
-    "kind": "ESCENA"
+    "word": "Chisme",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_situaciones_21",
     "category": "SITUACIONES",
-    "word": "Comer en secreto a medianoche",
-    "kind": "ESCENA"
+    "word": "Calambre",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_situaciones_22",
     "category": "SITUACIONES",
-    "word": "Hacerse el dormido para no levantarse",
-    "kind": "ESCENA"
+    "word": "Cosquillas",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_situaciones_23",
     "category": "SITUACIONES",
-    "word": "Llegar al cajero y olvidar la clave",
-    "kind": "ESCENA"
+    "word": "Sin papel",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_situaciones_24",
     "category": "SITUACIONES",
-    "word": "Ver una cucaracha voladora",
-    "kind": "ESCENA"
+    "word": "Hipo",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_situaciones_25",
     "category": "SITUACIONES",
-    "word": "Hablar con el micrófono silenciado",
-    "kind": "ESCENA"
+    "word": "Golpe en el pie",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_situaciones_26",
     "category": "SITUACIONES",
-    "word": "Mandar un mensaje al chat equivocado",
-    "kind": "ESCENA"
+    "word": "Pisar un charco",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_situaciones_27",
     "category": "SITUACIONES",
-    "word": "Pisar un charco con zapatos nuevos",
-    "kind": "ESCENA"
+    "word": "Arena caliente",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_situaciones_28",
     "category": "SITUACIONES",
-    "word": "Caminar sobre arena ardiendo en la playa",
-    "kind": "ESCENA"
+    "word": "Dormirse viendo TV",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_situaciones_29",
     "category": "SITUACIONES",
-    "word": "Tener hipo en medio de un discurso",
-    "kind": "ESCENA"
+    "word": "Silla floja",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_situaciones_30",
     "category": "SITUACIONES",
-    "word": "Aguantar un estornudo en silencio",
-    "kind": "ESCENA"
+    "word": "Perderse",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_situaciones_31",
     "category": "SITUACIONES",
-    "word": "Buscar los lentes puestos en la cabeza",
-    "kind": "ESCENA"
+    "word": "Pisar un Lego",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_situaciones_32",
     "category": "SITUACIONES",
-    "word": "Cargar todas las bolsas en un solo viaje",
-    "kind": "ESCENA"
+    "word": "Puerta de vidrio",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_situaciones_33",
     "category": "SITUACIONES",
-    "word": "Abrir una bolsa de snacks sin hacer ruido",
-    "kind": "ESCENA"
+    "word": "Chicle en zapato",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_situaciones_34",
     "category": "SITUACIONES",
-    "word": "Darse cuenta de que llevas la camisa al revés",
-    "kind": "ESCENA"
+    "word": "Aguantar la risa",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_situaciones_35",
     "category": "SITUACIONES",
-    "word": "Probarse ropa que no te queda",
-    "kind": "ESCENA"
+    "word": "Micrófono apagado",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_situaciones_36",
     "category": "SITUACIONES",
-    "word": "Sacar una foto grupal cuando alguien parpadea",
-    "kind": "ESCENA"
+    "word": "Lentes en cabeza",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_situaciones_37",
     "category": "SITUACIONES",
-    "word": "Intentar sacar el último poquito de salsa",
-    "kind": "ESCENA"
+    "word": "Camisa al revés",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_situaciones_38",
     "category": "SITUACIONES",
-    "word": "Pintarse las uñas y que te pique la nariz",
-    "kind": "ESCENA"
+    "word": "Medias distintas",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_situaciones_39",
     "category": "SITUACIONES",
-    "word": "Armar un mueble y que sobren tornillos",
-    "kind": "ESCENA"
+    "word": "Matar araña",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_situaciones_40",
     "category": "SITUACIONES",
-    "word": "Perderse siguiendo el GPS",
-    "kind": "ESCENA"
+    "word": "Audífonos enredados",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_situaciones_41",
     "category": "SITUACIONES",
-    "word": "Quedarse dormido en el transporte público",
-    "kind": "ESCENA"
+    "word": "Olvidar la clave",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_situaciones_42",
     "category": "SITUACIONES",
-    "word": "Escuchar un chisme sin que se note",
-    "kind": "ESCENA"
+    "word": "Olvidar un nombre",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_situaciones_43",
     "category": "SITUACIONES",
-    "word": "Hacer fila y que cierren la caja al llegar",
-    "kind": "ESCENA"
+    "word": "Regalo feo",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_situaciones_44",
     "category": "SITUACIONES",
-    "word": "Tratar de atrapar un objeto que cae",
-    "kind": "ESCENA"
+    "word": "Cargar muchas bolsas",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_situaciones_45",
     "category": "SITUACIONES",
-    "word": "Caminar rápido porque llueve sin paraguas",
-    "kind": "ESCENA"
+    "word": "Dieta vs torta",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_situaciones_46",
     "category": "SITUACIONES",
-    "word": "Entrar a una piscina muy fría poco a poco",
-    "kind": "ESCENA"
+    "word": "Piedra en zapato",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_situaciones_47",
     "category": "SITUACIONES",
-    "word": "Hacer dieta frente a una torta",
-    "kind": "ESCENA"
+    "word": "Pelo en la sopa",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_situaciones_48",
     "category": "SITUACIONES",
-    "word": "Pelear con el viento para peinarse",
-    "kind": "ESCENA"
+    "word": "Leer sin lentes",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_situaciones_49",
     "category": "SITUACIONES",
-    "word": "Ver el precio y devolver el producto disimulando",
-    "kind": "ESCENA"
+    "word": "Ver precio caro",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_situaciones_50",
     "category": "SITUACIONES",
-    "word": "Desenredar audífonos con mil nudos",
-    "kind": "ESCENA"
+    "word": "Saludar al otro",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_situaciones_51",
     "category": "SITUACIONES",
-    "word": "Intentar matar una araña con una chancleta",
-    "kind": "ESCENA"
+    "word": "Chat equivocado",
+    "kind": "ESCENA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_situaciones_52",
     "category": "SITUACIONES",
-    "word": "Salir apurado con dos medias distintas",
-    "kind": "ESCENA"
+    "word": "Sobran tornillos",
+    "kind": "ESCENA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_situaciones_53",
     "category": "SITUACIONES",
-    "word": "Bostezar y contagiar a todos",
-    "kind": "ESCENA"
+    "word": "Cierre atascado",
+    "kind": "ESCENA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_situaciones_54",
     "category": "SITUACIONES",
-    "word": "Aprender a manejar carro sincrónico",
-    "kind": "ESCENA"
+    "word": "Fingir no ver",
+    "kind": "ESCENA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_situaciones_55",
     "category": "SITUACIONES",
-    "word": "Soplar la comida pensando que está caliente y es helado",
-    "kind": "ESCENA"
+    "word": "Olvidar dónde estacioné",
+    "kind": "ESCENA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_situaciones_56",
     "category": "SITUACIONES",
-    "word": "Recibir una llamada mientras tienes las manos ocupadas",
-    "kind": "ESCENA"
+    "word": "Piscina muy fría",
+    "kind": "ESCENA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_situaciones_57",
     "category": "SITUACIONES",
-    "word": "Tomar un refresco y que te dé cosquilla en la nariz",
-    "kind": "ESCENA"
+    "word": "Carro sincrónico",
+    "kind": "ESCENA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_situaciones_58",
     "category": "SITUACIONES",
-    "word": "Sentarse en una silla con una pata floja",
-    "kind": "ESCENA"
+    "word": "Última gota salsa",
+    "kind": "ESCENA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_situaciones_59",
     "category": "SITUACIONES",
-    "word": "Cantar solo en el carro y que te vean en el semáforo",
-    "kind": "ESCENA"
+    "word": "Abrir snack sin ruido",
+    "kind": "ESCENA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_situaciones_60",
     "category": "SITUACIONES",
-    "word": "Tratar de leer letras pequeñitas sin lentes",
-    "kind": "ESCENA"
-  },
-  {
-    "id": "ch_situaciones_61",
-    "category": "SITUACIONES",
-    "word": "Dar un consejo y tropezar justo después",
-    "kind": "ESCENA"
-  },
-  {
-    "id": "ch_situaciones_62",
-    "category": "SITUACIONES",
-    "word": "Sacarse una piedra del zapato saltando en un pie",
-    "kind": "ESCENA"
-  },
-  {
-    "id": "ch_situaciones_63",
-    "category": "SITUACIONES",
-    "word": "Dormirse viendo una película",
-    "kind": "ESCENA"
-  },
-  {
-    "id": "ch_situaciones_64",
-    "category": "SITUACIONES",
-    "word": "Intentar sacar un pelo invisible de la lengua",
-    "kind": "ESCENA"
-  },
-  {
-    "id": "ch_situaciones_65",
-    "category": "SITUACIONES",
-    "word": "Olvidar dónde estacionaste el carro",
-    "kind": "ESCENA"
+    "word": "Cantar en semáforo",
+    "kind": "ESCENA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_personajes_1",
     "category": "PERSONAJES",
-    "word": "Superman volando",
-    "kind": "PERSONAJE"
+    "word": "Superman",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_personajes_2",
     "category": "PERSONAJES",
-    "word": "Pinocho creciendo su nariz",
-    "kind": "PERSONAJE"
+    "word": "Pinocho",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_personajes_3",
     "category": "PERSONAJES",
-    "word": "Cenicienta perdiendo el zapato",
-    "kind": "PERSONAJE"
+    "word": "Pirata",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_personajes_4",
     "category": "PERSONAJES",
-    "word": "Pirata con pata de palo",
-    "kind": "PERSONAJE"
+    "word": "Ninja",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_personajes_5",
     "category": "PERSONAJES",
-    "word": "Mago sacando un conejo",
-    "kind": "PERSONAJE"
+    "word": "Robot",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_personajes_6",
     "category": "PERSONAJES",
-    "word": "Detective con lupa",
-    "kind": "PERSONAJE"
+    "word": "Vaquero",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_personajes_7",
     "category": "PERSONAJES",
-    "word": "Ninja sigiloso",
-    "kind": "PERSONAJE"
+    "word": "Fantasma",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_personajes_8",
     "category": "PERSONAJES",
-    "word": "Robot sin batería",
-    "kind": "PERSONAJE"
+    "word": "Momia",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_personajes_9",
     "category": "PERSONAJES",
-    "word": "Caballero con armadura",
-    "kind": "PERSONAJE"
+    "word": "Vampiro",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_personajes_10",
     "category": "PERSONAJES",
-    "word": "Vaquero del oeste",
-    "kind": "PERSONAJE"
+    "word": "Zombi",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_personajes_11",
     "category": "PERSONAJES",
-    "word": "Fantasma asustado",
-    "kind": "PERSONAJE"
+    "word": "Extraterrestre",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_personajes_12",
     "category": "PERSONAJES",
-    "word": "Simón Bolívar",
-    "kind": "PERSONAJE"
+    "word": "Sirena",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_personajes_13",
     "category": "PERSONAJES",
-    "word": "Albert Einstein",
-    "kind": "PERSONAJE"
+    "word": "Hada",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_personajes_14",
     "category": "PERSONAJES",
-    "word": "Lionel Messi",
-    "kind": "PERSONAJE"
+    "word": "Rey",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_personajes_15",
     "category": "PERSONAJES",
-    "word": "Cristiano Ronaldo celebrando",
-    "kind": "PERSONAJE"
+    "word": "Reina",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_personajes_16",
     "category": "PERSONAJES",
-    "word": "Michael Jackson bailando",
-    "kind": "PERSONAJE"
+    "word": "Princesa",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_personajes_17",
     "category": "PERSONAJES",
-    "word": "Santa Claus / San Nicolás",
-    "kind": "PERSONAJE"
+    "word": "Hulk",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_personajes_18",
     "category": "PERSONAJES",
-    "word": "Caperucita Roja",
-    "kind": "PERSONAJE"
+    "word": "Thor",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_personajes_19",
     "category": "PERSONAJES",
-    "word": "Blancanieves y la manzana",
-    "kind": "PERSONAJE"
+    "word": "Iron Man",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_personajes_20",
     "category": "PERSONAJES",
-    "word": "Rapunzel lanzando su trenza",
-    "kind": "PERSONAJE"
+    "word": "Mickey Mouse",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_personajes_21",
     "category": "PERSONAJES",
-    "word": "Peter Pan volando",
-    "kind": "PERSONAJE"
+    "word": "Pikachu",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_personajes_22",
     "category": "PERSONAJES",
-    "word": "Capitán Garfio",
-    "kind": "PERSONAJE"
+    "word": "Popeye",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_personajes_23",
     "category": "PERSONAJES",
-    "word": "Robin Hood con arco",
-    "kind": "PERSONAJE"
+    "word": "Messi",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_personajes_24",
     "category": "PERSONAJES",
-    "word": "Don Quijote luchando con molinos",
-    "kind": "PERSONAJE"
+    "word": "Cristiano Ronaldo",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_personajes_25",
     "category": "PERSONAJES",
-    "word": "Sherlock Holmes",
-    "kind": "PERSONAJE"
+    "word": "Michael Jackson",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_personajes_26",
     "category": "PERSONAJES",
-    "word": "Momia caminando",
-    "kind": "PERSONAJE"
+    "word": "Mimo",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_personajes_27",
     "category": "PERSONAJES",
-    "word": "Vampiro escondiéndose del sol",
-    "kind": "PERSONAJE"
+    "word": "Bebé",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_personajes_28",
     "category": "PERSONAJES",
-    "word": "Zombi caminando lento",
-    "kind": "PERSONAJE"
+    "word": "Superhéroe",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_personajes_29",
     "category": "PERSONAJES",
-    "word": "Extraterrestre saludando",
-    "kind": "PERSONAJE"
+    "word": "Detective",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_personajes_30",
     "category": "PERSONAJES",
-    "word": "Sirena nadando",
-    "kind": "PERSONAJE"
+    "word": "Espía",
+    "kind": "PERSONAJE",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_personajes_31",
     "category": "PERSONAJES",
-    "word": "Hada con varita mágica",
-    "kind": "PERSONAJE"
+    "word": "Cenicienta",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_personajes_32",
     "category": "PERSONAJES",
-    "word": "Genio saliendo de la lámpara",
-    "kind": "PERSONAJE"
+    "word": "Caperucita Roja",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_personajes_33",
     "category": "PERSONAJES",
-    "word": "Rey con corona y cetro",
-    "kind": "PERSONAJE"
+    "word": "Blancanieves",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_personajes_34",
     "category": "PERSONAJES",
-    "word": "Reina saludando al pueblo",
-    "kind": "PERSONAJE"
+    "word": "Rapunzel",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_personajes_35",
     "category": "PERSONAJES",
-    "word": "Princesa en la torre",
-    "kind": "PERSONAJE"
+    "word": "Peter Pan",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_personajes_36",
     "category": "PERSONAJES",
-    "word": "Espía secreto",
-    "kind": "PERSONAJE"
+    "word": "Capitán Garfio",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_personajes_37",
     "category": "PERSONAJES",
-    "word": "Superhéroe poniéndose la capa",
-    "kind": "PERSONAJE"
+    "word": "Robin Hood",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_personajes_38",
     "category": "PERSONAJES",
-    "word": "Mujer Maravilla",
-    "kind": "PERSONAJE"
+    "word": "Caballero",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_personajes_39",
     "category": "PERSONAJES",
-    "word": "Iron Man",
-    "kind": "PERSONAJE"
+    "word": "Genio de lámpara",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_personajes_40",
     "category": "PERSONAJES",
-    "word": "Hulk enojado",
-    "kind": "PERSONAJE"
+    "word": "Mujer Maravilla",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_personajes_41",
     "category": "PERSONAJES",
-    "word": "Thor con su martillo",
-    "kind": "PERSONAJE"
+    "word": "Capitán América",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_personajes_42",
     "category": "PERSONAJES",
-    "word": "Capitán América con escudo",
-    "kind": "PERSONAJE"
+    "word": "Pato Donald",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_personajes_43",
     "category": "PERSONAJES",
-    "word": "Mickey Mouse",
-    "kind": "PERSONAJE"
+    "word": "Winnie Pooh",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_personajes_44",
     "category": "PERSONAJES",
-    "word": "Pato Donald enojado",
-    "kind": "PERSONAJE"
+    "word": "Garfield",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_personajes_45",
     "category": "PERSONAJES",
-    "word": "Winnie Pooh comiendo miel",
-    "kind": "PERSONAJE"
+    "word": "Pantera Rosa",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_personajes_46",
     "category": "PERSONAJES",
-    "word": "Pikachu lanzando rayo",
-    "kind": "PERSONAJE"
+    "word": "Simón Bolívar",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_personajes_47",
     "category": "PERSONAJES",
-    "word": "Garfield perezoso",
-    "kind": "PERSONAJE"
+    "word": "Albert Einstein",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_personajes_48",
     "category": "PERSONAJES",
-    "word": "Popeye comiendo espinaca",
-    "kind": "PERSONAJE"
+    "word": "Vikingo",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_personajes_49",
     "category": "PERSONAJES",
-    "word": "La Pantera Rosa",
-    "kind": "PERSONAJE"
+    "word": "Samurái",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_personajes_50",
     "category": "PERSONAJES",
-    "word": "Cantinflas hablando",
-    "kind": "PERSONAJE"
+    "word": "Gladiador",
+    "kind": "PERSONAJE",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_personajes_51",
     "category": "PERSONAJES",
-    "word": "Leonardo da Vinci pintando",
-    "kind": "PERSONAJE"
+    "word": "Don Quijote",
+    "kind": "PERSONAJE",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_personajes_52",
     "category": "PERSONAJES",
-    "word": "Cristóbal Colón descubriendo tierra",
-    "kind": "PERSONAJE"
+    "word": "Sherlock Holmes",
+    "kind": "PERSONAJE",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_personajes_53",
     "category": "PERSONAJES",
-    "word": "Napoleón Bonaparte",
-    "kind": "PERSONAJE"
+    "word": "Cantinflas",
+    "kind": "PERSONAJE",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_personajes_54",
     "category": "PERSONAJES",
-    "word": "Cleopatra",
-    "kind": "PERSONAJE"
+    "word": "Leonardo da Vinci",
+    "kind": "PERSONAJE",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_personajes_55",
     "category": "PERSONAJES",
-    "word": "Gladiador romano",
-    "kind": "PERSONAJE"
+    "word": "Cristóbal Colón",
+    "kind": "PERSONAJE",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_personajes_56",
     "category": "PERSONAJES",
-    "word": "Vikingo en su barco",
-    "kind": "PERSONAJE"
+    "word": "Napoleón",
+    "kind": "PERSONAJE",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_personajes_57",
     "category": "PERSONAJES",
-    "word": "Samurái con espada",
-    "kind": "PERSONAJE"
+    "word": "Cleopatra",
+    "kind": "PERSONAJE",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_personajes_58",
     "category": "PERSONAJES",
-    "word": "Mimo atrapado en caja invisible",
-    "kind": "PERSONAJE"
+    "word": "Estatua viviente",
+    "kind": "PERSONAJE",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_personajes_59",
     "category": "PERSONAJES",
-    "word": "Estatua viviente en la plaza",
-    "kind": "PERSONAJE"
+    "word": "Sonámbulo",
+    "kind": "PERSONAJE",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_personajes_60",
     "category": "PERSONAJES",
-    "word": "Bebé aprendiendo a caminar",
-    "kind": "PERSONAJE"
+    "word": "Faraón",
+    "kind": "PERSONAJE",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_transportes_1",
     "category": "TRANSPORTES",
     "word": "Bicicleta",
-    "kind": "PALABRA"
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_transportes_2",
     "category": "TRANSPORTES",
-    "word": "Motocicleta acelerando",
-    "kind": "PALABRA"
+    "word": "Moto",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_transportes_3",
     "category": "TRANSPORTES",
-    "word": "Avión despegando",
-    "kind": "PALABRA"
+    "word": "Avión",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_transportes_4",
     "category": "TRANSPORTES",
     "word": "Helicóptero",
-    "kind": "PALABRA"
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_transportes_5",
     "category": "TRANSPORTES",
-    "word": "Submarino",
-    "kind": "PALABRA"
+    "word": "Barco",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_transportes_6",
     "category": "TRANSPORTES",
-    "word": "Barco pirata",
-    "kind": "PALABRA"
+    "word": "Tren",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_transportes_7",
     "category": "TRANSPORTES",
-    "word": "Patineta / Skateboard",
-    "kind": "PALABRA"
+    "word": "Autobús",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_transportes_8",
     "category": "TRANSPORTES",
-    "word": "Patines en línea",
-    "kind": "PALABRA"
+    "word": "Taxi",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_transportes_9",
     "category": "TRANSPORTES",
-    "word": "Tren bala",
-    "kind": "PALABRA"
+    "word": "Ambulancia",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_transportes_10",
     "category": "TRANSPORTES",
-    "word": "Camión de bomberos",
-    "kind": "PALABRA"
+    "word": "Patrulla",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_transportes_11",
     "category": "TRANSPORTES",
-    "word": "Ambulancia con sirena",
-    "kind": "PALABRA"
+    "word": "Patineta",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_transportes_12",
     "category": "TRANSPORTES",
-    "word": "Tractor de granja",
-    "kind": "PALABRA"
+    "word": "Patines",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_transportes_13",
     "category": "TRANSPORTES",
-    "word": "Globo aerostático",
-    "kind": "PALABRA"
+    "word": "Cohete",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_transportes_14",
     "category": "TRANSPORTES",
-    "word": "Cohete espacial despegando",
-    "kind": "PALABRA"
+    "word": "Submarino",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_transportes_15",
     "category": "TRANSPORTES",
-    "word": "Moto de agua / Jet ski",
-    "kind": "PALABRA"
+    "word": "Tractor",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_transportes_16",
     "category": "TRANSPORTES",
-    "word": "Carruaje de caballos",
-    "kind": "PALABRA"
+    "word": "Camión bomberos",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_transportes_17",
     "category": "TRANSPORTES",
-    "word": "Monopatín eléctrico",
-    "kind": "PALABRA"
+    "word": "Globo aerostático",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_transportes_18",
     "category": "TRANSPORTES",
-    "word": "Autobús lleno",
-    "kind": "PALABRA"
+    "word": "Triciclo",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_transportes_19",
     "category": "TRANSPORTES",
-    "word": "Patrulla de policía",
-    "kind": "PALABRA"
+    "word": "Canoa",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_transportes_20",
     "category": "TRANSPORTES",
-    "word": "Taxi amarillo",
-    "kind": "PALABRA"
+    "word": "Lancha",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_transportes_21",
     "category": "TRANSPORTES",
-    "word": "Limusina larga",
-    "kind": "PALABRA"
+    "word": "Crucero",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_transportes_22",
     "category": "TRANSPORTES",
-    "word": "Carro convertible",
-    "kind": "PALABRA"
+    "word": "Grúa",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_transportes_23",
     "category": "TRANSPORTES",
-    "word": "Camión de basura",
-    "kind": "PALABRA"
+    "word": "Silla de ruedas",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_transportes_24",
     "category": "TRANSPORTES",
-    "word": "Grúa remolcando un carro",
-    "kind": "PALABRA"
+    "word": "Coche de bebé",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_transportes_25",
     "category": "TRANSPORTES",
-    "word": "Excavadora",
-    "kind": "PALABRA"
+    "word": "Carrito de súper",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_transportes_26",
     "category": "TRANSPORTES",
-    "word": "Camioneta 4x4 en barro",
-    "kind": "PALABRA"
+    "word": "OVNI",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_transportes_27",
     "category": "TRANSPORTES",
-    "word": "Triciclo de niño",
-    "kind": "PALABRA"
+    "word": "Carro de carreras",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_transportes_28",
     "category": "TRANSPORTES",
-    "word": "Monociclo de circo",
-    "kind": "PALABRA"
+    "word": "Carruaje",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_transportes_29",
     "category": "TRANSPORTES",
-    "word": "Velero con viento",
-    "kind": "PALABRA"
+    "word": "Monopatín",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_transportes_30",
     "category": "TRANSPORTES",
-    "word": "Crucero gigante",
-    "kind": "PALABRA"
+    "word": "Velero",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_transportes_31",
     "category": "TRANSPORTES",
-    "word": "Lancha rápida",
-    "kind": "PALABRA"
+    "word": "Barco pirata",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_transportes_32",
     "category": "TRANSPORTES",
-    "word": "Kayak",
-    "kind": "PALABRA"
+    "word": "Moto de agua",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_transportes_33",
     "category": "TRANSPORTES",
-    "word": "Balsa salvavidas",
-    "kind": "PALABRA"
+    "word": "Limusina",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_transportes_34",
     "category": "TRANSPORTES",
-    "word": "Góndola de Venecia",
-    "kind": "PALABRA"
+    "word": "Convertible",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_transportes_35",
     "category": "TRANSPORTES",
-    "word": "Metro subterráneo",
-    "kind": "PALABRA"
+    "word": "Camión de basura",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_transportes_36",
     "category": "TRANSPORTES",
-    "word": "Tranvía",
-    "kind": "PALABRA"
+    "word": "Excavadora",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_transportes_37",
     "category": "TRANSPORTES",
-    "word": "Locomotora de vapor",
-    "kind": "PALABRA"
+    "word": "Camioneta 4x4",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_transportes_38",
     "category": "TRANSPORTES",
-    "word": "Trineo de nieve con perros",
-    "kind": "PALABRA"
+    "word": "Monociclo",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_transportes_39",
     "category": "TRANSPORTES",
-    "word": "Moto de nieve",
-    "kind": "PALABRA"
+    "word": "Kayak",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_transportes_40",
     "category": "TRANSPORTES",
-    "word": "Parapente",
-    "kind": "PALABRA"
+    "word": "Balsa",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_transportes_41",
     "category": "TRANSPORTES",
-    "word": "Ala delta",
-    "kind": "PALABRA"
+    "word": "Tren bala",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_transportes_42",
     "category": "TRANSPORTES",
-    "word": "Dirigible / Zeppelin",
-    "kind": "PALABRA"
+    "word": "Carretilla",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_transportes_43",
     "category": "TRANSPORTES",
-    "word": "Platillo volador / OVNI",
-    "kind": "PALABRA"
+    "word": "Carritos chocones",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_transportes_44",
     "category": "TRANSPORTES",
-    "word": "Carrito de supermercado",
-    "kind": "PALABRA"
+    "word": "Camión helados",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_transportes_45",
     "category": "TRANSPORTES",
-    "word": "Carretilla de construcción",
-    "kind": "PALABRA"
+    "word": "Alfombra mágica",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_transportes_46",
     "category": "TRANSPORTES",
-    "word": "Silla de ruedas",
-    "kind": "PALABRA"
+    "word": "Parapente",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_transportes_47",
     "category": "TRANSPORTES",
-    "word": "Coche de bebé",
-    "kind": "PALABRA"
+    "word": "Moto de nieve",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_transportes_48",
     "category": "TRANSPORTES",
-    "word": "Carrito de golf",
-    "kind": "PALABRA"
+    "word": "Ferry",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_transportes_49",
     "category": "TRANSPORTES",
-    "word": "Carritos chocones",
-    "kind": "PALABRA"
+    "word": "Góndola",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_transportes_50",
     "category": "TRANSPORTES",
-    "word": "Avioneta fumigadora",
-    "kind": "PALABRA"
+    "word": "Tranvía",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_transportes_51",
     "category": "TRANSPORTES",
-    "word": "Buque portacontenedores",
-    "kind": "PALABRA"
+    "word": "Locomotora",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_transportes_52",
     "category": "TRANSPORTES",
-    "word": "Ferry cruzando el mar",
-    "kind": "PALABRA"
+    "word": "Ala delta",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_transportes_53",
     "category": "TRANSPORTES",
-    "word": "Camión de helados",
-    "kind": "PALABRA"
+    "word": "Dirigible",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_transportes_54",
     "category": "TRANSPORTES",
-    "word": "Carro de carreras",
-    "kind": "PALABRA"
+    "word": "Carrito de golf",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_transportes_55",
     "category": "TRANSPORTES",
-    "word": "Alfombra mágica voladora",
-    "kind": "PALABRA"
+    "word": "Avioneta",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
+  },
+  {
+    "id": "ch_transportes_56",
+    "category": "TRANSPORTES",
+    "word": "Buque de carga",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
+  },
+  {
+    "id": "ch_transportes_57",
+    "category": "TRANSPORTES",
+    "word": "Teleférico",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
+  },
+  {
+    "id": "ch_transportes_58",
+    "category": "TRANSPORTES",
+    "word": "Trineo con perros",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_fiestas_1",
     "category": "FIESTAS",
-    "word": "Romper una piñata con ojos vendados",
-    "kind": "ESCENA"
+    "word": "Piñata",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_fiestas_2",
     "category": "FIESTAS",
-    "word": "Boda lanzando el ramo",
-    "kind": "ESCENA"
+    "word": "Cumpleaños",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_fiestas_3",
     "category": "FIESTAS",
-    "word": "Graduación lanzando el birrete",
-    "kind": "ESCENA"
+    "word": "Boda",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_fiestas_4",
     "category": "FIESTAS",
-    "word": "Examen sorpresa en clase",
-    "kind": "ESCENA"
+    "word": "Graduación",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_fiestas_5",
     "category": "FIESTAS",
-    "word": "Reunión por videollamada",
-    "kind": "ESCENA"
+    "word": "Confeti",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_fiestas_6",
     "category": "FIESTAS",
-    "word": "Mudanza cargando muebles",
-    "kind": "ESCENA"
+    "word": "Picnic",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_fiestas_7",
     "category": "FIESTAS",
-    "word": "Intercambio de amigo secreto",
-    "kind": "ESCENA"
+    "word": "Fogata",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_fiestas_8",
     "category": "FIESTAS",
-    "word": "Foto familiar todos sonriendo",
-    "kind": "ESCENA"
+    "word": "Carnaval",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_fiestas_9",
     "category": "FIESTAS",
-    "word": "Picnic en el parque",
-    "kind": "ESCENA"
+    "word": "Sorpresa",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_fiestas_10",
     "category": "FIESTAS",
-    "word": "Noche de juegos de mesa",
-    "kind": "ESCENA"
+    "word": "Bingo",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_fiestas_11",
     "category": "FIESTAS",
-    "word": "Cena de Navidad",
-    "kind": "ESCENA"
+    "word": "Castillo de arena",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_fiestas_12",
     "category": "FIESTAS",
-    "word": "Fuegos artificiales de Año Nuevo",
-    "kind": "ESCENA"
+    "word": "Globos de agua",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_fiestas_13",
     "category": "FIESTAS",
-    "word": "Armar el árbol de Navidad",
-    "kind": "ACCIÓN"
+    "word": "Pelea almohadas",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_fiestas_14",
     "category": "FIESTAS",
-    "word": "Desfile de Carnaval",
-    "kind": "ESCENA"
+    "word": "Examen",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_fiestas_15",
     "category": "FIESTAS",
-    "word": "Búsqueda de huevos de Pascua",
-    "kind": "ESCENA"
+    "word": "Recreo",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_fiestas_16",
     "category": "FIESTAS",
-    "word": "Fiesta sorpresa gritando ¡Sorpresa!",
-    "kind": "ESCENA"
+    "word": "Mudanza",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_fiestas_17",
     "category": "FIESTAS",
-    "word": "Baby shower",
-    "kind": "ESCENA"
+    "word": "Videollamada",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_fiestas_18",
     "category": "FIESTAS",
-    "word": "Quince años bailando el vals",
-    "kind": "ESCENA"
+    "word": "Ir de compras",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_fiestas_19",
     "category": "FIESTAS",
-    "word": "Campamento juvenil con guitarras",
-    "kind": "ESCENA"
+    "word": "Ganar lotería",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_fiestas_20",
     "category": "FIESTAS",
-    "word": "Retiro espiritual en la montaña",
-    "kind": "ESCENA"
+    "word": "Pedir matrimonio",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_fiestas_21",
     "category": "FIESTAS",
-    "word": "Día de la Madre con flores",
-    "kind": "ESCENA"
+    "word": "Estrella fugaz",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_fiestas_22",
     "category": "FIESTAS",
-    "word": "Día del Padre con parrilla",
-    "kind": "ESCENA"
+    "word": "Carta de amor",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_fiestas_23",
     "category": "FIESTAS",
-    "word": "Primer día de clases",
-    "kind": "ESCENA"
+    "word": "Día de la Madre",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_fiestas_24",
     "category": "FIESTAS",
-    "word": "Recreo en el colegio",
-    "kind": "ESCENA"
+    "word": "Día del Padre",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_fiestas_25",
     "category": "FIESTAS",
-    "word": "Exposición oral nervioso",
-    "kind": "ESCENA"
+    "word": "Desfile",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_fiestas_26",
     "category": "FIESTAS",
-    "word": "Copiar en un examen y que te descubran",
-    "kind": "ESCENA"
+    "word": "Quince años",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_fiestas_27",
     "category": "FIESTAS",
-    "word": "Hacer tarea a última hora",
-    "kind": "ESCENA"
+    "word": "Baby shower",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_fiestas_28",
     "category": "FIESTAS",
-    "word": "Ir de compras en rebajas",
-    "kind": "ESCENA"
+    "word": "Aplauso de pie",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_fiestas_29",
     "category": "FIESTAS",
-    "word": "Pagar la cuenta entre amigos",
-    "kind": "ESCENA"
+    "word": "Silla musical",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_fiestas_30",
     "category": "FIESTAS",
-    "word": "Despedida en el aeropuerto",
-    "kind": "ESCENA"
+    "word": "Escondidas",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_fiestas_31",
     "category": "FIESTAS",
-    "word": "Reencuentro después de años",
-    "kind": "ESCENA"
+    "word": "Huevos de Pascua",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_fiestas_32",
     "category": "FIESTAS",
-    "word": "Hacer una fogata con malvaviscos",
-    "kind": "ESCENA"
+    "word": "Retiro espiritual",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_fiestas_33",
     "category": "FIESTAS",
-    "word": "Ver las estrellas acostado",
-    "kind": "ESCENA"
+    "word": "Exposición oral",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_fiestas_34",
     "category": "FIESTAS",
-    "word": "Pedir un deseo a una estrella fugaz",
-    "kind": "ESCENA"
+    "word": "Copiar en examen",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_fiestas_35",
     "category": "FIESTAS",
-    "word": "Tocar el timbre y salir corriendo",
-    "kind": "ESCENA"
+    "word": "Tarea a última hora",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_fiestas_36",
     "category": "FIESTAS",
-    "word": "Jugar a la silla musical",
-    "kind": "ESCENA"
+    "word": "Pagar la cuenta",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_fiestas_37",
     "category": "FIESTAS",
-    "word": "Jugar a las estatuas",
-    "kind": "ESCENA"
+    "word": "Despedida",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_fiestas_38",
     "category": "FIESTAS",
-    "word": "Pelea de almohadas",
-    "kind": "ESCENA"
+    "word": "Reencuentro",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_fiestas_39",
     "category": "FIESTAS",
-    "word": "Guerra de globos de agua",
-    "kind": "ESCENA"
+    "word": "Ver estrellas",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_fiestas_40",
     "category": "FIESTAS",
-    "word": "Hacer un castillo de arena",
-    "kind": "ACCIÓN"
+    "word": "Jugar estatuas",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_fiestas_41",
     "category": "FIESTAS",
-    "word": "Enterrar a un amigo en la arena",
-    "kind": "ESCENA"
+    "word": "Enterrar en arena",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_fiestas_42",
     "category": "FIESTAS",
-    "word": "Ver un partido en familia gritando",
-    "kind": "ESCENA"
+    "word": "Limpieza general",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_fiestas_43",
     "category": "FIESTAS",
-    "word": "Limpieza general de sábado",
-    "kind": "ESCENA"
+    "word": "Noche de juegos",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_fiestas_44",
     "category": "FIESTAS",
-    "word": "Almuerzo de domingo con la abuela",
-    "kind": "ESCENA"
+    "word": "Cocinar en familia",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_fiestas_45",
     "category": "FIESTAS",
-    "word": "Cocinar en familia",
-    "kind": "ESCENA"
+    "word": "Cortar cinta",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_fiestas_46",
     "category": "FIESTAS",
-    "word": "Ir al cine en grupo",
-    "kind": "ESCENA"
+    "word": "Tocar timbre y correr",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_fiestas_47",
     "category": "FIESTAS",
-    "word": "Pasar la noche en vela estudiando",
-    "kind": "ESCENA"
+    "word": "Primer día clases",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_fiestas_48",
     "category": "FIESTAS",
-    "word": "Ganar la lotería",
-    "kind": "ESCENA"
+    "word": "Parrillada",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_fiestas_49",
     "category": "FIESTAS",
-    "word": "Pedir matrimonio de rodillas",
-    "kind": "ESCENA"
+    "word": "Teléfono descompuesto",
+    "kind": "ESCENA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_fiestas_50",
     "category": "FIESTAS",
-    "word": "Cortar la cinta de inauguración",
-    "kind": "ESCENA"
+    "word": "Pasar la noche en vela",
+    "kind": "ESCENA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_fiestas_51",
     "category": "FIESTAS",
-    "word": "Aplauso de pie al final de una obra",
-    "kind": "ESCENA"
+    "word": "Almuerzo con abuela",
+    "kind": "ESCENA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_fiestas_52",
     "category": "FIESTAS",
-    "word": "Cuenta regresiva de Año Nuevo",
-    "kind": "ESCENA"
+    "word": "Celebrar victoria",
+    "kind": "ESCENA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_fiestas_53",
     "category": "FIESTAS",
-    "word": "Jugar bingo y gritar ¡BINGO!",
-    "kind": "ESCENA"
+    "word": "Ver partido gritando",
+    "kind": "ESCENA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_fiestas_54",
     "category": "FIESTAS",
-    "word": "Cantar villancicos en grupo",
-    "kind": "ESCENA"
+    "word": "Foto con la torta",
+    "kind": "ESCENA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_fiestas_55",
     "category": "FIESTAS",
-    "word": "Tomarse foto con la torta",
-    "kind": "ESCENA"
+    "word": "Campamento juvenil",
+    "kind": "ESCENA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_fiestas_56",
     "category": "FIESTAS",
-    "word": "Lanzar confeti al aire",
-    "kind": "ACCIÓN"
+    "word": "Ir al cine en grupo",
+    "kind": "ESCENA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_fiestas_57",
     "category": "FIESTAS",
-    "word": "Jugar al teléfono descompuesto",
-    "kind": "ESCENA"
+    "word": "Cantar en grupo",
+    "kind": "ESCENA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_fiestas_58",
     "category": "FIESTAS",
-    "word": "Escribir una carta de amor",
-    "kind": "ACCIÓN"
-  },
-  {
-    "id": "ch_fiestas_59",
-    "category": "FIESTAS",
-    "word": "Hacer una parrillada en el patio",
-    "kind": "ESCENA"
-  },
-  {
-    "id": "ch_fiestas_60",
-    "category": "FIESTAS",
-    "word": "Celebrar una victoria en equipo",
-    "kind": "ESCENA"
+    "word": "Pedir un deseo",
+    "kind": "ACCIÓN",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_emociones_1",
     "category": "EMOCIONES",
-    "word": "Sorpresa total",
-    "kind": "PALABRA"
+    "word": "Risa",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_emociones_2",
     "category": "EMOCIONES",
-    "word": "Vergüenza / Pena",
-    "kind": "PALABRA"
+    "word": "Llorar",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_emociones_3",
     "category": "EMOCIONES",
-    "word": "Ataque de risa",
-    "kind": "ACCIÓN"
+    "word": "Enojo",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_emociones_4",
     "category": "EMOCIONES",
-    "word": "Bostezar con mucho sueño",
-    "kind": "ACCIÓN"
+    "word": "Susto",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_emociones_5",
     "category": "EMOCIONES",
-    "word": "Temblar de frío",
-    "kind": "ACCIÓN"
+    "word": "Sueño",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_emociones_6",
     "category": "EMOCIONES",
-    "word": "Calor insoportable",
-    "kind": "ESCENA"
+    "word": "Calor",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_emociones_7",
     "category": "EMOCIONES",
-    "word": "Susto repentino",
-    "kind": "PALABRA"
+    "word": "Alegría",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_emociones_8",
     "category": "EMOCIONES",
-    "word": "Hipo incontrolable",
-    "kind": "ACCIÓN"
+    "word": "Tristeza",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_emociones_9",
     "category": "EMOCIONES",
-    "word": "Estornudo gigante",
-    "kind": "ACCIÓN"
+    "word": "Enamorado",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_emociones_10",
     "category": "EMOCIONES",
-    "word": "Alegría saltando",
-    "kind": "PALABRA"
+    "word": "Asco",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_emociones_11",
     "category": "EMOCIONES",
-    "word": "Tristeza llorando",
-    "kind": "PALABRA"
+    "word": "Mareo",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_emociones_12",
     "category": "EMOCIONES",
-    "word": "Enojo echando humo",
-    "kind": "PALABRA"
+    "word": "Dolor de muela",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_emociones_13",
     "category": "EMOCIONES",
-    "word": "Aburrimiento extremo",
-    "kind": "PALABRA"
+    "word": "Dolor de cabeza",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_emociones_14",
     "category": "EMOCIONES",
-    "word": "Nerviosismo comiéndose las uñas",
-    "kind": "ACCIÓN"
+    "word": "Dolor de barriga",
+    "kind": "ESCENA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_emociones_15",
     "category": "EMOCIONES",
-    "word": "Confusión rascándose la cabeza",
-    "kind": "ACCIÓN"
+    "word": "Corbata",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_emociones_16",
     "category": "EMOCIONES",
-    "word": "Enamorado suspirando",
-    "kind": "ACCIÓN"
+    "word": "Tacones",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_emociones_17",
     "category": "EMOCIONES",
-    "word": "Orgullo caminando elegante",
-    "kind": "ACCIÓN"
+    "word": "Lentes de sol",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_emociones_18",
     "category": "EMOCIONES",
-    "word": "Alivio secándose el sudor",
-    "kind": "ACCIÓN"
+    "word": "Sombrero",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_emociones_19",
     "category": "EMOCIONES",
-    "word": "Cansancio agotado",
-    "kind": "PALABRA"
+    "word": "Guantes",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_emociones_20",
     "category": "EMOCIONES",
-    "word": "Curiosidad espiando",
-    "kind": "ACCIÓN"
+    "word": "Mochila",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_emociones_21",
     "category": "EMOCIONES",
-    "word": "Asco haciendo mueca",
-    "kind": "ACCIÓN"
+    "word": "Bufanda",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_emociones_22",
     "category": "EMOCIONES",
-    "word": "Dolor de muela",
-    "kind": "ESCENA"
+    "word": "Abrigo",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_emociones_23",
     "category": "EMOCIONES",
-    "word": "Dolor de barriga",
-    "kind": "ESCENA"
+    "word": "Chancletas",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_emociones_24",
     "category": "EMOCIONES",
-    "word": "Dolor de cabeza",
-    "kind": "ESCENA"
+    "word": "Pijama",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_emociones_25",
     "category": "EMOCIONES",
-    "word": "Mareo dando vueltas",
-    "kind": "ACCIÓN"
+    "word": "Casco",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_emociones_26",
     "category": "EMOCIONES",
-    "word": "Cosquillas en los pies",
-    "kind": "ESCENA"
+    "word": "Corona",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_emociones_27",
     "category": "EMOCIONES",
-    "word": "Calambre en la pierna",
-    "kind": "ESCENA"
+    "word": "Bigote",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_emociones_28",
     "category": "EMOCIONES",
-    "word": "Picazón en la espalda",
-    "kind": "ESCENA"
+    "word": "Guiñar el ojo",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_emociones_29",
     "category": "EMOCIONES",
-    "word": "Corbata muy apretada",
-    "kind": "PALABRA"
+    "word": "Chocar cinco",
+    "kind": "ACCIÓN",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_emociones_30",
     "category": "EMOCIONES",
-    "word": "Tacones muy altos",
-    "kind": "PALABRA"
+    "word": "Aburrimiento",
+    "kind": "PALABRA",
+    "difficulty": "EASY"
   },
   {
     "id": "ch_emociones_31",
     "category": "EMOCIONES",
-    "word": "Lentes de sol",
-    "kind": "PALABRA"
+    "word": "Vergüenza",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_emociones_32",
     "category": "EMOCIONES",
-    "word": "Sombrero vaquero",
-    "kind": "PALABRA"
+    "word": "Nervios",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_emociones_33",
     "category": "EMOCIONES",
-    "word": "Guantes de boxeo",
-    "kind": "PALABRA"
+    "word": "Confusión",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_emociones_34",
     "category": "EMOCIONES",
-    "word": "Mochila pesadísima",
-    "kind": "PALABRA"
+    "word": "Orgullo",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_emociones_35",
     "category": "EMOCIONES",
-    "word": "Bufanda en invierno",
-    "kind": "PALABRA"
+    "word": "Alivio",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_emociones_36",
     "category": "EMOCIONES",
-    "word": "Abrigo gigante",
-    "kind": "PALABRA"
+    "word": "Cansancio",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_emociones_37",
     "category": "EMOCIONES",
-    "word": "Botas de lluvia",
-    "kind": "PALABRA"
+    "word": "Curiosidad",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_emociones_38",
     "category": "EMOCIONES",
-    "word": "Chancletas / Sandalias",
-    "kind": "PALABRA"
+    "word": "Picazón",
+    "kind": "ESCENA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_emociones_39",
     "category": "EMOCIONES",
-    "word": "Traje de baño y flotador",
-    "kind": "PALABRA"
+    "word": "Temblar de frío",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_emociones_40",
     "category": "EMOCIONES",
-    "word": "Pijama cómoda",
-    "kind": "PALABRA"
+    "word": "Botas de lluvia",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_emociones_41",
     "category": "EMOCIONES",
-    "word": "Delantal de cocina",
-    "kind": "PALABRA"
+    "word": "Traje de baño",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_emociones_42",
     "category": "EMOCIONES",
-    "word": "Casco de moto",
-    "kind": "PALABRA"
+    "word": "Delantal",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_emociones_43",
     "category": "EMOCIONES",
-    "word": "Corona de reina",
-    "kind": "PALABRA"
+    "word": "Barba larga",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_emociones_44",
     "category": "EMOCIONES",
-    "word": "Bigote largo",
-    "kind": "PALABRA"
+    "word": "Trenzas",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_emociones_45",
     "category": "EMOCIONES",
-    "word": "Barba de abuelo",
-    "kind": "PALABRA"
+    "word": "Cruzar brazos",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_emociones_46",
     "category": "EMOCIONES",
-    "word": "Trenzas largas",
-    "kind": "PALABRA"
+    "word": "Encoger hombros",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_emociones_47",
     "category": "EMOCIONES",
-    "word": "Pestañear coquetamente",
-    "kind": "ACCIÓN"
+    "word": "Abrazo de oso",
+    "kind": "ACCIÓN",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_emociones_48",
     "category": "EMOCIONES",
-    "word": "Guiñar un ojo",
-    "kind": "ACCIÓN"
+    "word": "Valiente",
+    "kind": "PALABRA",
+    "difficulty": "MEDIUM"
   },
   {
     "id": "ch_emociones_49",
     "category": "EMOCIONES",
-    "word": "Cruzar los brazos indignado",
-    "kind": "ACCIÓN"
+    "word": "Cara de póker",
+    "kind": "ACCIÓN",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_emociones_50",
     "category": "EMOCIONES",
-    "word": "Encogerse de hombros",
-    "kind": "ACCIÓN"
+    "word": "Pestañear",
+    "kind": "ACCIÓN",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_emociones_51",
     "category": "EMOCIONES",
-    "word": "Chocar los cinco",
-    "kind": "ACCIÓN"
+    "word": "Sarcasmo",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_emociones_52",
     "category": "EMOCIONES",
-    "word": "Dar un abrazo de oso",
-    "kind": "ACCIÓN"
+    "word": "Nostalgia",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_emociones_53",
     "category": "EMOCIONES",
-    "word": "Aplaudir emocionado",
-    "kind": "ACCIÓN"
+    "word": "Impaciencia",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_emociones_54",
     "category": "EMOCIONES",
-    "word": "Poner cara de póker",
-    "kind": "ACCIÓN"
+    "word": "Timidez",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   },
   {
     "id": "ch_emociones_55",
     "category": "EMOCIONES",
-    "word": "Sentirse súper valiente",
-    "kind": "PALABRA"
+    "word": "Asombro",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
+  },
+  {
+    "id": "ch_emociones_56",
+    "category": "EMOCIONES",
+    "word": "Sospecha",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
+  },
+  {
+    "id": "ch_emociones_57",
+    "category": "EMOCIONES",
+    "word": "Alergia",
+    "kind": "ESCENA",
+    "difficulty": "HARD"
+  },
+  {
+    "id": "ch_emociones_58",
+    "category": "EMOCIONES",
+    "word": "Escalofrío",
+    "kind": "PALABRA",
+    "difficulty": "HARD"
   }
 ];

@@ -233,7 +233,7 @@
                 <span class="text-[10px] bg-pink-400 text-slate-950 font-black px-2 py-0.5 rounded-full uppercase">Nuevo</span>
               </div>
               <div class="text-[11px] sm:text-xs text-slate-200/90 mt-0.5">
-                <span id="home-charades-count">1005</span> palabras y acciones en <strong>16 categorías</strong> (Música, Trabajo, Deportes, Cine, Biblia, Venezuela y más) • Por tiempo
+                <span id="home-charades-count">1044</span> tarjetas cortas en <strong>17 categorías</strong> (🎄 Navidad, Música, Trabajo, Deportes, Cine, Biblia, Venezuela y más) • Fácil a Difícil
               </div>
             </div>
           </div>
@@ -246,7 +246,7 @@
           <span>🦁 vs 👑</span> Hombres vs Mujeres
         </span>
         <span class="flex items-center gap-1.5 bg-slate-900 px-3 py-1.5 rounded-full border border-slate-800">
-          <span>🎭</span> Mímica y Pistas (16 Categorías)
+          <span>🎄</span> Navidad + 16 Categorías de Mímica
         </span>
         <span class="flex items-center gap-1.5 bg-slate-900 px-3 py-1.5 rounded-full border border-slate-800">
           <span>🗳️</span> Votaciones y Premios
@@ -1092,15 +1092,49 @@
           <div id="ch-style-rule-preview" class="mt-2 text-xs text-pink-200 bg-pink-950/35 border border-pink-500/30 rounded-xl px-3 py-2 flex items-center gap-2"></div>
         </div>
 
-        <!-- 3. Selector Multi-Categoría (16 Modalidades Temáticas) -->
+        <!-- 2B. Nivel de Dificultad de las Tarjetas -->
+        <div>
+          <label class="block text-sm font-bold text-slate-200 mb-2">Nivel de dificultad de las palabras y mímicas:</label>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+            <button type="button" id="ch-diff-EASY" onclick="app.charades.selectDifficulty('EASY')" class="p-2.5 rounded-2xl border border-slate-800 bg-slate-900 hover:border-slate-600 text-slate-300 font-bold text-xs text-center transition">
+              <div class="text-lg">🌱</div>
+              <div>Solo Fácil</div>
+              <div class="text-[10px] font-normal text-slate-400">1-2 palabras</div>
+            </button>
+            <button type="button" id="ch-diff-EASY_MEDIUM" onclick="app.charades.selectDifficulty('EASY_MEDIUM')" class="p-2.5 rounded-2xl border-2 border-emerald-400 bg-emerald-600/25 text-white font-bold text-xs text-center transition shadow-lg">
+              <div class="text-lg">✨</div>
+              <div>Fácil + Medio</div>
+              <div class="text-[10px] font-normal text-emerald-200">Recomendado</div>
+            </button>
+            <button type="button" id="ch-diff-MEDIUM" onclick="app.charades.selectDifficulty('MEDIUM')" class="p-2.5 rounded-2xl border border-slate-800 bg-slate-900 hover:border-slate-600 text-slate-300 font-bold text-xs text-center transition">
+              <div class="text-lg">🔥</div>
+              <div>Intermedio</div>
+              <div class="text-[10px] font-normal text-slate-400">Reto medio</div>
+            </button>
+            <button type="button" id="ch-diff-HARD" onclick="app.charades.selectDifficulty('HARD')" class="p-2.5 rounded-2xl border border-slate-800 bg-slate-900 hover:border-slate-600 text-slate-300 font-bold text-xs text-center transition">
+              <div class="text-lg">👑</div>
+              <div>Difícil</div>
+              <div class="text-[10px] font-normal text-slate-400">Expertos</div>
+            </button>
+            <button type="button" id="ch-diff-ALL" onclick="app.charades.selectDifficulty('ALL')" class="col-span-2 sm:col-span-1 p-2.5 rounded-2xl border border-slate-800 bg-slate-900 hover:border-slate-600 text-slate-300 font-bold text-xs text-center transition">
+              <div class="text-lg">🎲</div>
+              <div>Todos</div>
+              <div class="text-[10px] font-normal text-slate-400">Mezcla total</div>
+            </button>
+          </div>
+          <div id="ch-diff-desc-preview" class="mt-2 text-xs text-emerald-200 bg-emerald-950/35 border border-emerald-500/30 rounded-xl px-3 py-2 flex items-center gap-2"></div>
+        </div>
+
+        <!-- 3. Selector Multi-Categoría (17 Modalidades Temáticas — incluye Navidad) -->
         <div class="space-y-3">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <label class="block text-sm font-bold text-slate-200">Modalidades / Categorías Temáticas (elige una o mezcla varias):</label>
-              <span id="ch-selected-cats-badge" class="text-[11px] font-bold text-cyan-300">16 de 16 categorías • 1005 tarjetas</span>
+              <span id="ch-selected-cats-badge" class="text-[11px] font-bold text-cyan-300">17 de 17 categorías • 874 tarjetas</span>
             </div>
             <div class="flex flex-wrap gap-1.5 text-[11px]">
-              <button type="button" onclick="app.charades.applyCategoryPreset('ALL')" class="px-2.5 py-1 rounded-lg bg-cyan-600/30 hover:bg-cyan-600/50 text-cyan-200 border border-cyan-500/40 font-bold">🎲 Todas (16)</button>
+              <button type="button" onclick="app.charades.applyCategoryPreset('ALL')" class="px-2.5 py-1 rounded-lg bg-cyan-600/30 hover:bg-cyan-600/50 text-cyan-200 border border-cyan-500/40 font-bold">🎲 Todas (17)</button>
+              <button type="button" onclick="app.charades.applyCategoryPreset('NAVIDAD')" class="px-2.5 py-1 rounded-lg bg-red-600/35 hover:bg-red-600/55 text-red-100 border border-red-400/60 font-extrabold">🎄 Solo Navidad</button>
               <button type="button" onclick="app.charades.applyCategoryPreset('CLASSIC')" class="px-2.5 py-1 rounded-lg bg-pink-600/25 hover:bg-pink-600/40 text-pink-200 border border-pink-500/40 font-bold">🎉 Fiesta Clásica</button>
               <button type="button" onclick="app.charades.applyCategoryPreset('BIBLIA')" class="px-2.5 py-1 rounded-lg bg-amber-600/25 hover:bg-amber-600/40 text-amber-200 border border-amber-500/40 font-bold">📖 Solo Biblia</button>
               <button type="button" onclick="app.charades.applyCategoryPreset('VENEZUELA')" class="px-2.5 py-1 rounded-lg bg-yellow-500/20 hover:bg-yellow-500/35 text-yellow-200 border border-yellow-400/40 font-bold">🇻🇪 Venezuela</button>
@@ -1280,6 +1314,9 @@
           </span>
           <span id="ch-play-kind" class="px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[11px] font-black uppercase tracking-wider">
             ACCIÓN
+          </span>
+          <span id="ch-play-diff" class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[11px] font-black uppercase tracking-wider">
+            🌱 Fácil
           </span>
         </div>
 
@@ -1775,6 +1812,6 @@
     </div>
   </div>
 
-  <script type="module" src="./src/app.js?v=5.0"></script>
+  <script type="module" src="./src/app.js?v=5.1"></script>
 </body>
 </html>

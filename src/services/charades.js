@@ -3,7 +3,8 @@ import {
   CHARADES_CATEGORIES,
   CHARADES_CARDS,
   CHARADES_STYLES,
-  CHARADES_ROULETTE_MODES
+  CHARADES_ROULETTE_MODES,
+  CHARADES_DIFFICULTIES
 } from '../data/charadesWords.js';
 import { shuffleArray } from '../data/questions.js';
 import { sounds } from './sound.js';
@@ -28,6 +29,7 @@ export class CharadesGame {
     this.teams = CHARADES_DEFAULT_TEAMS.slice(0, 2).map(t => ({ ...t }));
     this.selectedCategories = new Set(CHARADES_CATEGORIES.map(c => c.id));
     this.style = 'MIME'; // 'MIME' | 'WORDS' | 'FREE' | 'ROULETTE'
+    this.difficulty = 'EASY_MEDIUM'; // 'EASY' | 'EASY_MEDIUM' | 'MEDIUM' | 'HARD' | 'ALL'
     this.turnDuration = 60;
     this.totalRounds = 3;
     this.passMode = 'UNLIMITED'; // 'UNLIMITED' | 'LIMIT_3' | 'PENALTY_1'
@@ -122,6 +124,7 @@ export class CharadesGame {
     this.app.switchView('view-charades-setup');
     this.renderSetupTeams();
     this.selectStyle(this.style, true);
+    this.selectDifficulty(this.difficulty, true);
     this.renderCategoryGrid();
     this.updateSetupSummary();
   }
@@ -215,10 +218,39 @@ export class CharadesGame {
     }
   }
 
+  selectDifficulty(diffId, silent = false) {
+    if (!silent) sounds.playClick();
+    this.difficulty = CHARADES_DIFFICULTIES[diffId] ? diffId : 'EASY_MEDIUM';
+
+    Object.keys(CHARADES_DIFFICULTIES).forEach((key) => {
+      const btn = document.getElementById(`ch-diff-${key}`);
+      if (!btn) return;
+      const extraCol = key === 'ALL' ? ' col-span-2 sm:col-span-1' : '';
+      if (key === this.difficulty) {
+        btn.className = `p-2.5 rounded-2xl border-2 border-emerald-400 bg-emerald-600/25 text-white font-bold text-xs text-center transition shadow-lg${extraCol}`;
+      } else {
+        btn.className = `p-2.5 rounded-2xl border border-slate-800 bg-slate-900 hover:border-slate-600 text-slate-300 font-bold text-xs text-center transition${extraCol}`;
+      }
+    });
+
+    const preview = document.getElementById('ch-diff-desc-preview');
+    if (preview) {
+      const info = CHARADES_DIFFICULTIES[this.difficulty];
+      preview.innerHTML = `<span class="text-base">${info.icon}</span> <span><strong>Nivel ${info.name}:</strong> ${info.shortDesc}</span>`;
+    }
+
+    if (!silent) {
+      this.renderCategoryGrid();
+      this.updateSetupSummary();
+    }
+  }
+
   applyCategoryPreset(preset) {
     sounds.playClick();
     if (preset === 'ALL') {
       this.selectedCategories = new Set(CHARADES_CATEGORIES.map(c => c.id));
+    } else if (preset === 'NAVIDAD') {
+      this.selectedCategories = new Set(['NAVIDAD']);
     } else if (preset === 'CLASSIC') {
       this.selectedCategories = new Set(['MUSICA', 'TRABAJO', 'DEPORTES', 'CINE', 'ACCIONES', 'SITUACIONES']);
     } else if (preset === 'BIBLIA') {
@@ -226,7 +258,7 @@ export class CharadesGame {
     } else if (preset === 'VENEZUELA') {
       this.selectedCategories = new Set(['VENEZUELA']);
     } else if (preset === 'FAMILY') {
-      this.selectedCategories = new Set(['ANIMALES', 'COMIDA', 'OBJETOS', 'LUGARES', 'TRANSPORTES', 'FIESTAS', 'EMOCIONES', 'PERSONAJES']);
+      this.selectedCategories = new Set(['NAVIDAD', 'ANIMALES', 'COMIDA', 'OBJETOS', 'LUGARES', 'TRANSPORTES', 'FIESTAS', 'EMOCIONES', 'PERSONAJES']);
     } else if (preset === 'NONE') {
       this.selectedCategories.clear();
     }
@@ -249,8 +281,13 @@ export class CharadesGame {
     const grid = document.getElementById('ch-categories-grid');
     if (!grid) return;
 
+    const allowedLevels = (CHARADES_DIFFICULTIES[this.difficulty] || CHARADES_DIFFICULTIES.EASY_MEDIUM).levels;
+
     grid.innerHTML = CHARADES_CATEGORIES.map((cat) => {
       const active = this.selectedCategories.has(cat.id);
+      const filteredCount = cat.counts
+        ? allowedLevels.reduce((sum, lvl) => sum + (cat.counts[lvl] || 0), 0)
+        : cat.count;
       return `
         <button type="button" onclick="app.charades.toggleCategory('${cat.id}')" class="p-3 rounded-2xl border-2 text-left transition flex items-start gap-2.5 ${
           active
@@ -261,7 +298,7 @@ export class CharadesGame {
           <div class="min-w-0 flex-1">
             <div class="font-extrabold text-xs leading-tight flex items-center justify-between gap-1">
               <span class="truncate ${active ? 'text-white' : 'text-slate-300'}">${cat.name}</span>
-              <span class="shrink-0 text-[10px] px-1.5 py-0.5 rounded-full ${active ? 'bg-black/30 text-white font-black' : 'bg-slate-800 text-slate-400'}">${cat.count}</span>
+              <span class="shrink-0 text-[10px] px-1.5 py-0.5 rounded-full ${active ? 'bg-black/30 text-white font-black' : 'bg-slate-800 text-slate-400'}">${filteredCount}</span>
             </div>
             <div class="text-[10px] mt-0.5 leading-snug ${active ? 'text-white/90' : 'text-slate-500'} line-clamp-2">${cat.desc}</div>
           </div>
@@ -281,12 +318,16 @@ export class CharadesGame {
         id: `ch_custom_${idx}_${word.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12)}`,
         category: 'PERSONAL',
         word,
-        kind: 'GRUPO'
+        kind: 'GRUPO',
+        difficulty: 'CUSTOM'
       }));
   }
 
   getSelectedPool() {
-    const fromCats = CHARADES_CARDS.filter(c => this.selectedCategories.has(c.category));
+    const allowedLevels = (CHARADES_DIFFICULTIES[this.difficulty] || CHARADES_DIFFICULTIES.EASY_MEDIUM).levels;
+    const fromCats = CHARADES_CARDS.filter(
+      c => this.selectedCategories.has(c.category) && allowedLevels.includes(c.difficulty)
+    );
     const custom = this.parseCustomWords();
     return [...fromCats, ...custom];
   }
@@ -339,7 +380,8 @@ export class CharadesGame {
     const summary = document.getElementById('ch-setup-summary-text');
     if (summary) {
       const totalTurns = this.teams.length * this.totalRounds;
-      summary.innerHTML = `<strong>${this.teams.length} equipos</strong> jugarán <strong>${this.totalRounds} ${this.totalRounds === 1 ? 'ronda' : 'rondas'}</strong> (${totalTurns} turnos de <strong class="text-amber-300">${this.turnDuration} seg</strong>) con <strong class="text-cyan-300">${pool.length} tarjetas</strong> disponibles.`;
+      const diffInfo = CHARADES_DIFFICULTIES[this.difficulty] || CHARADES_DIFFICULTIES.EASY_MEDIUM;
+      summary.innerHTML = `<strong>${this.teams.length} equipos</strong> jugarán <strong>${this.totalRounds} ${this.totalRounds === 1 ? 'ronda' : 'rondas'}</strong> (${totalTurns} turnos de <strong class="text-amber-300">${this.turnDuration} seg</strong>) en nivel <strong class="text-emerald-300">${diffInfo.icon} ${diffInfo.name}</strong> con <strong class="text-cyan-300">${pool.length} tarjetas cortas</strong>.`;
     }
   }
 
@@ -621,11 +663,27 @@ export class CharadesGame {
     const wordEl = document.getElementById('ch-play-word');
     const catEl = document.getElementById('ch-play-category');
     const kindEl = document.getElementById('ch-play-kind');
+    const diffEl = document.getElementById('ch-play-diff');
     const cardBox = document.getElementById('ch-play-card-box');
 
     if (wordEl && card) wordEl.innerText = card.word;
     if (catEl) catEl.innerText = `${catInfo.icon} ${catInfo.name}`;
     if (kindEl && card) kindEl.innerText = card.kind || 'PALABRA';
+    if (diffEl && card) {
+      if (card.difficulty === 'EASY') {
+        diffEl.innerText = '🌱 Fácil';
+        diffEl.className = 'px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[11px] font-black uppercase tracking-wider';
+      } else if (card.difficulty === 'MEDIUM') {
+        diffEl.innerText = '🔥 Medio';
+        diffEl.className = 'px-2.5 py-1 rounded-full bg-orange-500/20 border border-orange-400/50 text-orange-300 text-[11px] font-black uppercase tracking-wider';
+      } else if (card.difficulty === 'HARD') {
+        diffEl.innerText = '👑 Difícil';
+        diffEl.className = 'px-2.5 py-1 rounded-full bg-purple-500/25 border border-purple-400/50 text-purple-200 text-[11px] font-black uppercase tracking-wider';
+      } else {
+        diffEl.innerText = '⭐ Grupo';
+        diffEl.className = 'px-2.5 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 text-[11px] font-black uppercase tracking-wider';
+      }
+    }
 
     if (cardBox && flash) {
       cardBox.classList.remove('ring-4', 'ring-emerald-400', 'ring-amber-400');
