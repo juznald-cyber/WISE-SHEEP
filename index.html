@@ -205,8 +205,25 @@
         </button>
       </div>
 
-      <!-- Acceso Directo al Módulo Aparte de Venezuela -->
+      <!-- Acceso Directo a Modalidades Adicionales -->
       <div class="mt-4 w-full max-w-lg space-y-3">
+        <!-- Nuevo Juego Multijugador: ¡Ordena el Versículo! -->
+        <button onclick="app.startHostSetup('VERSE_ORDER')" class="w-full btn-3d bg-gradient-to-r from-emerald-600/30 via-teal-600/30 to-cyan-500/25 hover:from-emerald-600/45 hover:via-teal-600/45 hover:to-cyan-500/40 border-2 border-emerald-400/70 p-3.5 sm:p-4 rounded-2xl flex items-center justify-between text-left gap-3 group shadow-lg">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="text-3xl sm:text-4xl group-hover:scale-110 transition-transform shrink-0">🧩</span>
+            <div class="min-w-0">
+              <div class="font-extrabold text-sm sm:text-base text-white flex items-center gap-2 flex-wrap">
+                <span>¡Ordena el Versículo! (Citas Bíblicas)</span>
+                <span class="text-[10px] bg-emerald-400 text-slate-950 font-black px-2 py-0.5 rounded-full uppercase">Nuevo</span>
+              </div>
+              <div class="text-[11px] sm:text-xs text-slate-200/90 mt-0.5">
+                <span id="home-verse-order-count">120</span> versículos RVR1960 desordenados • Los jugadores los arman desde su teléfono • <strong>Más rápido = más puntos</strong>
+              </div>
+            </div>
+          </div>
+          <span class="text-emerald-300 font-black text-lg shrink-0">➡️</span>
+        </button>
+
         <button onclick="app.startHostSetup('VENEZUELA')" class="w-full btn-3d bg-gradient-to-r from-yellow-500/20 via-blue-700/35 to-red-600/25 hover:from-yellow-500/30 hover:via-blue-600/45 hover:to-red-600/35 border-2 border-yellow-400/60 p-3.5 sm:p-4 rounded-2xl flex items-center justify-between text-left gap-3 group shadow-lg">
           <div class="flex items-center gap-3 min-w-0">
             <span class="text-3xl sm:text-4xl group-hover:scale-110 transition-transform shrink-0">🇻🇪</span>
@@ -252,6 +269,9 @@
           <span>🗳️</span> Votaciones y Premios
         </span>
         <span class="flex items-center gap-1.5 bg-slate-900 px-3 py-1.5 rounded-full border border-slate-800">
+          <span>🧩</span> Ordena el Versículo
+        </span>
+        <span class="flex items-center gap-1.5 bg-slate-900 px-3 py-1.5 rounded-full border border-slate-800">
           <span>🇻🇪</span> Módulo Venezuela (Aparte)
         </span>
       </div>
@@ -270,26 +290,37 @@
         </div>
 
         <div class="space-y-6">
-          <!-- Selector de Módulo Independiente (Biblia vs Venezuela) -->
+          <!-- Selector de Módulo Independiente (Biblia vs Ordena el Versículo vs Venezuela) -->
           <div>
             <label class="block text-sm font-semibold text-slate-300 mb-2">Módulo de Juego (Independientes — nunca se mezclan):</label>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <button type="button" id="module-btn-BIBLE" onclick="app.selectGameModule('BIBLE')" class="cursor-pointer border-2 border-amber-400 bg-indigo-950/60 rounded-2xl p-4 flex items-center gap-3 text-left transition shadow-lg">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <button type="button" id="module-btn-BIBLE" onclick="app.selectGameModule('BIBLE')" class="cursor-pointer border-2 border-amber-400 bg-indigo-950/60 rounded-2xl p-3.5 flex items-center gap-3 text-left transition shadow-lg">
                 <span class="text-3xl shrink-0">📖</span>
                 <div class="min-w-0">
-                  <div class="font-extrabold text-white text-sm sm:text-base">Módulo Bíblico</div>
-                  <div class="text-[11px] text-amber-200"><span id="setup-mod-bible-count">1069</span> preguntas de la Biblia y emojis</div>
+                  <div class="font-extrabold text-white text-sm">Trivia Bíblica</div>
+                  <div class="text-[11px] text-amber-200"><span id="setup-mod-bible-count">1069</span> preguntas y emojis</div>
                 </div>
               </button>
 
-              <button type="button" id="module-btn-VENEZUELA" onclick="app.selectGameModule('VENEZUELA')" class="cursor-pointer border-2 border-slate-800 bg-slate-900 hover:border-yellow-400/60 rounded-2xl p-4 flex items-center gap-3 text-left transition">
+              <button type="button" id="module-btn-VERSE_ORDER" onclick="app.selectGameModule('VERSE_ORDER')" class="cursor-pointer border-2 border-slate-800 bg-slate-900 hover:border-emerald-400/60 rounded-2xl p-3.5 flex items-center gap-3 text-left transition">
+                <span class="text-3xl shrink-0">🧩</span>
+                <div class="min-w-0">
+                  <div class="font-extrabold text-white text-sm flex items-center gap-1.5 flex-wrap">
+                    <span>Ordena el Versículo</span>
+                    <span class="text-[9px] bg-emerald-400 text-slate-950 font-black px-1.5 py-0.5 rounded uppercase">Nuevo</span>
+                  </div>
+                  <div class="text-[11px] text-slate-400"><span id="setup-mod-verse-count">120</span> citas desordenadas</div>
+                </div>
+              </button>
+
+              <button type="button" id="module-btn-VENEZUELA" onclick="app.selectGameModule('VENEZUELA')" class="cursor-pointer border-2 border-slate-800 bg-slate-900 hover:border-yellow-400/60 rounded-2xl p-3.5 flex items-center gap-3 text-left transition">
                 <span class="text-3xl shrink-0">🇻🇪</span>
                 <div class="min-w-0">
-                  <div class="font-extrabold text-white text-sm sm:text-base flex items-center gap-1.5">
-                    <span>Módulo Venezuela</span>
+                  <div class="font-extrabold text-white text-sm flex items-center gap-1.5 flex-wrap">
+                    <span>Trivia Venezuela</span>
                     <span class="text-[9px] bg-yellow-400 text-slate-950 font-black px-1.5 py-0.5 rounded uppercase">Aparte</span>
                   </div>
-                  <div class="text-[11px] text-slate-400"><span id="setup-mod-vzla-count">575</span> preguntas de modismos, jerga y cultura</div>
+                  <div class="text-[11px] text-slate-400"><span id="setup-mod-vzla-count">575</span> modismos y cultura</div>
                 </div>
               </button>
             </div>
@@ -359,7 +390,7 @@
           <!-- Nivel de Dificultad / Cuestionario -->
           <div>
             <label class="block text-sm font-semibold text-slate-300 mb-2">Nivel de Dificultad / Tipo de Cuestionario:</label>
-            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+            <div id="setup-diff-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-2">
               <button type="button" onclick="app.selectDifficulty('ALL')" id="diff-btn-ALL" class="p-3 rounded-xl border border-amber-500 bg-amber-500/20 text-amber-300 font-bold text-xs text-center transition">
                 ✨ Progresivo<br><span class="font-normal text-[10px] text-slate-300">Fácil a Difícil</span>
               </button>
@@ -377,8 +408,19 @@
               </button>
             </div>
 
+            <!-- Opciones exclusivas de ¡Ordena el Versículo! -->
+            <div id="setup-verse-order-options" class="hidden mt-3 bg-emerald-950/35 border border-emerald-500/40 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+              <div>
+                <div class="font-bold text-xs sm:text-sm text-emerald-200 flex items-center gap-1.5">
+                  <span>📖</span> Mostrar Cita Bíblica como pista (ej. Filipenses 4:13)
+                </div>
+                <div class="text-[11px] text-slate-300 mt-0.5">Si la desactivas, los jugadores deberán armar el versículo sin saber qué cita es hasta que acabe el tiempo.</div>
+              </div>
+              <input type="checkbox" id="setup-verse-show-ref" checked class="w-5 h-5 accent-emerald-500 rounded cursor-pointer shrink-0" />
+            </div>
+
             <!-- Opción para Cuestionario Personal separado -->
-            <div class="mt-3">
+            <div id="setup-custom-quiz-wrapper" class="mt-3">
               <button type="button" onclick="app.selectDifficulty('CUSTOM')" id="diff-btn-CUSTOM" class="w-full p-3 rounded-2xl border border-purple-500/40 bg-purple-950/20 text-purple-200 font-bold text-xs text-left hover:border-purple-400 transition flex items-center justify-between">
                 <span class="flex items-center gap-2.5">
                   <span class="text-2xl">⭐</span>
@@ -473,9 +515,11 @@
             <label class="block text-sm font-semibold text-slate-300 mb-1">Tiempo por Pregunta:</label>
             <select id="setup-time-limit" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white font-medium focus:ring-2 focus:ring-cyan-500 outline-none">
               <option value="15">15 Segundos (Rápido)</option>
-              <option value="20" selected>20 Segundos (Ideal)</option>
+              <option value="20" selected>20 Segundos (Ideal Trivia)</option>
               <option value="30">30 Segundos (Con calma)</option>
-              <option value="45">45 Segundos (Pensativo)</option>
+              <option value="45">45 Segundos (Ideal Ordena Versículo)</option>
+              <option value="60">60 Segundos (Versículos Largos)</option>
+              <option value="90">90 Segundos (Extra Calma)</option>
             </select>
             <p class="mt-1.5 text-[11px] text-cyan-300/90 flex items-center gap-1.5">
               <span>⚡</span>
@@ -615,6 +659,9 @@
         <h3 id="game-q-text" class="text-2xl md:text-4xl font-extrabold text-white leading-tight max-w-3xl">
           ¿Pregunta Bíblica?
         </h3>
+        <div id="game-verse-ref-badge" class="hidden mt-3 inline-flex items-center gap-2 bg-emerald-500/20 border-2 border-emerald-400/60 text-emerald-200 px-4 py-1.5 rounded-2xl text-sm md:text-lg font-black tracking-wide shadow-lg">
+          📖 Filipenses 4:13
+        </div>
       </div>
 
       <!-- 4 Opciones de Respuesta al estilo Kahoot -->
@@ -638,6 +685,21 @@
         <div id="host-opt-3" class="btn-3d bg-emerald-600 border border-emerald-400/40 p-5 rounded-2xl flex items-center gap-4 text-left shadow-lg">
           <span class="w-9 h-9 rounded-xl bg-emerald-800/80 flex items-center justify-center font-black text-xl text-white">■</span>
           <span id="host-opt-text-3" class="font-bold text-lg md:text-xl text-white">Opción 4</span>
+        </div>
+      </div>
+
+      <!-- Tablero de Fragmentos para ¡Ordena el Versículo! (Host TV) -->
+      <div id="host-verse-board" class="hidden bg-slate-900/95 border-2 border-emerald-500/40 rounded-3xl p-4 sm:p-6 mb-4 shadow-2xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <span id="host-verse-board-label" class="text-xs uppercase tracking-wider font-extrabold text-emerald-300 flex items-center gap-1.5">
+            <span>🧩</span> Fragmentos desordenados — ¡Ármalo en tu teléfono!
+          </span>
+          <span id="host-verse-pieces-count" class="text-[11px] bg-slate-800 border border-slate-700 text-slate-300 font-bold px-2.5 py-0.5 rounded-full">
+            5 piezas
+          </span>
+        </div>
+        <div id="host-verse-chips" class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+          <!-- Fragmentos renderizados dinámicamente -->
         </div>
       </div>
 
@@ -960,10 +1022,57 @@
         </button>
       </div>
 
+      <!-- Constructor Táctil para ¡Ordena el Versículo! (Celular del Jugador) -->
+      <div id="player-verse-builder" class="hidden flex-1 flex flex-col gap-2.5 min-h-0">
+        <div class="bg-emerald-950/50 border border-emerald-500/40 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-[10px] uppercase tracking-wider font-extrabold text-emerald-300">🧩 Ordena el Versículo</div>
+            <div id="player-verse-ref" class="font-black text-sm sm:text-base text-white truncate">📖 Filipenses 4:13</div>
+          </div>
+          <span id="player-verse-progress" class="shrink-0 text-xs font-black bg-slate-900 border border-emerald-500/40 text-emerald-300 px-2.5 py-1 rounded-xl">
+            0 / 5
+          </span>
+        </div>
+
+        <!-- Zona de armado -->
+        <div class="bg-slate-900/95 border-2 border-dashed border-cyan-500/50 rounded-2xl p-3 flex flex-col gap-2 min-h-[112px]">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] uppercase tracking-wider font-bold text-cyan-300">✍️ Tu orden (toca una pieza para quitarla):</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="app.undoLastVersePiece()" id="btn-verse-undo" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold border border-slate-700 transition disabled:opacity-40">
+                ↩️ Quitar
+              </button>
+              <button type="button" onclick="app.clearVerseSelection()" id="btn-verse-clear" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-rose-900/70 text-slate-200 text-[11px] font-bold border border-slate-700 transition disabled:opacity-40">
+                🗑️ Limpiar
+              </button>
+            </div>
+          </div>
+          <div id="player-verse-selected" class="flex flex-wrap gap-1.5 items-start content-start min-h-[54px]">
+            <!-- Piezas elegidas en orden -->
+          </div>
+        </div>
+
+        <!-- Bandeja de fragmentos desordenados (posiciones fijas para no moverse al tocar rápido) -->
+        <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-3 flex-1 flex flex-col gap-2">
+          <div class="text-[10px] uppercase tracking-wider font-bold text-amber-300">
+            👇 Toca los fragmentos en el orden correcto:
+          </div>
+          <div id="player-verse-pool" class="flex flex-wrap gap-2 items-start content-start">
+            <!-- Fragmentos desordenados -->
+          </div>
+        </div>
+
+        <!-- Botón Enviar -->
+        <button type="button" id="btn-submit-verse-order" onclick="app.submitPlayerVerseOrder()" disabled class="btn-3d w-full py-3.5 rounded-2xl font-black text-sm sm:text-base transition flex items-center justify-center gap-2 bg-slate-800 text-slate-400 border border-slate-700 cursor-not-allowed">
+          <span>🧩</span> <span id="btn-submit-verse-label">Selecciona todas las piezas...</span>
+        </button>
+      </div>
+
       <div id="player-feedback-panel" class="hidden mt-3 p-4 rounded-2xl text-center border-2">
         <div class="text-xl sm:text-2xl font-black mb-0.5" id="player-feedback-title">¡CORRECTO! 🎉</div>
         <div class="text-base font-extrabold" id="player-feedback-points">+950 puntos</div>
         <div class="text-[11px] font-semibold opacity-90 mt-1" id="player-feedback-meta"></div>
+        <div id="player-feedback-verse" class="hidden mt-2 pt-2 border-t border-white/15 text-xs text-slate-100 leading-relaxed"></div>
       </div>
     </section>
 
@@ -1596,13 +1705,16 @@
         <button onclick="app.closeQuestionsModal()" class="text-slate-400 hover:text-white text-2xl px-2 py-1 leading-none">✕</button>
       </div>
 
-      <!-- SELECTOR DE MÓDULO INDEPENDIENTE EN EL BANCO (Biblia vs Venezuela) -->
-      <div class="shrink-0 px-3 sm:px-5 py-2.5 bg-slate-950/80 border-b border-slate-800 grid grid-cols-2 gap-2 text-xs">
-        <button onclick="app.selectBankModule('BIBLE')" id="bank-mod-BIBLE" class="px-3 py-2 rounded-xl bg-indigo-600 text-white font-extrabold flex items-center justify-center gap-1.5 border border-indigo-400/60 shadow transition">
-          <span>📖</span> <span>Módulo Bíblico</span> (<span id="bank-mod-bible-count">1069</span>)
+      <!-- SELECTOR DE MÓDULO INDEPENDIENTE EN EL BANCO (Biblia vs Versículos vs Venezuela) -->
+      <div class="shrink-0 px-3 sm:px-5 py-2.5 bg-slate-950/80 border-b border-slate-800 grid grid-cols-3 gap-2 text-xs">
+        <button onclick="app.selectBankModule('BIBLE')" id="bank-mod-BIBLE" class="px-2.5 py-2 rounded-xl bg-indigo-600 text-white font-extrabold flex items-center justify-center gap-1 border border-indigo-400/60 shadow transition">
+          <span>📖</span> <span class="truncate">Biblia</span> (<span id="bank-mod-bible-count">1069</span>)
         </button>
-        <button onclick="app.selectBankModule('VENEZUELA')" id="bank-mod-VENEZUELA" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-extrabold flex items-center justify-center gap-1.5 border border-slate-700 transition">
-          <span>🇻🇪</span> <span>Módulo Venezuela</span> (<span id="bank-mod-vzla-count">575</span>)
+        <button onclick="app.selectBankModule('VERSE_ORDER')" id="bank-mod-VERSE_ORDER" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-extrabold flex items-center justify-center gap-1 border border-slate-700 transition">
+          <span>🧩</span> <span class="truncate">Versículos</span> (<span id="bank-mod-verse-count">120</span>)
+        </button>
+        <button onclick="app.selectBankModule('VENEZUELA')" id="bank-mod-VENEZUELA" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-extrabold flex items-center justify-center gap-1 border border-slate-700 transition">
+          <span>🇻🇪</span> <span class="truncate">Venezuela</span> (<span id="bank-mod-vzla-count">575</span>)
         </button>
       </div>
 
@@ -1830,6 +1942,6 @@
     </div>
   </div>
 
-  <script type="module" src="./src/app.js?v=5.1"></script>
+  <script type="module" src="./src/app.js?v=6.0"></script>
 </body>
 </html>

@@ -87,13 +87,17 @@ function compareBySpeed(a, b) {
 /**
  * Evalúa todas las respuestas recibidas de una pregunta de forma justa y sincronizada.
  *
- * @param {Record<string, Object>} receivedAnswers Mapa { [playerId]: { answerIndex, hostElapsedMs, serverTimeMs, clientTimeTaken, arrivalOrder } }
- * @param {number} correctAnswerIndex Índice de la opción correcta
+ * @param {Record<string, Object>} receivedAnswers Mapa { [playerId]: { answerIndex, orderedIndices, hostElapsedMs, serverTimeMs, clientTimeTaken, arrivalOrder } }
+ * @param {number|Function} correctMatcher Índice de la opción correcta o función evaluadora (entry) => boolean
  * @param {number} timeLimit Tiempo límite de la pregunta en segundos
  * @returns {{ resultsByPlayer: Record<string, Object>, fastestCorrect: Array<Object> }}
  */
-export function evaluateQuestionAnswers(receivedAnswers = {}, correctAnswerIndex = 0, timeLimit = 20) {
+export function evaluateQuestionAnswers(receivedAnswers = {}, correctMatcher = 0, timeLimit = 20) {
   const safeLimit = Math.max(1, Number(timeLimit) || 20);
+  const matcherFn = typeof correctMatcher === 'function'
+    ? correctMatcher
+    : (entry) => entry.answerIndex === correctMatcher;
+
   const entries = Object.entries(receivedAnswers || {}).map(([playerId, raw]) => {
     const hostElapsedMs = Number.isFinite(raw?.hostElapsedMs)
       ? Math.max(0, raw.hostElapsedMs)
@@ -106,6 +110,8 @@ export function evaluateQuestionAnswers(receivedAnswers = {}, correctAnswerIndex
     return {
       playerId,
       answerIndex: raw?.answerIndex,
+      orderedIndices: raw?.orderedIndices,
+      orderedText: raw?.orderedText,
       hostElapsedMs,
       serverTimeMs,
       clientTimeTaken,
@@ -144,7 +150,7 @@ export function evaluateQuestionAnswers(receivedAnswers = {}, correctAnswerIndex
       unclampedTimeSec: Number.isFinite(rawTimeSec) ? rawTimeSec : safeLimit,
       rawTimeSec: clampedSec,
       responseTime: Number(clampedSec.toFixed(2)),
-      isCorrect: e.answerIndex === correctAnswerIndex
+      isCorrect: Boolean(matcherFn(e))
     };
   });
 

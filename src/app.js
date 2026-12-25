@@ -1,6 +1,12 @@
 // WISE SHEEP - Main Application Engine
 import { QUESTIONS_DATABASE, QUESTION_LEVELS, QUESTION_TYPES, shuffleArray } from './data/questions.js';
 import { VENEZUELA_QUESTIONS_DATABASE, VENEZUELA_LEVELS } from './data/venezuelaQuestions.js';
+import {
+  VERSE_ORDER_DATABASE,
+  VERSE_ORDER_LEVELS,
+  scrambleVerseChunks,
+  isVerseOrderCorrect
+} from './data/verseOrderData.js';
 import { sounds } from './services/sound.js';
 import { roomSync, DEFAULT_FIREBASE_CONFIG } from './services/firebase.js';
 import { CharadesGame } from './services/charades.js';
@@ -69,15 +75,17 @@ class WiseSheepApp {
     this.currentQuestionFilter = 'ALL';
     this.questionSearchQuery = '';
 
-    // Módulo Activo Independiente: 'BIBLE' (Biblia) | 'VENEZUELA' (Cultura y Modismos de Venezuela — nunca se mezclan)
+    // Módulo Activo Independiente: 'BIBLE' (Trivia Bíblica) | 'VERSE_ORDER' (Ordena el Versículo) | 'VENEZUELA' (Cultura y Modismos)
     this.activeModule = 'BIBLE';
     this.modalBankModule = 'BIBLE';
     this.currentRoomModule = 'BIBLE';
+    this.showVerseRefHint = true;
 
-    // Historial separado por módulo para no repetir preguntas entre partidas seguidas
+    // Historial separado por módulo para no repetir preguntas/versículos entre partidas seguidas
     this.recentlyUsedByModule = {
       BIBLE: new Set(),
-      VENEZUELA: new Set()
+      VENEZUELA: new Set(),
+      VERSE_ORDER: new Set()
     };
 
     // Estado del Jugador (Player)
@@ -94,6 +102,10 @@ class WiseSheepApp {
     this.playerQStartPerf = 0;
     this.playerQuestionToken = null;
     this.lastFeedbackQuestionToken = null;
+    this.playerVerseShuffledChunks = [];
+    this.playerVerseSelectedIndices = [];
+    this.playerVerseHintRef = null;
+    this.playerVerseShowHint = true;
 
     // Avatares disponibles
     this.availableAvatars = ['🐑', '🕊️', '👑', '🐟', '🔥', '🛡️', '🦁', '⛵'];
@@ -103,7 +115,7 @@ class WiseSheepApp {
   }
 
   init() {
-    console.log(`Iniciando WISE SHEEP App: Módulo Bíblico (${QUESTIONS_DATABASE.length}) + Módulo Venezuela (${VENEZUELA_QUESTIONS_DATABASE.length}) [separados]...`);
+    console.log(`Iniciando WISE SHEEP App: Trivia Bíblica (${QUESTIONS_DATABASE.length}) + Ordena el Versículo (${VERSE_ORDER_DATABASE.length}) + Trivia Venezuela (${VENEZUELA_QUESTIONS_DATABASE.length}) [separados]...`);
     this.renderAvatarSelector();
     this.setupPhoneVisibilityResume();
     this.loadCustomQuestionnaires();
@@ -126,34 +138,75 @@ class WiseSheepApp {
   }
 
   getModuleDatabase(mod = this.activeModule) {
-    return mod === 'VENEZUELA' ? VENEZUELA_QUESTIONS_DATABASE : QUESTIONS_DATABASE;
+    if (mod === 'VENEZUELA') return VENEZUELA_QUESTIONS_DATABASE;
+    if (mod === 'VERSE_ORDER') return VERSE_ORDER_DATABASE;
+    return QUESTIONS_DATABASE;
   }
 
   getModuleLevels(mod = this.activeModule) {
-    return mod === 'VENEZUELA' ? VENEZUELA_LEVELS : QUESTION_LEVELS;
+    if (mod === 'VENEZUELA') return VENEZUELA_LEVELS;
+    if (mod === 'VERSE_ORDER') return VERSE_ORDER_LEVELS;
+    return QUESTION_LEVELS;
   }
 
   selectGameModule(mod, silent = false) {
     if (!silent) sounds.playClick();
-    this.activeModule = mod === 'VENEZUELA' ? 'VENEZUELA' : 'BIBLE';
+    const prevModule = this.activeModule;
+    this.activeModule = (mod === 'VENEZUELA' || mod === 'VERSE_ORDER') ? mod : 'BIBLE';
 
     const btnBible = document.getElementById('module-btn-BIBLE');
+    const btnVerse = document.getElementById('module-btn-VERSE_ORDER');
     const btnVzla = document.getElementById('module-btn-VENEZUELA');
     const noteEl = document.getElementById('setup-module-note');
+    const diffGrid = document.getElementById('setup-diff-grid');
+    const emojiBtn = document.getElementById('diff-btn-EMOJI');
+    const customWrap = document.getElementById('setup-custom-quiz-wrapper');
+    const verseOpts = document.getElementById('setup-verse-order-options');
+    const timeLimitEl = document.getElementById('setup-time-limit');
+
+    const inactiveCls = 'cursor-pointer border-2 border-slate-800 bg-slate-900 hover:border-slate-600 rounded-2xl p-3.5 flex items-center gap-3 text-left transition';
+    if (btnBible) btnBible.className = inactiveCls;
+    if (btnVerse) btnVerse.className = inactiveCls;
+    if (btnVzla) btnVzla.className = inactiveCls;
 
     if (this.activeModule === 'VENEZUELA') {
-      if (btnVzla) btnVzla.className = 'cursor-pointer border-2 border-yellow-400 bg-gradient-to-r from-yellow-500/20 via-blue-800/40 to-red-600/25 rounded-2xl p-4 flex items-center gap-3 text-left transition shadow-lg';
-      if (btnBible) btnBible.className = 'cursor-pointer border-2 border-slate-800 bg-slate-900 hover:border-indigo-500/60 rounded-2xl p-4 flex items-center gap-3 text-left transition';
+      if (btnVzla) btnVzla.className = 'cursor-pointer border-2 border-yellow-400 bg-gradient-to-r from-yellow-500/20 via-blue-800/40 to-red-600/25 rounded-2xl p-3.5 flex items-center gap-3 text-left transition shadow-lg';
       if (noteEl) {
         noteEl.className = 'mt-2 text-[11px] text-amber-200 bg-yellow-950/40 border border-yellow-500/40 rounded-xl px-3 py-1.5 flex items-center gap-2';
         noteEl.innerHTML = '<span>🇻🇪</span><span>Módulo activo: <strong>Trivia Venezuela</strong> (solo modismos, jerga, comida, cultura y emojis de Venezuela — <strong>100% aparte de la Biblia</strong>).</span>';
       }
+      emojiBtn?.classList.remove('hidden');
+      customWrap?.classList.remove('hidden');
+      verseOpts?.classList.add('hidden');
+      if (diffGrid) diffGrid.className = 'grid grid-cols-2 sm:grid-cols-5 gap-2';
+      if (!silent && prevModule === 'VERSE_ORDER' && timeLimitEl && parseInt(timeLimitEl.value) >= 45) {
+        timeLimitEl.value = '20';
+      }
+    } else if (this.activeModule === 'VERSE_ORDER') {
+      if (btnVerse) btnVerse.className = 'cursor-pointer border-2 border-emerald-400 bg-gradient-to-r from-emerald-600/30 via-teal-700/40 to-cyan-700/25 rounded-2xl p-3.5 flex items-center gap-3 text-left transition shadow-lg';
+      if (noteEl) {
+        noteEl.className = 'mt-2 text-[11px] text-emerald-200 bg-emerald-950/45 border border-emerald-500/40 rounded-xl px-3 py-1.5 flex items-center gap-2';
+        noteEl.innerHTML = '<span>🧩</span><span>Módulo activo: <strong>¡Ordena el Versículo!</strong> (versículos bíblicos RVR1960 desordenados para armar en el teléfono — <strong>quien arme más rápido gana más puntos</strong>).</span>';
+      }
+      emojiBtn?.classList.add('hidden');
+      customWrap?.classList.add('hidden');
+      verseOpts?.classList.remove('hidden');
+      if (diffGrid) diffGrid.className = 'grid grid-cols-2 sm:grid-cols-4 gap-2';
+      if (timeLimitEl && (prevModule !== 'VERSE_ORDER' || parseInt(timeLimitEl.value) <= 20)) {
+        timeLimitEl.value = '45';
+      }
     } else {
-      if (btnBible) btnBible.className = 'cursor-pointer border-2 border-amber-400 bg-indigo-950/60 rounded-2xl p-4 flex items-center gap-3 text-left transition shadow-lg';
-      if (btnVzla) btnVzla.className = 'cursor-pointer border-2 border-slate-800 bg-slate-900 hover:border-yellow-400/60 rounded-2xl p-4 flex items-center gap-3 text-left transition';
+      if (btnBible) btnBible.className = 'cursor-pointer border-2 border-amber-400 bg-indigo-950/60 rounded-2xl p-3.5 flex items-center gap-3 text-left transition shadow-lg';
       if (noteEl) {
         noteEl.className = 'mt-2 text-[11px] text-indigo-200 bg-indigo-950/40 border border-indigo-500/30 rounded-xl px-3 py-1.5 flex items-center gap-2';
         noteEl.innerHTML = '<span>🔒</span><span>Módulo activo: <strong>Trivia Bíblica</strong> (solo preguntas de la Biblia, nunca mezcladas con Venezuela).</span>';
+      }
+      emojiBtn?.classList.remove('hidden');
+      customWrap?.classList.remove('hidden');
+      verseOpts?.classList.add('hidden');
+      if (diffGrid) diffGrid.className = 'grid grid-cols-2 sm:grid-cols-5 gap-2';
+      if (!silent && prevModule === 'VERSE_ORDER' && timeLimitEl && parseInt(timeLimitEl.value) >= 45) {
+        timeLimitEl.value = '20';
       }
     }
 
@@ -174,6 +227,10 @@ class WiseSheepApp {
       setText('setup-label-medium', '🥁 Criollo');
       setText('setup-label-hard', '🇻🇪 Puro');
       setText('setup-label-emoji', '😎 Emojis 🇻🇪');
+    } else if (this.activeModule === 'VERSE_ORDER') {
+      setText('setup-label-easy', '🌱 Semilla');
+      setText('setup-label-medium', '📜 Discípulo');
+      setText('setup-label-hard', '👑 Maestro');
     } else {
       setText('setup-label-easy', '🌱 Corderito');
       setText('setup-label-medium', '📜 Discípulo');
@@ -186,27 +243,35 @@ class WiseSheepApp {
     setText('setup-count-hard', `${hard}`);
     setText('setup-count-emoji', `${emoji}`);
 
-    // Si estaba seleccionado CUSTOM al cambiar de módulo, regresar a Progresivo
-    if (!silent && this.selectedDifficulty === 'CUSTOM') {
+    // Si estaba seleccionado CUSTOM o EMOJI al cambiar a un módulo que no lo usa, regresar a Progresivo
+    if (this.activeModule === 'VERSE_ORDER' && (this.selectedDifficulty === 'CUSTOM' || this.selectedDifficulty === 'EMOJI')) {
+      this.selectDifficulty('ALL');
+    } else if (!silent && this.selectedDifficulty === 'CUSTOM') {
       this.selectDifficulty('ALL');
     }
+
+    this.updateRoundsSummary();
   }
 
   updateQuestionCountBadges() {
     const bibleTotal = QUESTIONS_DATABASE.length;
     const vzlaTotal = VENEZUELA_QUESTIONS_DATABASE.length;
+    const verseTotal = VERSE_ORDER_DATABASE.length;
 
     const setText = (id, val) => {
       const el = document.getElementById(id);
       if (el) el.innerText = val;
     };
 
-    setText('header-q-count', `${bibleTotal + vzlaTotal}`);
+    setText('header-q-count', `${bibleTotal + vzlaTotal + verseTotal}`);
     setText('home-vzla-count', `${vzlaTotal}`);
+    setText('home-verse-order-count', `${verseTotal}`);
     setText('home-charades-count', `${this.charades.getTotalCardsCount()}`);
     setText('setup-mod-bible-count', `${bibleTotal}`);
+    setText('setup-mod-verse-count', `${verseTotal}`);
     setText('setup-mod-vzla-count', `${vzlaTotal}`);
     setText('bank-mod-bible-count', `${bibleTotal}`);
+    setText('bank-mod-verse-count', `${verseTotal}`);
     setText('bank-mod-vzla-count', `${vzlaTotal}`);
 
     // Refrescar contadores de los botones según módulos activos
@@ -232,12 +297,24 @@ class WiseSheepApp {
       setText('qtab-label-easy', '🫓 Panita');
       setText('qtab-label-medium', '🥁 Criollo');
       setText('qtab-label-hard', '🇻🇪 Venezolano Puro');
+      document.getElementById('qfilter-EMOJI')?.classList.remove('hidden');
+      document.getElementById('qfilter-CUSTOM')?.classList.remove('hidden');
+    } else if (this.modalBankModule === 'VERSE_ORDER') {
+      setText('modal-q-title-icon', '🧩');
+      setText('modal-q-title-text', 'Banco ¡Ordena el Versículo!');
+      setText('qtab-label-easy', '🌱 Semilla');
+      setText('qtab-label-medium', '📜 Discípulo');
+      setText('qtab-label-hard', '👑 Maestro');
+      document.getElementById('qfilter-EMOJI')?.classList.add('hidden');
+      document.getElementById('qfilter-CUSTOM')?.classList.add('hidden');
     } else {
       setText('modal-q-title-icon', '📖');
       setText('modal-q-title-text', 'Banco de Preguntas Bíblicas');
       setText('qtab-label-easy', '🌱 Corderito');
       setText('qtab-label-medium', '📜 Discípulo');
       setText('qtab-label-hard', '👑 Maestro');
+      document.getElementById('qfilter-EMOJI')?.classList.remove('hidden');
+      document.getElementById('qfilter-CUSTOM')?.classList.remove('hidden');
     }
 
     setText('qtab-count-all', `${total}`);
@@ -412,7 +489,7 @@ class WiseSheepApp {
     sounds.playClick();
     this.isHost = true;
     this.switchView('view-host-setup');
-    if (moduleOverride === 'BIBLE' || moduleOverride === 'VENEZUELA') {
+    if (moduleOverride === 'BIBLE' || moduleOverride === 'VENEZUELA' || moduleOverride === 'VERSE_ORDER') {
       this.selectGameModule(moduleOverride, true);
     } else {
       this.selectGameModule(this.activeModule, true);
@@ -658,12 +735,17 @@ class WiseSheepApp {
     const rBadge = document.getElementById('rounds-count-badge');
     if (rBadge) rBadge.innerText = `${this.totalRounds} ${this.totalRounds === 1 ? 'Ronda' : 'Rondas'}`;
 
+    const isVerseMod = this.activeModule === 'VERSE_ORDER';
+    const itemSingular = isVerseMod ? 'Versículo' : 'Pregunta';
+    const itemPlural = isVerseMod ? 'Versículos' : 'Preguntas';
+    const itemLowerPlural = isVerseMod ? 'versículos' : 'preguntas';
+
     const qBadge = document.getElementById('questions-per-round-badge');
-    if (qBadge) qBadge.innerText = `${this.questionsPerRound} ${this.questionsPerRound === 1 ? 'Pregunta' : 'Preguntas'}`;
+    if (qBadge) qBadge.innerText = `${this.questionsPerRound} ${this.questionsPerRound === 1 ? itemSingular : itemPlural}`;
 
     const summaryText = document.getElementById('setup-rounds-summary-text');
     if (summaryText) {
-      summaryText.innerHTML = `Partida de <strong>${this.totalRounds} ${this.totalRounds === 1 ? 'ronda' : 'rondas'}</strong> con <strong>${this.questionsPerRound} preguntas</strong> cada una (Total: <strong class="text-amber-400 font-bold">${totalQuestions} preguntas</strong>). Los puntos se acumularán durante las ${this.totalRounds} ${this.totalRounds === 1 ? 'ronda' : 'rondas'} y se reiniciarán a 0 automáticamente al terminar la partida.`;
+      summaryText.innerHTML = `Partida de <strong>${this.totalRounds} ${this.totalRounds === 1 ? 'ronda' : 'rondas'}</strong> con <strong>${this.questionsPerRound} ${itemLowerPlural}</strong> cada una (Total: <strong class="text-amber-400 font-bold">${totalQuestions} ${itemLowerPlural}</strong>). Los puntos se acumularán durante las ${this.totalRounds} ${this.totalRounds === 1 ? 'ronda' : 'rondas'} y se reiniciarán a 0 automáticamente al terminar la partida.`;
     }
   }
 
@@ -676,9 +758,10 @@ class WiseSheepApp {
     this.questionsPerRound = this.getQuestionsPerRound();
     this.updateRoundsSummary();
 
-    this.timeLimit = parseInt(document.getElementById('setup-time-limit')?.value || '20');
+    this.timeLimit = parseInt(document.getElementById('setup-time-limit')?.value || (this.activeModule === 'VERSE_ORDER' ? '45' : '20'));
     this.autoCloseOnAllAnswered = document.getElementById('setup-auto-close')?.checked ?? true;
     this.leaderboardMode = document.getElementById('setup-leaderboard-mode')?.value || 'MANUAL';
+    this.showVerseRefHint = document.getElementById('setup-verse-show-ref')?.checked ?? true;
 
     // Preparar preguntas aleatorias para todas las rondas
     this.prepareQuestions();
@@ -699,6 +782,9 @@ class WiseSheepApp {
       if (this.activeModule === 'VENEZUELA') {
         lobbyModBadge.innerText = '🇻🇪 Módulo Venezuela — Cultura, Jerga y Modismos';
         lobbyModBadge.className = 'inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-gradient-to-r from-yellow-500/25 via-blue-700/40 to-red-600/30 border border-yellow-400/70 text-yellow-200';
+      } else if (this.activeModule === 'VERSE_ORDER') {
+        lobbyModBadge.innerText = '🧩 ¡Ordena el Versículo! — Citas Bíblicas RVR1960';
+        lobbyModBadge.className = 'inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-gradient-to-r from-emerald-600/30 via-teal-700/40 to-cyan-700/30 border border-emerald-400/70 text-emerald-200';
       } else {
         lobbyModBadge.innerText = '📖 Módulo Bíblico';
         lobbyModBadge.className = 'inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-900/80 border border-indigo-500/50 text-indigo-200';
@@ -722,6 +808,7 @@ class WiseSheepApp {
     roomSync.createOrUpdateRoom(this.roomPin, {
       status: 'LOBBY',
       module: this.activeModule,
+      showVerseRefHint: this.showVerseRefHint,
       mode: this.gameMode,
       teams: this.teams,
       timeLimit: this.timeLimit,
@@ -964,6 +1051,17 @@ class WiseSheepApp {
 
     // Registrar como usadas para la próxima partida de este módulo
     selected.forEach(q => usedSet.add(q.id));
+
+    if (this.activeModule === 'VERSE_ORDER') {
+      // Preparar versículos desordenados con verificación de que nunca salgan ya ordenados
+      this.activeQuestions = selected.map(orig => ({
+        ...orig,
+        questionType: 'VERSE_ORDER',
+        chunks: [...(orig.chunks || [])],
+        shuffledChunks: scrambleVerseChunks(orig.chunks || [])
+      }));
+      return;
+    }
 
     // Aplicar aleatorización balanceada de los 4 colores (Rojo, Azul, Amarillo, Verde)
     this.activeQuestions = this.balanceAndShuffleQuestionOptions(selected);
@@ -1258,11 +1356,13 @@ class WiseSheepApp {
 
     const currentRound = Math.floor(index / this.questionsPerRound) + 1;
     const questionInRound = (index % this.questionsPerRound) + 1;
+    const isVerseOrder = this.activeModule === 'VERSE_ORDER' || q.questionType === 'VERSE_ORDER';
 
-    document.getElementById('game-q-counter').innerText = `Ronda ${currentRound} de ${this.totalRounds} • Pregunta ${questionInRound}/${this.questionsPerRound}`;
-    const defaultCat = this.activeModule === 'VENEZUELA' ? '🇻🇪 Trivia Venezuela' : 'Trivia Bíblica';
-    document.getElementById('game-q-category').innerText = `${q.category || q.customCategory || defaultCat} (P${index + 1}/${this.activeQuestions.length})`;
-    document.getElementById('game-q-text').innerText = q.question;
+    document.getElementById('game-q-counter').innerText = `Ronda ${currentRound} de ${this.totalRounds} • ${isVerseOrder ? 'Versículo' : 'Pregunta'} ${questionInRound}/${this.questionsPerRound}`;
+    const defaultCat = this.activeModule === 'VENEZUELA'
+      ? '🇻🇪 Trivia Venezuela'
+      : (isVerseOrder ? '🧩 Ordena el Versículo' : 'Trivia Bíblica');
+    document.getElementById('game-q-category').innerText = `${q.category || q.customCategory || defaultCat} (${isVerseOrder ? 'V' : 'P'}${index + 1}/${this.activeQuestions.length})`;
     document.getElementById('host-answers-count').innerText = '0';
     document.getElementById('host-total-players-count').innerText = Object.keys(this.players).length;
     document.getElementById('host-timer-circle').innerText = this.timeLeft;
@@ -1274,24 +1374,57 @@ class WiseSheepApp {
     } else {
       const levelsMap = this.getModuleLevels(this.activeModule);
       const lvlInfo = levelsMap[q.level] || levelsMap.EASY;
-      badgeEl.innerText = this.activeModule === 'VENEZUELA'
-        ? `🇻🇪 ${lvlInfo.badge} ${lvlInfo.name}`
-        : `${lvlInfo.badge} ${lvlInfo.name}`;
-      badgeEl.className = this.activeModule === 'VENEZUELA'
-        ? 'bg-yellow-500/20 text-yellow-200 border border-yellow-400/50 px-3 py-1 rounded-xl text-xs font-bold'
-        : 'bg-amber-500/20 text-amber-300 border border-amber-500/40 px-3 py-1 rounded-xl text-xs font-bold';
+      if (this.activeModule === 'VENEZUELA') {
+        badgeEl.innerText = `🇻🇪 ${lvlInfo.badge} ${lvlInfo.name}`;
+        badgeEl.className = 'bg-yellow-500/20 text-yellow-200 border border-yellow-400/50 px-3 py-1 rounded-xl text-xs font-bold';
+      } else if (isVerseOrder) {
+        badgeEl.innerText = `🧩 ${lvlInfo.badge} ${lvlInfo.name}`;
+        badgeEl.className = 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/50 px-3 py-1 rounded-xl text-xs font-bold';
+      } else {
+        badgeEl.innerText = `${lvlInfo.badge} ${lvlInfo.name}`;
+        badgeEl.className = 'bg-amber-500/20 text-amber-300 border border-amber-500/40 px-3 py-1 rounded-xl text-xs font-bold';
+      }
     }
 
-    for (let i = 0; i < 4; i++) {
-      const optCard = document.getElementById(`host-opt-${i}`);
-      const optText = document.getElementById(`host-opt-text-${i}`);
-      if (optCard && optText) {
-        if (i < q.options.length) {
-          optCard.classList.remove('hidden');
-          optText.innerText = q.options[i];
-          optCard.className = this.getOptionColorClass(i, false);
+    const optionsGrid = document.getElementById('host-options-grid');
+    const verseBoard = document.getElementById('host-verse-board');
+    const verseRefBadge = document.getElementById('game-verse-ref-badge');
+
+    if (isVerseOrder) {
+      q.shuffledChunks = scrambleVerseChunks(q.chunks || []);
+      document.getElementById('game-q-text').innerText = '🧩 ¡Ordena este Versículo Bíblico!';
+
+      if (verseRefBadge) {
+        verseRefBadge.classList.remove('hidden');
+        if (this.showVerseRefHint) {
+          verseRefBadge.innerText = `📖 ${q.verse}`;
+          verseRefBadge.className = 'mt-3 inline-flex items-center gap-2 bg-emerald-500/20 border-2 border-emerald-400/60 text-emerald-200 px-4 py-1.5 rounded-2xl text-sm md:text-lg font-black tracking-wide shadow-lg';
         } else {
-          optCard.classList.add('hidden');
+          verseRefBadge.innerText = '🔒 Cita oculta (se revelará al finalizar)';
+          verseRefBadge.className = 'mt-3 inline-flex items-center gap-2 bg-slate-800/90 border border-slate-600 text-slate-300 px-4 py-1.5 rounded-2xl text-xs md:text-sm font-bold';
+        }
+      }
+
+      optionsGrid?.classList.add('hidden');
+      verseBoard?.classList.remove('hidden');
+      this.renderHostVerseBoard(q.shuffledChunks, false);
+    } else {
+      document.getElementById('game-q-text').innerText = q.question;
+      verseRefBadge?.classList.add('hidden');
+      verseBoard?.classList.add('hidden');
+      optionsGrid?.classList.remove('hidden');
+
+      for (let i = 0; i < 4; i++) {
+        const optCard = document.getElementById(`host-opt-${i}`);
+        const optText = document.getElementById(`host-opt-text-${i}`);
+        if (optCard && optText) {
+          if (i < q.options.length) {
+            optCard.classList.remove('hidden');
+            optText.innerText = q.options[i];
+            optCard.className = this.getOptionColorClass(i, false);
+          } else {
+            optCard.classList.add('hidden');
+          }
         }
       }
     }
@@ -1300,10 +1433,11 @@ class WiseSheepApp {
     document.getElementById('host-fastest-box')?.classList.add('hidden');
     document.getElementById('host-game-controls').classList.add('hidden');
 
-    // Notificar a Firestore / jugadores
-    roomSync.createOrUpdateRoom(this.roomPin, {
+    // Notificar a Firestore / jugadores (sin revelar la solución en VERSE_ORDER)
+    const roomPayload = {
       status: 'QUESTION',
       module: this.activeModule,
+      questionType: isVerseOrder ? 'VERSE_ORDER' : 'TRIVIA',
       currentQuestionIndex: index,
       questionToken: this.currentQuestionToken,
       totalQuestions: this.activeQuestions.length,
@@ -1311,15 +1445,68 @@ class WiseSheepApp {
       totalRounds: this.totalRounds,
       questionInRound: questionInRound,
       questionsPerRound: this.questionsPerRound,
-      question: q.question,
-      options: q.options,
       qStartTime: this.qStartTime,
       timeLimit: this.timeLimit,
-      category: q.category || q.customCategory || 'Trivia'
-    });
+      category: q.category || q.customCategory || defaultCat
+    };
+
+    if (isVerseOrder) {
+      roomPayload.question = '¡Ordena este Versículo Bíblico!';
+      roomPayload.shuffledChunks = q.shuffledChunks;
+      roomPayload.chunksCount = q.chunks.length;
+      roomPayload.showVerseRefHint = this.showVerseRefHint;
+      roomPayload.verseHint = this.showVerseRefHint ? q.verse : null;
+      roomPayload.options = [];
+    } else {
+      roomPayload.question = q.question;
+      roomPayload.options = q.options;
+      roomPayload.shuffledChunks = [];
+      roomPayload.verseHint = null;
+    }
+
+    roomSync.createOrUpdateRoom(this.roomPin, roomPayload);
 
     sounds.startTensionMusic();
     this.runQuestionTimer();
+  }
+
+  renderHostVerseBoard(chunks = [], isRevealed = false) {
+    const labelEl = document.getElementById('host-verse-board-label');
+    const countEl = document.getElementById('host-verse-pieces-count');
+    const chipsEl = document.getElementById('host-verse-chips');
+    if (!chipsEl) return;
+
+    if (countEl) {
+      countEl.innerText = `${chunks.length} ${chunks.length === 1 ? 'pieza' : 'piezas'}`;
+    }
+
+    if (labelEl) {
+      labelEl.innerHTML = isRevealed
+        ? '<span>✅</span> ¡Versículo Bíblico en Orden Correcto!'
+        : '<span>🧩</span> Fragmentos desordenados — ¡Ármalo en tu teléfono!';
+    }
+
+    if (isRevealed) {
+      chipsEl.innerHTML = chunks.map((chunk, idx) => `
+        <div class="inline-flex items-center gap-2 bg-emerald-600/30 border-2 border-emerald-400 text-white font-extrabold text-base md:text-xl px-3.5 py-2 rounded-2xl shadow-lg">
+          <span class="w-6 h-6 rounded-lg bg-emerald-400 text-slate-950 font-black text-xs flex items-center justify-center shrink-0">${idx + 1}</span>
+          <span>${this.escapeHtml(chunk)}</span>
+        </div>
+      `).join('');
+    } else {
+      const palette = [
+        'bg-indigo-950/90 border-indigo-400/50 text-indigo-100',
+        'bg-cyan-950/90 border-cyan-400/50 text-cyan-100',
+        'bg-purple-950/90 border-purple-400/50 text-purple-100',
+        'bg-amber-950/80 border-amber-400/50 text-amber-100',
+        'bg-teal-950/90 border-teal-400/50 text-teal-100'
+      ];
+      chipsEl.innerHTML = chunks.map((chunk, idx) => `
+        <div class="border-2 ${palette[idx % palette.length]} font-bold text-base md:text-xl px-4 py-2.5 rounded-2xl shadow-md">
+          ${this.escapeHtml(chunk)}
+        </div>
+      `).join('');
+    }
   }
 
   getOptionColorClass(idx, isHighlighted = false) {
@@ -1484,6 +1671,8 @@ class WiseSheepApp {
     this.answerArrivalSeq += 1;
     this.receivedAnswers[playerId] = {
       answerIndex: answerData.answerIndex,
+      orderedIndices: Array.isArray(answerData.orderedIndices) ? answerData.orderedIndices : null,
+      orderedText: answerData.orderedText || null,
       hostElapsedMs,
       hostElapsed: hostElapsedMs / 1000,
       serverTimeMs,
@@ -1514,10 +1703,16 @@ class WiseSheepApp {
     const q = this.activeQuestions[this.currentQIndex];
     if (!q) return;
 
+    const isVerseOrder = this.activeModule === 'VERSE_ORDER' || q.questionType === 'VERSE_ORDER';
+
     // Evaluar todas las respuestas de la pregunta en conjunto por acierto y velocidad real
+    const correctMatcher = isVerseOrder
+      ? (entry) => isVerseOrderCorrect(entry.orderedIndices, q.shuffledChunks, q.chunks)
+      : q.correctAnswer;
+
     const { resultsByPlayer, fastestCorrect } = evaluateQuestionAnswers(
       this.receivedAnswers,
-      q.correctAnswer,
+      correctMatcher,
       this.timeLimit
     );
     this.lastQuestionResults = resultsByPlayer;
@@ -1586,13 +1781,23 @@ class WiseSheepApp {
       }
     });
 
-    for (let i = 0; i < q.options.length; i++) {
-      const optCard = document.getElementById(`host-opt-${i}`);
-      if (optCard) {
-        if (i === q.correctAnswer) {
-          optCard.className = 'btn-3d p-4 sm:p-5 rounded-2xl flex items-center gap-4 text-left bg-emerald-600 border-4 border-white shadow-2xl ring-4 ring-emerald-400 scale-[1.02]';
-        } else {
-          optCard.className = 'p-4 sm:p-5 rounded-2xl flex items-center gap-4 text-left bg-slate-800/40 border border-slate-700/40 opacity-40 grayscale';
+    if (isVerseOrder) {
+      const verseRefBadge = document.getElementById('game-verse-ref-badge');
+      if (verseRefBadge) {
+        verseRefBadge.classList.remove('hidden');
+        verseRefBadge.innerText = `📖 ${q.verse}`;
+        verseRefBadge.className = 'mt-3 inline-flex items-center gap-2 bg-emerald-500/25 border-2 border-emerald-400 text-emerald-100 px-4 py-1.5 rounded-2xl text-sm md:text-lg font-black tracking-wide shadow-lg';
+      }
+      this.renderHostVerseBoard(q.chunks || [], true);
+    } else {
+      for (let i = 0; i < q.options.length; i++) {
+        const optCard = document.getElementById(`host-opt-${i}`);
+        if (optCard) {
+          if (i === q.correctAnswer) {
+            optCard.className = 'btn-3d p-4 sm:p-5 rounded-2xl flex items-center gap-4 text-left bg-emerald-600 border-4 border-white shadow-2xl ring-4 ring-emerald-400 scale-[1.02]';
+          } else {
+            optCard.className = 'p-4 sm:p-5 rounded-2xl flex items-center gap-4 text-left bg-slate-800/40 border border-slate-700/40 opacity-40 grayscale';
+          }
         }
       }
     }
@@ -1603,9 +1808,11 @@ class WiseSheepApp {
     const explText = document.getElementById('host-explanation-text');
     if (explBox && explVerse && explText) {
       const isVzla = this.activeModule === 'VENEZUELA' || q.module === 'VENEZUELA';
-      if (explIcon) explIcon.innerText = isVzla ? '🇻🇪' : '📖';
+      if (explIcon) explIcon.innerText = isVerseOrder ? '🧩' : (isVzla ? '🇻🇪' : '📖');
       explVerse.innerText = q.verse || (isVzla ? 'Dato Venezolano' : 'Cita Bíblica');
-      explText.innerText = q.explanation || (isVzla ? 'Dato cultural de Venezuela.' : 'Respuesta verificada en las Escrituras.');
+      explText.innerText = isVerseOrder
+        ? `"${q.fullText}" — ${q.explanation || 'Versículo bíblico Reina-Valera 1960.'}`
+        : (q.explanation || (isVzla ? 'Dato cultural de Venezuela.' : 'Respuesta verificada en las Escrituras.'));
       explBox.classList.remove('hidden');
     }
 
@@ -1626,7 +1833,8 @@ class WiseSheepApp {
       } else if (isLastQuestionOfRound) {
         nextBtn.innerHTML = `<span>🏁 Fin de Ronda ${currentRound} (Ver Posiciones)</span> <span>➡️</span>`;
       } else {
-        nextBtn.innerHTML = `<span>Siguiente Pregunta (${questionInRound + 1}/${this.questionsPerRound})</span> <span>➡️</span>`;
+        const nextLabel = isVerseOrder ? 'Siguiente Versículo' : 'Siguiente Pregunta';
+        nextBtn.innerHTML = `<span>${nextLabel} (${questionInRound + 1}/${this.questionsPerRound})</span> <span>➡️</span>`;
       }
     }
 
@@ -1634,9 +1842,12 @@ class WiseSheepApp {
 
     roomSync.createOrUpdateRoom(this.roomPin, {
       status: 'TIMES_UP',
+      questionType: isVerseOrder ? 'VERSE_ORDER' : 'TRIVIA',
       currentQuestionIndex: this.currentQIndex,
       questionToken: this.currentQuestionToken,
-      correctAnswer: q.correctAnswer,
+      correctAnswer: isVerseOrder ? null : q.correctAnswer,
+      correctVerseText: isVerseOrder ? q.fullText : null,
+      correctVerseChunks: isVerseOrder ? q.chunks : null,
       verse: q.verse,
       explanation: q.explanation,
       leaderboard: sorted,
@@ -1674,10 +1885,13 @@ class WiseSheepApp {
     const nextBtn = document.getElementById('btn-next-question');
 
     if (titleEl && subtitleEl) {
+      const isVerseMod = this.activeModule === 'VERSE_ORDER';
       if (isLastQuestionOfGame) {
         const modQuestionsLabel = this.selectedDifficulty === 'CUSTOM'
           ? 'preguntas personalizadas'
-          : (this.activeModule === 'VENEZUELA' ? 'preguntas de Venezuela' : 'preguntas bíblicas');
+          : (this.activeModule === 'VENEZUELA'
+            ? 'preguntas de Venezuela'
+            : (isVerseMod ? 'versículos bíblicos ordenados' : 'preguntas bíblicas'));
         titleEl.innerHTML = `<span>🏆</span> TABLA FINAL (Completadas ${this.totalRounds} Rondas)`;
         subtitleEl.innerText = `¡Se han jugado todas las ${this.totalRounds} rondas seleccionadas (${this.activeQuestions.length} ${modQuestionsLabel} en total)!`;
       } else if (isLastQuestionOfRound) {
@@ -1685,17 +1899,18 @@ class WiseSheepApp {
         subtitleEl.innerText = `¡Puntajes acumulados hasta la Ronda ${currentRound}! Todos los puntos se conservan para la Ronda ${currentRound + 1}.`;
       } else {
         titleEl.innerHTML = `<span>🏆</span> TABLA DE POSICIONES (Ronda ${currentRound} de ${this.totalRounds})`;
-        subtitleEl.innerText = `Puntajes acumulados tras la pregunta ${questionInRound} de ${this.questionsPerRound}`;
+        subtitleEl.innerText = `Puntajes acumulados tras ${isVerseMod ? 'el versículo' : 'la pregunta'} ${questionInRound} de ${this.questionsPerRound}`;
       }
     }
 
     if (nextBtn) {
+      const isVerseMod = this.activeModule === 'VERSE_ORDER';
       if (isLastQuestionOfGame) {
         nextBtn.innerHTML = '<span>🏆 Ver Gran Podio Final</span> <span>👑</span>';
       } else if (isLastQuestionOfRound) {
-        nextBtn.innerHTML = `<span>▶️ Iniciar Ronda ${currentRound + 1} de ${this.totalRounds} (${this.questionsPerRound} preguntas)</span> <span>🚀</span>`;
+        nextBtn.innerHTML = `<span>▶️ Iniciar Ronda ${currentRound + 1} de ${this.totalRounds} (${this.questionsPerRound} ${isVerseMod ? 'versículos' : 'preguntas'})</span> <span>🚀</span>`;
       } else {
-        nextBtn.innerHTML = '<span>Siguiente Pregunta</span> <span>➡️</span>';
+        nextBtn.innerHTML = `<span>${isVerseMod ? 'Siguiente Versículo' : 'Siguiente Pregunta'}</span> <span>➡️</span>`;
       }
     }
 
@@ -1843,7 +2058,9 @@ class WiseSheepApp {
     if (mainTitle) {
       mainTitle.innerText = this.activeModule === 'VENEZUELA'
         ? `¡VICTORIA CRIOLLA TRAS ${this.totalRounds} RONDAS! 🇻🇪🎉`
-        : `¡VICTORIA TRAS ${this.totalRounds} RONDAS! 🎉`;
+        : (this.activeModule === 'VERSE_ORDER'
+          ? `¡MAESTROS DE LA PALABRA TRAS ${this.totalRounds} RONDAS! 🧩🎉`
+          : `¡VICTORIA TRAS ${this.totalRounds} RONDAS! 🎉`);
     }
 
     if (window.confetti) {
@@ -2814,6 +3031,9 @@ class WiseSheepApp {
         if (roomData.module === 'VENEZUELA') {
           pLobbyBadge.innerText = '🇻🇪 Módulo Venezuela';
           pLobbyBadge.className = 'inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-yellow-500/20 border border-yellow-400/60 text-yellow-200';
+        } else if (roomData.module === 'VERSE_ORDER') {
+          pLobbyBadge.innerText = '🧩 ¡Ordena el Versículo!';
+          pLobbyBadge.className = 'inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/60 text-emerald-200';
         } else {
           pLobbyBadge.innerText = '📖 Módulo Bíblico';
           pLobbyBadge.className = 'inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-900/80 border border-indigo-500/50 text-indigo-200';
@@ -2823,11 +3043,12 @@ class WiseSheepApp {
 
     console.log('📱 Actualización recibida en celular:', roomData.status);
 
-    // 1. Estado: PREGUNTA DE TRIVIA ACTIVA
+    // 1. Estado: PREGUNTA DE TRIVIA O VERSÍCULO ACTIVO
     if (roomData.status === 'QUESTION') {
       const qIndex = roomData.currentQuestionIndex ?? 0;
       const qToken = roomData.questionToken || `q_${qIndex}_${roomData.qStartTime || 0}`;
       const isNewQuestion = this.playerQuestionToken !== qToken;
+      const isVerseOrder = roomData.questionType === 'VERSE_ORDER' || roomData.module === 'VERSE_ORDER';
 
       // Al iniciar la primera pregunta de una nueva partida, forzar puntaje y estadísticas en 0
       if (qIndex === 0 && isNewQuestion) {
@@ -2853,6 +3074,12 @@ class WiseSheepApp {
           this.hasAnsweredCurrent = false;
           // Reloj monotónico local del dispositivo (sin depender del reloj de pared del anfitrión)
           this.playerQStartPerf = performance.now();
+          this.playerVerseShuffledChunks = isVerseOrder && Array.isArray(roomData.shuffledChunks)
+            ? [...roomData.shuffledChunks]
+            : [];
+          this.playerVerseSelectedIndices = [];
+          this.playerVerseShowHint = roomData.showVerseRefHint !== false;
+          this.playerVerseHintRef = roomData.verseHint || null;
         }
         this.qStartTime = roomData.qStartTime || Date.now();
 
@@ -2868,41 +3095,57 @@ class WiseSheepApp {
           const tr = roomData.totalRounds || 1;
           const qR = roomData.questionInRound || 1;
           const qTot = roomData.questionsPerRound || 20;
-          roundBadge.innerText = `Ronda ${r}/${tr} • P${qR}/${qTot}`;
+          roundBadge.innerText = `Ronda ${r}/${tr} • ${isVerseOrder ? 'V' : 'P'}${qR}/${qTot}`;
         }
+
+        const btnsGrid = document.getElementById('player-buttons-grid');
+        const verseBuilder = document.getElementById('player-verse-builder');
 
         if (!this.hasAnsweredCurrent) {
-          document.getElementById('player-buttons-grid').classList.remove('hidden');
-          document.getElementById('player-waiting-state').classList.add('hidden');
-          document.getElementById('player-feedback-panel').classList.add('hidden');
+          document.getElementById('player-waiting-state')?.classList.add('hidden');
+          document.getElementById('player-feedback-panel')?.classList.add('hidden');
+          if (isVerseOrder) {
+            btnsGrid?.classList.add('hidden');
+            verseBuilder?.classList.remove('hidden');
+            this.renderPlayerVerseBuilder();
+          } else {
+            verseBuilder?.classList.add('hidden');
+            btnsGrid?.classList.remove('hidden');
+          }
         }
 
-        if (roomData.options && roomData.options.length === 2) {
-          document.getElementById('btn-answer-2')?.classList.add('hidden');
-          document.getElementById('btn-answer-3')?.classList.add('hidden');
-          document.getElementById('player-btn-label-0').innerText = 'Verdadero';
-          document.getElementById('player-btn-label-1').innerText = 'Falso';
-        } else {
-          document.getElementById('btn-answer-2')?.classList.remove('hidden');
-          document.getElementById('btn-answer-3')?.classList.remove('hidden');
-          document.getElementById('player-btn-label-0').innerText = 'Rojo';
-          document.getElementById('player-btn-label-1').innerText = 'Azul';
-          document.getElementById('player-btn-label-2').innerText = 'Amarillo';
-          document.getElementById('player-btn-label-3').innerText = 'Verde';
+        if (!isVerseOrder) {
+          if (roomData.options && roomData.options.length === 2) {
+            document.getElementById('btn-answer-2')?.classList.add('hidden');
+            document.getElementById('btn-answer-3')?.classList.add('hidden');
+            document.getElementById('player-btn-label-0').innerText = 'Verdadero';
+            document.getElementById('player-btn-label-1').innerText = 'Falso';
+          } else {
+            document.getElementById('btn-answer-2')?.classList.remove('hidden');
+            document.getElementById('btn-answer-3')?.classList.remove('hidden');
+            document.getElementById('player-btn-label-0').innerText = 'Rojo';
+            document.getElementById('player-btn-label-1').innerText = 'Azul';
+            document.getElementById('player-btn-label-2').innerText = 'Amarillo';
+            document.getElementById('player-btn-label-3').innerText = 'Verde';
+          }
         }
       }
     }
 
-    // 2. Estado: TIEMPO AGOTADO / REVELACIÓN DE TRIVIA
+    // 2. Estado: TIEMPO AGOTADO / REVELACIÓN DE TRIVIA O VERSÍCULO
     if (roomData.status === 'TIMES_UP') {
       const resultToken = roomData.questionToken || `q_${roomData.currentQuestionIndex ?? this.currentQIndex}`;
       const isFirstRevealForQuestion = this.lastFeedbackQuestionToken !== resultToken;
+      const isVerseOrder = roomData.questionType === 'VERSE_ORDER' || this.currentRoomModule === 'VERSE_ORDER';
       const myEntry = Array.isArray(roomData.leaderboard)
         ? roomData.leaderboard.find(p => p.id === this.myPlayerId)
         : null;
       const myRoundResult = roomData.roundResults && roomData.roundResults[this.myPlayerId]
         ? roomData.roundResults[this.myPlayerId]
         : null;
+
+      document.getElementById('player-buttons-grid')?.classList.add('hidden');
+      document.getElementById('player-verse-builder')?.classList.add('hidden');
 
       if (myEntry) {
         this.myScore = myEntry.score || 0;
@@ -2934,6 +3177,7 @@ class WiseSheepApp {
         const title = document.getElementById('player-feedback-title');
         const points = document.getElementById('player-feedback-points');
         const meta = document.getElementById('player-feedback-meta');
+        const verseReveal = document.getElementById('player-feedback-verse');
 
         if (feedback && title && points) {
           feedback.classList.remove('hidden');
@@ -2970,24 +3214,36 @@ class WiseSheepApp {
           } else {
             if (isFirstRevealForQuestion) sounds.playWrong();
             feedback.className = 'mt-3 p-4 rounded-2xl text-center border-2 border-red-500 bg-red-950/80 text-red-200';
-            title.innerText = '¡CASI! 😅';
-            points.innerText = '0 puntos en esta pregunta';
+            title.innerText = isVerseOrder ? '¡ORDEN INCORRECTO! 😅' : '¡CASI! 😅';
+            points.innerText = isVerseOrder ? '0 puntos en este versículo' : '0 puntos en esta pregunta';
             if (meta) {
               meta.innerText = (responseTime !== null && responseTime !== undefined)
                 ? `Respondiste en ${formatResponseTime(responseTime)}`
                 : '';
             }
           }
+
+          if (verseReveal) {
+            if (isVerseOrder && roomData.correctVerseText) {
+              verseReveal.classList.remove('hidden');
+              verseReveal.innerHTML = `<span class="text-amber-300 font-bold">📖 ${this.escapeHtml(roomData.verse || '')}:</span> "${this.escapeHtml(roomData.correctVerseText)}"`;
+            } else {
+              verseReveal.classList.add('hidden');
+            }
+          }
         }
       } else {
-        document.getElementById('player-buttons-grid')?.classList.add('hidden');
         document.getElementById('player-feedback-panel')?.classList.add('hidden');
         const waitingState = document.getElementById('player-waiting-state');
         waitingState?.classList.remove('hidden');
         document.getElementById('player-state-title').innerText = '¡Tiempo Agotado!';
-        document.getElementById('player-state-desc').innerText = (roomData.module === 'VENEZUELA' || this.currentRoomModule === 'VENEZUELA')
-          ? '0 puntos • Mira la pantalla principal para ver la respuesta correcta y el dato venezolano 🇻🇪.'
-          : '0 puntos • Mira la pantalla principal para ver la respuesta correcta y la cita bíblica.';
+        if (isVerseOrder && roomData.correctVerseText) {
+          document.getElementById('player-state-desc').innerText = `0 puntos • ${roomData.verse || ''}: "${roomData.correctVerseText}"`;
+        } else {
+          document.getElementById('player-state-desc').innerText = (roomData.module === 'VENEZUELA' || this.currentRoomModule === 'VENEZUELA')
+            ? '0 puntos • Mira la pantalla principal para ver la respuesta correcta y el dato venezolano 🇻🇪.'
+            : '0 puntos • Mira la pantalla principal para ver la respuesta correcta y la cita bíblica.';
+        }
       }
 
       if (isFirstRevealForQuestion) {
@@ -3069,9 +3325,12 @@ class WiseSheepApp {
     const podSubtitle = document.getElementById('player-podium-subtitle');
     if (podSubtitle) {
       const isVzla = roomData.module === 'VENEZUELA' || this.currentRoomModule === 'VENEZUELA';
+      const isVerseMod = roomData.module === 'VERSE_ORDER' || this.currentRoomModule === 'VERSE_ORDER';
       podSubtitle.innerText = isVzla
         ? '¡Gracias por disfrutar el Módulo Venezuela con tus panas! 🇻🇪'
-        : 'Gracias por jugar y aprender de las Escrituras';
+        : (isVerseMod
+          ? '¡Gracias por ordenar y atesorar la Palabra de Dios! 🧩📖'
+          : 'Gracias por jugar y aprender de las Escrituras');
     }
 
     const leaderboard = roomData.leaderboard || [];
@@ -3178,6 +3437,147 @@ class WiseSheepApp {
   }
 
   // ==============================================================
+  // CONSTRUCTOR TÁCTIL DEL JUGADOR: ¡ORDENA EL VERSÍCULO!
+  // ==============================================================
+
+  renderPlayerVerseBuilder() {
+    const chunks = this.playerVerseShuffledChunks || [];
+    const selected = this.playerVerseSelectedIndices || [];
+    const usedSet = new Set(selected);
+
+    const refEl = document.getElementById('player-verse-ref');
+    const progEl = document.getElementById('player-verse-progress');
+    const selEl = document.getElementById('player-verse-selected');
+    const poolEl = document.getElementById('player-verse-pool');
+    const undoBtn = document.getElementById('btn-verse-undo');
+    const clearBtn = document.getElementById('btn-verse-clear');
+    const submitBtn = document.getElementById('btn-submit-verse-order');
+    const submitLabel = document.getElementById('btn-submit-verse-label');
+
+    if (refEl) {
+      refEl.innerText = (this.playerVerseShowHint && this.playerVerseHintRef)
+        ? `📖 ${this.playerVerseHintRef}`
+        : '🔒 Cita oculta — ¡Descubre y ordena el versículo!';
+    }
+    if (progEl) {
+      progEl.innerText = `${selected.length} / ${chunks.length}`;
+    }
+    if (undoBtn) undoBtn.disabled = selected.length === 0;
+    if (clearBtn) clearBtn.disabled = selected.length === 0;
+
+    if (selEl) {
+      if (selected.length === 0) {
+        selEl.innerHTML = '<span class="text-xs text-slate-500 italic py-2">Toca los fragmentos de abajo para armar el versículo aquí...</span>';
+      } else {
+        selEl.innerHTML = selected.map((chunkIdx, pos) => `
+          <button type="button" onclick="app.removeVerseSelectedPiece(${pos})" class="inline-flex items-center gap-1.5 bg-emerald-600/30 hover:bg-rose-600/40 active:scale-95 border border-emerald-400/70 text-white font-bold text-xs sm:text-sm px-2.5 py-1.5 rounded-xl shadow transition">
+            <span class="w-4 h-4 rounded bg-emerald-400 text-slate-950 font-black text-[10px] flex items-center justify-center shrink-0">${pos + 1}</span>
+            <span>${this.escapeHtml(chunks[chunkIdx])}</span>
+          </button>
+        `).join('');
+      }
+    }
+
+    if (poolEl) {
+      poolEl.innerHTML = chunks.map((chunk, idx) => {
+        const isUsed = usedSet.has(idx);
+        if (isUsed) {
+          return `
+            <button type="button" disabled class="border border-dashed border-slate-700 bg-slate-900/40 text-slate-600 font-semibold text-xs sm:text-sm px-3 py-2 rounded-xl opacity-30 line-through pointer-events-none select-none">
+              ${this.escapeHtml(chunk)}
+            </button>
+          `;
+        }
+        return `
+          <button type="button" onclick="app.tapVersePoolPiece(${idx})" class="btn-3d bg-slate-800 hover:bg-indigo-700 active:bg-emerald-600 border-2 border-indigo-400/50 text-white font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow-md transition">
+            ${this.escapeHtml(chunk)}
+          </button>
+        `;
+      }).join('');
+    }
+
+    const remaining = Math.max(0, chunks.length - selected.length);
+    const isReady = chunks.length > 0 && remaining === 0;
+    if (submitBtn && submitLabel) {
+      submitBtn.disabled = !isReady;
+      if (isReady) {
+        submitBtn.className = 'btn-3d w-full py-3.5 rounded-2xl font-black text-sm sm:text-base transition flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white glow-gold';
+        submitLabel.innerText = '¡ENVIAR VERSÍCULO AHORA! 🚀';
+      } else {
+        submitBtn.className = 'btn-3d w-full py-3.5 rounded-2xl font-black text-sm sm:text-base transition flex items-center justify-center gap-2 bg-slate-800 text-slate-400 border border-slate-700 cursor-not-allowed';
+        submitLabel.innerText = remaining === 1
+          ? 'Te falta 1 pieza...'
+          : `Te faltan ${remaining} piezas...`;
+      }
+    }
+  }
+
+  tapVersePoolPiece(chunkIdx) {
+    if (this.hasAnsweredCurrent) return;
+    if (chunkIdx < 0 || chunkIdx >= this.playerVerseShuffledChunks.length) return;
+    if (this.playerVerseSelectedIndices.includes(chunkIdx)) return;
+
+    sounds.playClick();
+    this.playerVerseSelectedIndices.push(chunkIdx);
+    this.renderPlayerVerseBuilder();
+  }
+
+  removeVerseSelectedPiece(selectedPos) {
+    if (this.hasAnsweredCurrent) return;
+    if (selectedPos < 0 || selectedPos >= this.playerVerseSelectedIndices.length) return;
+
+    sounds.playClick();
+    this.playerVerseSelectedIndices.splice(selectedPos, 1);
+    this.renderPlayerVerseBuilder();
+  }
+
+  undoLastVersePiece() {
+    if (this.hasAnsweredCurrent || this.playerVerseSelectedIndices.length === 0) return;
+    sounds.playClick();
+    this.playerVerseSelectedIndices.pop();
+    this.renderPlayerVerseBuilder();
+  }
+
+  clearVerseSelection() {
+    if (this.hasAnsweredCurrent || this.playerVerseSelectedIndices.length === 0) return;
+    sounds.playClick();
+    this.playerVerseSelectedIndices = [];
+    this.renderPlayerVerseBuilder();
+  }
+
+  async submitPlayerVerseOrder() {
+    if (this.hasAnsweredCurrent) return;
+    const chunks = this.playerVerseShuffledChunks || [];
+    const selected = this.playerVerseSelectedIndices || [];
+    if (chunks.length === 0 || selected.length !== chunks.length) return;
+
+    this.hasAnsweredCurrent = true;
+    sounds.playClick();
+
+    const clientTimeTaken = this.playerQStartPerf > 0
+      ? Number(Math.max(0.1, (performance.now() - this.playerQStartPerf) / 1000).toFixed(3))
+      : null;
+
+    const orderedText = selected.map(i => chunks[i]).join(' ');
+
+    document.getElementById('player-verse-builder')?.classList.add('hidden');
+    const waitingState = document.getElementById('player-waiting-state');
+    waitingState?.classList.remove('hidden');
+    document.getElementById('player-state-title').innerText = '¡Versículo Enviado! 🧩';
+    document.getElementById('player-state-desc').innerText = clientTimeTaken
+      ? `Enviado en ${formatResponseTime(clientTimeTaken)} • Esperando a los demás o que termine el tiempo...`
+      : 'Esperando a los demás o que termine el tiempo...';
+
+    await roomSync.submitAnswer(this.roomPin, this.myPlayerId, {
+      questionIndex: this.currentQIndex,
+      questionToken: this.playerQuestionToken,
+      orderedIndices: [...selected],
+      orderedText,
+      clientTimeTaken
+    });
+  }
+
+  // ==============================================================
   // MODALES: BANCO DE PREGUNTAS Y FIREBASE
   // ==============================================================
 
@@ -3188,7 +3588,7 @@ class WiseSheepApp {
     this.questionsRenderLimit = 80;
     const searchInput = document.getElementById('qsearch-input');
     if (searchInput) searchInput.value = '';
-    const targetMod = (moduleOverride === 'BIBLE' || moduleOverride === 'VENEZUELA')
+    const targetMod = (moduleOverride === 'BIBLE' || moduleOverride === 'VENEZUELA' || moduleOverride === 'VERSE_ORDER')
       ? moduleOverride
       : this.activeModule;
     this.selectBankModule(targetMod, true);
@@ -3196,16 +3596,22 @@ class WiseSheepApp {
 
   selectBankModule(mod, silent = false) {
     if (!silent) sounds.playClick();
-    this.modalBankModule = mod === 'VENEZUELA' ? 'VENEZUELA' : 'BIBLE';
+    this.modalBankModule = (mod === 'VENEZUELA' || mod === 'VERSE_ORDER') ? mod : 'BIBLE';
 
     const btnBible = document.getElementById('bank-mod-BIBLE');
+    const btnVerse = document.getElementById('bank-mod-VERSE_ORDER');
     const btnVzla = document.getElementById('bank-mod-VENEZUELA');
+    const inactiveBank = 'px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-extrabold flex items-center justify-center gap-1 border border-slate-700 transition';
+    if (btnBible) btnBible.className = inactiveBank;
+    if (btnVerse) btnVerse.className = inactiveBank;
+    if (btnVzla) btnVzla.className = inactiveBank;
+
     if (this.modalBankModule === 'VENEZUELA') {
-      if (btnVzla) btnVzla.className = 'px-3 py-2 rounded-xl bg-gradient-to-r from-yellow-500 via-blue-600 to-red-600 text-white font-extrabold flex items-center justify-center gap-1.5 border border-yellow-300/70 shadow transition';
-      if (btnBible) btnBible.className = 'px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-extrabold flex items-center justify-center gap-1.5 border border-slate-700 transition';
+      if (btnVzla) btnVzla.className = 'px-2.5 py-2 rounded-xl bg-gradient-to-r from-yellow-500 via-blue-600 to-red-600 text-white font-extrabold flex items-center justify-center gap-1 border border-yellow-300/70 shadow transition';
+    } else if (this.modalBankModule === 'VERSE_ORDER') {
+      if (btnVerse) btnVerse.className = 'px-2.5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-extrabold flex items-center justify-center gap-1 border border-emerald-300/70 shadow transition';
     } else {
-      if (btnBible) btnBible.className = 'px-3 py-2 rounded-xl bg-indigo-600 text-white font-extrabold flex items-center justify-center gap-1.5 border border-indigo-400/60 shadow transition';
-      if (btnVzla) btnVzla.className = 'px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-extrabold flex items-center justify-center gap-1.5 border border-slate-700 transition';
+      if (btnBible) btnBible.className = 'px-2.5 py-2 rounded-xl bg-indigo-600 text-white font-extrabold flex items-center justify-center gap-1 border border-indigo-400/60 shadow transition';
     }
 
     this.updateBankModalCounts();
@@ -3258,6 +3664,7 @@ class WiseSheepApp {
     const activeBankDb = this.getModuleDatabase(this.modalBankModule);
     const activeBankLevels = this.getModuleLevels(this.modalBankModule);
     const isVzlaBank = this.modalBankModule === 'VENEZUELA';
+    const isVerseBank = this.modalBankModule === 'VERSE_ORDER';
 
     let baseItems = [];
     if (this.currentQuestionFilter === 'CUSTOM') {
@@ -3281,7 +3688,8 @@ class WiseSheepApp {
     let items = baseItems;
     if (this.questionSearchQuery) {
       items = items.filter(q =>
-        q.question.toLowerCase().includes(this.questionSearchQuery) ||
+        (q.question && q.question.toLowerCase().includes(this.questionSearchQuery)) ||
+        (q.fullText && q.fullText.toLowerCase().includes(this.questionSearchQuery)) ||
         (q.category && q.category.toLowerCase().includes(this.questionSearchQuery)) ||
         (q.verse && q.verse.toLowerCase().includes(this.questionSearchQuery)) ||
         (q.explanation && q.explanation.toLowerCase().includes(this.questionSearchQuery)) ||
@@ -3307,6 +3715,33 @@ class WiseSheepApp {
     const hasMore = items.length > visibleItems.length;
 
     listEl.innerHTML = visibleItems.map((q, idx) => {
+      if (isVerseBank) {
+        const lvl = activeBankLevels[q.level] || activeBankLevels.EASY;
+        return `
+          <div class="bg-slate-800/80 border border-emerald-500/35 rounded-2xl p-4 text-xs shadow">
+            <div class="flex items-center justify-between mb-2 gap-2">
+              <span class="bg-emerald-950/90 text-emerald-300 border border-emerald-500/40 font-bold px-2 py-0.5 rounded">
+                #${idx + 1} - 🧩 ${this.escapeHtml(q.verse)} • ${this.escapeHtml(q.category)}
+              </span>
+              <span class="text-emerald-300 font-semibold shrink-0">
+                ${lvl.badge} ${lvl.name} (${(q.chunks || []).length} piezas)
+              </span>
+            </div>
+            <p class="font-bold text-sm text-white mb-2 leading-snug">"${this.escapeHtml(q.fullText)}"</p>
+            <div class="flex flex-wrap gap-1.5 mb-2">
+              ${(q.chunks || []).map((c, cIdx) => `
+                <span class="px-2 py-1 rounded-lg bg-slate-900/90 border border-emerald-500/30 text-emerald-200 text-[11px] font-semibold">
+                  <strong class="text-emerald-400">${cIdx + 1}.</strong> ${this.escapeHtml(c)}
+                </span>
+              `).join('')}
+            </div>
+            <div class="text-[11px] text-amber-200/90 bg-amber-950/40 border border-amber-800/40 p-2 rounded-lg">
+              📖 <strong>${this.escapeHtml(q.verse)}:</strong> ${this.escapeHtml(q.explanation)}
+            </div>
+          </div>
+        `;
+      }
+
       const isCustom = q.level === 'CUSTOM';
       const isEmoji = q.type === QUESTION_TYPES.EMOJI_GUESS;
       const lvl = isCustom
