@@ -196,6 +196,101 @@ class SoundEngine {
       this.bgInterval = null;
     }
   }
+
+  // Sonido corto al pasar / saltar una tarjeta en Mímica y Pistas
+  playPass() {
+    if (this.isMuted) return;
+    this.init();
+    if (!this.ctx) return;
+
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(520, this.ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(240, this.ctx.currentTime + 0.14);
+
+    gain.gain.setValueAtTime(0.16, this.ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.15);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+
+    osc.start();
+    osc.stop(this.ctx.currentTime + 0.15);
+  }
+
+  // Tick urgente para los últimos segundos o cuenta regresiva 3-2-1
+  playUrgentTick(high = false) {
+    if (this.isMuted) return;
+    this.init();
+    if (!this.ctx) return;
+
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(high ? 1046.5 : 880, this.ctx.currentTime);
+
+    gain.gain.setValueAtTime(0.2, this.ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.09);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+
+    osc.start();
+    osc.stop(this.ctx.currentTime + 0.09);
+  }
+
+  // Sonido "¡YA!" al iniciar el turno
+  playGo() {
+    if (this.isMuted) return;
+    this.init();
+    if (!this.ctx) return;
+
+    const notes = [523.25, 783.99, 1046.5];
+    notes.forEach((freq, idx) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, this.ctx.currentTime + idx * 0.04);
+
+      gain.gain.setValueAtTime(0.22, this.ctx.currentTime + idx * 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + idx * 0.04 + 0.3);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+
+      osc.start(this.ctx.currentTime + idx * 0.04);
+      osc.stop(this.ctx.currentTime + idx * 0.04 + 0.3);
+    });
+  }
+
+  // Alarma / Buzzer de tiempo terminado
+  playBuzzer() {
+    if (this.isMuted) return;
+    this.init();
+    if (!this.ctx) return;
+
+    [0, 0.24].forEach((offset) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(185, this.ctx.currentTime + offset);
+      osc.frequency.linearRampToValueAtTime(145, this.ctx.currentTime + offset + 0.2);
+
+      gain.gain.setValueAtTime(0.22, this.ctx.currentTime + offset);
+      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + offset + 0.22);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+
+      osc.start(this.ctx.currentTime + offset);
+      osc.stop(this.ctx.currentTime + offset + 0.22);
+    });
+  }
 }
 
 export const sounds = new SoundEngine();

@@ -3,6 +3,7 @@ import { QUESTIONS_DATABASE, QUESTION_LEVELS, QUESTION_TYPES, shuffleArray } fro
 import { VENEZUELA_QUESTIONS_DATABASE, VENEZUELA_LEVELS } from './data/venezuelaQuestions.js';
 import { sounds } from './services/sound.js';
 import { roomSync, DEFAULT_FIREBASE_CONFIG } from './services/firebase.js';
+import { CharadesGame } from './services/charades.js';
 
 export const DEFAULT_TEAMS = [
   { id: 'T1', name: 'Hombres', icon: '🦁', color: 'from-blue-600 to-indigo-700', border: 'border-blue-500', bg: 'bg-blue-600/30', text: 'text-blue-200', barBg: 'bg-blue-500' },
@@ -86,6 +87,9 @@ class WiseSheepApp {
 
     // Avatares disponibles
     this.availableAvatars = ['🐑', '🕊️', '👑', '🐟', '🔥', '🛡️', '🦁', '⛵'];
+
+    // Modalidad grupal por tiempo: ¡Adivina la Palabra o Acción! (Mímica y Pistas)
+    this.charades = new CharadesGame(this);
   }
 
   init() {
@@ -189,6 +193,7 @@ class WiseSheepApp {
 
     setText('header-q-count', `${bibleTotal + vzlaTotal}`);
     setText('home-vzla-count', `${vzlaTotal}`);
+    setText('home-charades-count', `${this.charades.getTotalCardsCount()}`);
     setText('setup-mod-bible-count', `${bibleTotal}`);
     setText('setup-mod-vzla-count', `${vzlaTotal}`);
     setText('bank-mod-bible-count', `${bibleTotal}`);
@@ -348,7 +353,12 @@ class WiseSheepApp {
       'view-player-lobby',
       'view-player-game',
       'view-player-voting',
-      'view-player-podium'
+      'view-player-podium',
+      'view-charades-setup',
+      'view-charades-ready',
+      'view-charades-play',
+      'view-charades-summary',
+      'view-charades-podium'
     ];
     views.forEach(id => {
       const el = document.getElementById(id);
@@ -364,6 +374,7 @@ class WiseSheepApp {
     sounds.playClick();
     if (this.questionTimer) clearInterval(this.questionTimer);
     if (this.votingTimer) clearInterval(this.votingTimer);
+    if (this.charades) this.charades.stopAllTimers();
     sounds.stopTensionMusic();
     document.getElementById('header-btn-poll')?.classList.add('hidden');
     document.getElementById('header-btn-players')?.classList.add('hidden');
@@ -371,6 +382,10 @@ class WiseSheepApp {
     this.myStreak = 0;
     this.maxStreak = 0;
     this.switchView('view-home');
+  }
+
+  openCharadesSetup() {
+    this.charades.openSetup();
   }
 
   // ==============================================================
@@ -2557,6 +2572,10 @@ class WiseSheepApp {
     }
     if (kickedBanner) kickedBanner.classList.remove('hidden');
     this.switchView('view-home');
+  }
+
+  openCharadesSetup() {
+    this.charades.openSetup();
   }
 
   handlePlayerRoomUpdate(roomData) {

@@ -206,14 +206,14 @@
       </div>
 
       <!-- Acceso Directo al Módulo Aparte de Venezuela -->
-      <div class="mt-4 w-full max-w-lg">
+      <div class="mt-4 w-full max-w-lg space-y-3">
         <button onclick="app.startHostSetup('VENEZUELA')" class="w-full btn-3d bg-gradient-to-r from-yellow-500/20 via-blue-700/35 to-red-600/25 hover:from-yellow-500/30 hover:via-blue-600/45 hover:to-red-600/35 border-2 border-yellow-400/60 p-3.5 sm:p-4 rounded-2xl flex items-center justify-between text-left gap-3 group shadow-lg">
           <div class="flex items-center gap-3 min-w-0">
             <span class="text-3xl sm:text-4xl group-hover:scale-110 transition-transform shrink-0">🇻🇪</span>
             <div class="min-w-0">
               <div class="font-extrabold text-sm sm:text-base text-white flex items-center gap-2 flex-wrap">
                 <span>Módulo Aparte: ¡Trivia Venezuela!</span>
-                <span class="text-[10px] bg-yellow-400 text-slate-950 font-black px-2 py-0.5 rounded-full uppercase">Nuevo</span>
+                <span class="text-[10px] bg-yellow-400 text-slate-950 font-black px-2 py-0.5 rounded-full uppercase">Aparte</span>
               </div>
               <div class="text-[11px] sm:text-xs text-slate-200/90 mt-0.5">
                 <span id="home-vzla-count">575</span> preguntas de modismos, jerga, comida, cultura y emojis • <strong>100% aparte de la Biblia</strong>
@@ -222,11 +222,31 @@
           </div>
           <span class="text-amber-300 font-black text-lg shrink-0">➡️</span>
         </button>
+
+        <!-- Acceso Directo a Nueva Modalidad Grupal: ¡Adivina la Palabra o Acción! (Mímica y Pistas) -->
+        <button onclick="app.openCharadesSetup()" class="w-full btn-3d bg-gradient-to-r from-fuchsia-600/30 via-pink-600/30 to-amber-500/25 hover:from-fuchsia-600/45 hover:via-pink-600/45 hover:to-amber-500/40 border-2 border-pink-400/70 p-3.5 sm:p-4 rounded-2xl flex items-center justify-between text-left gap-3 group shadow-lg">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="text-3xl sm:text-4xl group-hover:scale-110 transition-transform shrink-0">🎭</span>
+            <div class="min-w-0">
+              <div class="font-extrabold text-sm sm:text-base text-white flex items-center gap-2 flex-wrap">
+                <span>¡Adivina en Equipo! (Mímica y Pistas)</span>
+                <span class="text-[10px] bg-pink-400 text-slate-950 font-black px-2 py-0.5 rounded-full uppercase">Nuevo</span>
+              </div>
+              <div class="text-[11px] sm:text-xs text-slate-200/90 mt-0.5">
+                <span id="home-charades-count">1005</span> palabras y acciones en <strong>16 categorías</strong> (Música, Trabajo, Deportes, Cine, Biblia, Venezuela y más) • Por tiempo
+              </div>
+            </div>
+          </div>
+          <span class="text-pink-300 font-black text-lg shrink-0">➡️</span>
+        </button>
       </div>
 
       <div class="mt-6 sm:mt-8 flex flex-wrap items-center justify-center gap-2.5 sm:gap-4 text-xs text-slate-400">
         <span class="flex items-center gap-1.5 bg-slate-900 px-3 py-1.5 rounded-full border border-slate-800">
           <span>🦁 vs 👑</span> Hombres vs Mujeres
+        </span>
+        <span class="flex items-center gap-1.5 bg-slate-900 px-3 py-1.5 rounded-full border border-slate-800">
+          <span>🎭</span> Mímica y Pistas (16 Categorías)
         </span>
         <span class="flex items-center gap-1.5 bg-slate-900 px-3 py-1.5 rounded-full border border-slate-800">
           <span>🗳️</span> Votaciones y Premios
@@ -1008,6 +1028,377 @@
       </div>
     </section>
 
+    <!-- ============================================================= -->
+    <!-- VIEW 11: CHARADES / ADIVINA EN EQUIPO — CONFIGURACIÓN -->
+    <!-- ============================================================= -->
+    <section id="view-charades-setup" class="hidden flex-1 py-6 px-4 sm:p-6 max-w-4xl mx-auto w-full flex flex-col">
+      <div class="bg-slate-900/95 border border-pink-500/30 rounded-3xl p-5 sm:p-8 shadow-2xl my-auto w-full space-y-6">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-4 gap-3">
+          <div>
+            <h3 class="text-xl sm:text-2xl font-black text-white flex items-center gap-2">
+              <span>🎭</span> ¡Adivina en Equipo! <span class="text-xs bg-pink-500/20 text-pink-300 border border-pink-400/40 px-2.5 py-0.5 rounded-full uppercase">Por Tiempo</span>
+            </h3>
+            <p class="text-xs text-slate-400 mt-0.5">Un integrante adivina mientras su grupo le comunica la palabra o acción antes de que acabe el reloj. ¡El equipo con más aciertos gana!</p>
+          </div>
+          <button type="button" onclick="app.showHome()" class="text-slate-400 hover:text-white text-sm shrink-0">Cancelar</button>
+        </div>
+
+        <!-- 1. Equipos (2 a 7) -->
+        <div class="space-y-3 bg-slate-800/40 border border-slate-700/60 rounded-2xl p-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-700/60 pb-2.5">
+            <div>
+              <h4 class="font-bold text-sm text-white flex items-center gap-2">
+                <span>⚔️</span> Equipos Participantes (<span id="ch-setup-teams-count" class="text-pink-400 font-extrabold">2</span> de 7):
+              </h4>
+              <p class="text-[11px] text-slate-400">Personaliza los nombres o agrega hasta 7 equipos.</p>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button type="button" onclick="app.charades.setTeamsPreset(2)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-semibold border border-slate-700">2 Equipos</button>
+              <button type="button" onclick="app.charades.setTeamsPreset(3)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-semibold border border-slate-700">3 Equipos</button>
+              <button type="button" onclick="app.charades.setTeamsPreset(4)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-semibold border border-slate-700">4 Equipos</button>
+              <button type="button" id="ch-btn-add-team" onclick="app.charades.addTeam()" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-pink-600 to-fuchsia-600 hover:from-pink-500 hover:to-fuchsia-500 text-white font-bold text-xs flex items-center gap-1 shadow">
+                <span>➕</span> Agregar
+              </button>
+            </div>
+          </div>
+          <div id="ch-setup-teams-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <!-- 2. Estilo / Regla de Comunicación -->
+        <div>
+          <label class="block text-sm font-bold text-slate-200 mb-2">¿Cómo comunica el equipo la palabra o acción?</label>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <button type="button" id="ch-style-MIME" onclick="app.charades.selectStyle('MIME')" class="p-3 rounded-2xl border-2 border-pink-400 bg-pink-600/25 text-white font-bold text-xs text-left transition shadow-lg">
+              <div class="text-xl mb-1">🎭</div>
+              <div>Solo Mímica</div>
+              <div class="text-[10px] font-normal text-slate-300 mt-0.5">Gestos sin hablar</div>
+            </button>
+            <button type="button" id="ch-style-WORDS" onclick="app.charades.selectStyle('WORDS')" class="p-3 rounded-2xl border border-slate-800 bg-slate-900 hover:border-slate-600 text-slate-300 font-bold text-xs text-left transition">
+              <div class="text-xl mb-1">💬</div>
+              <div>Pistas Habladas</div>
+              <div class="text-[10px] font-normal text-slate-400 mt-0.5">Sin decir la palabra</div>
+            </button>
+            <button type="button" id="ch-style-FREE" onclick="app.charades.selectStyle('FREE')" class="p-3 rounded-2xl border border-slate-800 bg-slate-900 hover:border-slate-600 text-slate-300 font-bold text-xs text-left transition">
+              <div class="text-xl mb-1">⚡</div>
+              <div>Libre / Mixto</div>
+              <div class="text-[10px] font-normal text-slate-400 mt-0.5">Mímica, sonidos o pistas</div>
+            </button>
+            <button type="button" id="ch-style-ROULETTE" onclick="app.charades.selectStyle('ROULETTE')" class="p-3 rounded-2xl border border-slate-800 bg-slate-900 hover:border-slate-600 text-slate-300 font-bold text-xs text-left transition">
+              <div class="text-xl mb-1">🎲</div>
+              <div>Ruleta Sorpresa</div>
+              <div class="text-[10px] font-normal text-slate-400 mt-0.5">Cambia cada turno</div>
+            </button>
+          </div>
+          <div id="ch-style-rule-preview" class="mt-2 text-xs text-pink-200 bg-pink-950/35 border border-pink-500/30 rounded-xl px-3 py-2 flex items-center gap-2"></div>
+        </div>
+
+        <!-- 3. Selector Multi-Categoría (16 Modalidades Temáticas) -->
+        <div class="space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <label class="block text-sm font-bold text-slate-200">Modalidades / Categorías Temáticas (elige una o mezcla varias):</label>
+              <span id="ch-selected-cats-badge" class="text-[11px] font-bold text-cyan-300">16 de 16 categorías • 1005 tarjetas</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5 text-[11px]">
+              <button type="button" onclick="app.charades.applyCategoryPreset('ALL')" class="px-2.5 py-1 rounded-lg bg-cyan-600/30 hover:bg-cyan-600/50 text-cyan-200 border border-cyan-500/40 font-bold">🎲 Todas (16)</button>
+              <button type="button" onclick="app.charades.applyCategoryPreset('CLASSIC')" class="px-2.5 py-1 rounded-lg bg-pink-600/25 hover:bg-pink-600/40 text-pink-200 border border-pink-500/40 font-bold">🎉 Fiesta Clásica</button>
+              <button type="button" onclick="app.charades.applyCategoryPreset('BIBLIA')" class="px-2.5 py-1 rounded-lg bg-amber-600/25 hover:bg-amber-600/40 text-amber-200 border border-amber-500/40 font-bold">📖 Solo Biblia</button>
+              <button type="button" onclick="app.charades.applyCategoryPreset('VENEZUELA')" class="px-2.5 py-1 rounded-lg bg-yellow-500/20 hover:bg-yellow-500/35 text-yellow-200 border border-yellow-400/40 font-bold">🇻🇪 Venezuela</button>
+              <button type="button" onclick="app.charades.applyCategoryPreset('FAMILY')" class="px-2.5 py-1 rounded-lg bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-200 border border-emerald-500/40 font-bold">👨‍👩‍👧‍👦 Familiar</button>
+              <button type="button" onclick="app.charades.applyCategoryPreset('NONE')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 border border-slate-700 font-semibold">🧹 Limpiar</button>
+            </div>
+          </div>
+
+          <div id="ch-categories-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5"></div>
+
+          <!-- Opcional: Palabras propias del grupo -->
+          <details class="bg-slate-800/40 border border-slate-700/60 rounded-2xl p-3 text-xs">
+            <summary class="cursor-pointer font-bold text-purple-300 select-none flex items-center gap-1.5">
+              <span>⭐</span> Agregar palabras, chistes internos o acciones propias del grupo (opcional)
+            </summary>
+            <div class="mt-2.5 space-y-1.5">
+              <p class="text-[11px] text-slate-400">Escríbelas separadas por comas o en líneas distintas para incluirlas en el mazo:</p>
+              <textarea id="ch-custom-words-input" rows="2" oninput="app.charades.updateSetupSummary()" placeholder="Ej. El café del pastor, Llegar tarde al culto, Hacer parrilla el domingo..." class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-white text-xs outline-none focus:border-purple-400"></textarea>
+            </div>
+          </details>
+        </div>
+
+        <!-- 4. Tiempo, Rondas y Regla de Pasar -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-800/40 border border-slate-700/60 rounded-2xl p-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">⏱️ Tiempo por Turno:</label>
+            <select id="ch-setup-time" onchange="app.charades.handleTimeSelectChange(this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs font-semibold outline-none focus:border-pink-400">
+              <option value="30">30 Segundos (Relámpago)</option>
+              <option value="45">45 Segundos (Rápido)</option>
+              <option value="60" selected>60 Segundos (Recomendado)</option>
+              <option value="90">90 Segundos (Extendido)</option>
+              <option value="120">120 Segundos (2 Minutos)</option>
+              <option value="CUSTOM">✏️ Personalizado...</option>
+            </select>
+            <div id="ch-custom-time-box" class="hidden mt-1.5">
+              <input type="number" id="ch-custom-time-input" min="15" max="300" value="75" oninput="app.charades.updateSetupSummary()" placeholder="Segundos (15-300)" class="w-full bg-slate-900 border border-pink-500 rounded-xl px-2.5 py-1.5 text-white text-xs font-bold outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">🔄 Rondas por Equipo:</label>
+            <select id="ch-setup-rounds" onchange="app.charades.handleRoundsSelectChange(this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs font-semibold outline-none focus:border-pink-400">
+              <option value="1">1 Ronda (Rápido)</option>
+              <option value="2">2 Rondas</option>
+              <option value="3" selected>3 Rondas (Recomendado)</option>
+              <option value="4">4 Rondas</option>
+              <option value="5">5 Rondas (Maratón)</option>
+              <option value="CUSTOM">✏️ Personalizado...</option>
+            </select>
+            <div id="ch-custom-rounds-box" class="hidden mt-1.5">
+              <input type="number" id="ch-custom-rounds-input" min="1" max="20" value="6" oninput="app.charades.updateSetupSummary()" placeholder="Cantidad de rondas" class="w-full bg-slate-900 border border-pink-500 rounded-xl px-2.5 py-1.5 text-white text-xs font-bold outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">⏭️ Opción de "Pasar":</label>
+            <select id="ch-setup-pass-mode" onchange="app.charades.updateSetupSummary()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs font-semibold outline-none focus:border-pink-400">
+              <option value="UNLIMITED" selected>Libre (Sin penalización)</option>
+              <option value="LIMIT_3">Máximo 3 pases por turno</option>
+              <option value="PENALTY_1">Resta -1 punto al pasar</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Resumen y Botón Comenzar -->
+        <div class="p-3 bg-gradient-to-r from-pink-950/50 via-slate-900 to-indigo-950/50 border border-pink-500/30 rounded-xl text-xs flex items-center gap-2.5 text-slate-200">
+          <span class="text-xl">🎯</span>
+          <span id="ch-setup-summary-text">Listo para comenzar...</span>
+        </div>
+
+        <button type="button" onclick="app.charades.startMatch()" class="w-full btn-3d bg-gradient-to-r from-pink-500 via-fuchsia-600 to-amber-500 hover:from-pink-400 hover:via-fuchsia-500 hover:to-amber-400 text-white font-black text-lg py-4 rounded-2xl flex items-center justify-center gap-2 glow-gold">
+          <span>🎭</span> ¡COMENZAR A JUGAR EN EQUIPO!
+        </button>
+      </div>
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- VIEW 12: CHARADES — PANTALLA DE PREPARACIÓN DE TURNO -->
+    <!-- ============================================================= -->
+    <section id="view-charades-ready" class="hidden flex-1 flex flex-col p-4 sm:p-8 max-w-3xl mx-auto w-full justify-center relative">
+      <div class="flex items-center justify-between mb-4 gap-2">
+        <span id="ch-ready-round-badge" class="bg-slate-800 border border-slate-700 px-3.5 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm text-amber-300">
+          Ronda 1 de 3
+        </span>
+        <button type="button" onclick="app.charades.openSetup()" class="text-xs text-slate-400 hover:text-white bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-xl">
+          ⚙️ Configurar
+        </button>
+      </div>
+
+      <!-- Mini Marcador en Vivo -->
+      <div id="ch-ready-scoreboard" class="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-5"></div>
+
+      <!-- Tarjeta Protagonista del Equipo en Turno -->
+      <div id="ch-ready-team-card" class="bg-gradient-to-br from-blue-600 to-indigo-700 border-2 border-white/30 rounded-3xl p-6 sm:p-8 text-center shadow-2xl mb-5">
+        <div class="text-xs uppercase tracking-widest text-white/80 font-extrabold mb-1">¡TURNO DEL EQUIPO!</div>
+        <div id="ch-ready-team-icon" class="text-6xl sm:text-7xl mb-2">🦁</div>
+        <h2 id="ch-ready-team-name" class="text-3xl sm:text-5xl font-black text-white tracking-tight mb-3">Hombres</h2>
+        <div class="inline-flex items-center gap-2 bg-black/30 border border-white/25 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold text-white">
+          <span>⏱️</span> <span id="ch-ready-time-badge">60 segundos</span>
+        </div>
+      </div>
+
+      <!-- Regla Activa del Turno -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 mb-4 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <span id="ch-ready-rule-icon" class="text-3xl sm:text-4xl shrink-0">🎭</span>
+          <div class="min-w-0">
+            <div class="text-[10px] uppercase tracking-widest text-pink-400 font-black">Regla de este turno</div>
+            <div id="ch-ready-rule-name" class="font-black text-base sm:text-lg text-white">Solo Mímica</div>
+            <div id="ch-ready-rule-desc" class="text-xs text-slate-300">¡Solo gestos y actuación! Prohibido hablar o hacer sonidos.</div>
+          </div>
+        </div>
+        <button type="button" id="ch-btn-reroll-rule" onclick="app.charades.rerollRouletteRule()" class="hidden shrink-0 px-3 py-2 bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs rounded-xl btn-3d">
+          🎲 Girar otra
+        </button>
+      </div>
+
+      <!-- Aviso de Posición del Adivinador -->
+      <div class="bg-amber-950/40 border border-amber-500/40 rounded-2xl p-3.5 mb-6 flex items-center gap-3 text-xs sm:text-sm text-amber-100">
+        <span class="text-2xl shrink-0">🙈</span>
+        <span><strong>¡Atención!</strong> El integrante que va a <strong>adivinar</strong> debe ponerse de espaldas a la pantalla (o no mirarla). Su equipo le comunicará la palabra o acción.</span>
+      </div>
+
+      <button type="button" onclick="app.charades.startTurnCountdown()" class="w-full btn-3d py-5 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-black text-xl sm:text-2xl rounded-2xl shadow-2xl glow-gold flex items-center justify-center gap-2">
+        <span>▶️</span> ¡LISTOS! INICIAR CUENTA (3, 2, 1)
+      </button>
+
+      <!-- Overlay Cuenta Regresiva 3-2-1 -->
+      <div id="ch-countdown-overlay" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center">
+        <div class="text-sm sm:text-lg uppercase tracking-widest text-amber-300 font-extrabold mb-3">🙈 ¡Adivinador sin mirar! ¡Prepárense!</div>
+        <div id="ch-countdown-number" class="text-[110px] sm:text-[160px] font-black text-white leading-none animate-bounce">3</div>
+      </div>
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- VIEW 13: CHARADES — TURNO EN VIVO (RELOJ Y TARJETA GIGANTE) -->
+    <!-- ============================================================= -->
+    <section id="view-charades-play" class="hidden flex-1 flex flex-col p-4 sm:p-6 max-w-5xl mx-auto w-full justify-between relative">
+      <!-- Barra Superior -->
+      <div>
+        <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="ch-play-team-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold border border-blue-500 bg-blue-600/30 text-white">
+              🦁 Hombres • R1/3
+            </span>
+            <span id="ch-play-rule-pill" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-pink-600/20 border border-pink-400/40 text-pink-200">
+              🎭 Solo Mímica
+            </span>
+          </div>
+
+          <div class="flex items-center gap-2 sm:gap-3">
+            <div class="flex items-center gap-2 bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold">
+              <span class="text-emerald-400">✅ <span id="ch-play-correct-count">0</span></span>
+              <span class="text-slate-600">|</span>
+              <span class="text-amber-300">⏭️ <span id="ch-play-pass-count">0</span></span>
+            </div>
+            <button type="button" onclick="app.charades.togglePause()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold" title="Pausar (Esc)">
+              ⏸️ Pausa
+            </button>
+            <div id="ch-play-timer" class="px-4 py-1.5 rounded-2xl border-2 border-cyan-400 bg-slate-900 font-black text-2xl sm:text-3xl text-white tabular-nums shadow-lg">
+              60s
+            </div>
+          </div>
+        </div>
+
+        <!-- Barra de Tiempo Animada -->
+        <div class="w-full bg-slate-800 h-3 rounded-full overflow-hidden mb-4">
+          <div id="ch-play-timer-bar" class="h-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-blue-500 w-full transition-all duration-300"></div>
+        </div>
+      </div>
+
+      <!-- Tarjeta Gigante de Palabra o Acción -->
+      <div id="ch-play-card-box" class="flex-1 bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/70 border-2 border-slate-700 rounded-3xl p-6 sm:p-10 shadow-2xl flex flex-col items-center justify-center text-center my-2 min-h-[240px] sm:min-h-[300px] transition-all">
+        <div class="flex items-center justify-center gap-2 mb-4 flex-wrap">
+          <span id="ch-play-category" class="px-3.5 py-1 rounded-full bg-indigo-900/80 border border-indigo-400/50 text-indigo-200 text-xs sm:text-sm font-extrabold">
+            🎵 Música y Canciones
+          </span>
+          <span id="ch-play-kind" class="px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[11px] font-black uppercase tracking-wider">
+            ACCIÓN
+          </span>
+        </div>
+
+        <h2 id="ch-play-word" class="text-4xl sm:text-6xl md:text-7xl font-black text-white leading-tight tracking-tight max-w-4xl break-words">
+          Tocar la batería
+        </h2>
+
+        <p class="text-[11px] text-slate-400 mt-5 hidden sm:block">
+          Atajos de teclado: <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded text-slate-200 font-mono">Espacio</kbd> / <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded text-slate-200 font-mono">→</kbd> Acertó • <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded text-slate-200 font-mono">P</kbd> / <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded text-slate-200 font-mono">←</kbd> Pasar • <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded text-slate-200 font-mono">Esc</kbd> Pausa
+        </p>
+      </div>
+
+      <!-- Botones Gigantes de Acción -->
+      <div class="grid grid-cols-2 gap-3 sm:gap-5 mt-4">
+        <button type="button" id="ch-btn-pass" onclick="app.charades.markPass()" class="btn-3d bg-gradient-to-br from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 border border-amber-300/40 py-5 sm:py-7 px-4 rounded-3xl flex flex-col items-center justify-center text-white shadow-xl">
+          <span class="text-3xl sm:text-4xl mb-1">⏭️</span>
+          <span class="font-black text-xl sm:text-2xl tracking-wide">PASAR</span>
+          <span id="ch-btn-pass-sub" class="text-[11px] text-amber-100/90 mt-0.5 font-semibold">Siguiente tarjeta (← / P)</span>
+        </button>
+
+        <button type="button" onclick="app.charades.markCorrect()" class="btn-3d bg-gradient-to-br from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-500 border border-emerald-300/50 py-5 sm:py-7 px-4 rounded-3xl flex flex-col items-center justify-center text-white shadow-xl glow-gold">
+          <span class="text-3xl sm:text-4xl mb-1">✅</span>
+          <span class="font-black text-xl sm:text-2xl tracking-wide">¡ACERTÓ! (+1)</span>
+          <span class="text-[11px] text-emerald-100/90 mt-0.5 font-semibold">¡Sumar punto! (Espacio / →)</span>
+        </button>
+      </div>
+
+      <!-- Overlay de Pausa (oculta la tarjeta para evitar trampas) -->
+      <div id="ch-pause-overlay" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-6">
+        <div class="bg-slate-900 border-2 border-slate-700 rounded-3xl p-6 sm:p-8 max-w-md w-full text-center shadow-2xl space-y-4">
+          <div class="text-5xl">⏸️</div>
+          <h3 class="text-2xl font-black text-white">Juego en Pausa</h3>
+          <p class="text-xs text-slate-400">La tarjeta actual está oculta mientras el reloj está detenido.</p>
+          <div class="space-y-2.5 pt-2">
+            <button type="button" onclick="app.charades.togglePause()" class="w-full btn-3d py-3.5 bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-black rounded-2xl">
+              ▶️ Reanudar Turno
+            </button>
+            <button type="button" onclick="app.charades.finishTurnEarly()" class="w-full btn-3d py-3 bg-amber-600/30 hover:bg-amber-600/50 border border-amber-500/50 text-amber-200 font-bold text-sm rounded-2xl">
+              🏁 Terminar este Turno Ahora
+            </button>
+            <button type="button" onclick="app.showHome()" class="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs rounded-xl">
+              🏠 Salir al Inicio
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- VIEW 14: CHARADES — RESUMEN DEL TURNO Y CORRECCIÓN RÁPIDA -->
+    <!-- ============================================================= -->
+    <section id="view-charades-summary" class="hidden flex-1 flex flex-col p-4 sm:p-6 max-w-3xl mx-auto w-full justify-center">
+      <div class="bg-slate-900/95 border border-slate-800 rounded-3xl p-5 sm:p-7 shadow-2xl space-y-5">
+        <div class="text-center border-b border-slate-800 pb-4">
+          <div class="text-4xl mb-1">⏰</div>
+          <h2 id="ch-summary-title" class="text-2xl sm:text-3xl font-black text-white">¡Tiempo!</h2>
+          <div id="ch-summary-score" class="text-4xl sm:text-5xl font-black bg-gradient-to-r from-emerald-400 to-cyan-300 bg-clip-text text-transparent mt-1">+0 puntos</div>
+          <p id="ch-summary-meta" class="text-xs sm:text-sm text-slate-300 mt-1">✅ 0 aciertos • ⏭️ 0 pases</p>
+        </div>
+
+        <!-- Revisión Interactiva de Tarjetas -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h4 class="text-xs uppercase tracking-wider font-extrabold text-slate-400">Tarjetas de este turno</h4>
+            <span class="text-[11px] text-cyan-300 font-semibold">👆 Toca cualquiera para corregir</span>
+          </div>
+          <div id="ch-summary-log" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- Marcador Acumulado -->
+        <div>
+          <h4 class="text-xs uppercase tracking-wider font-extrabold text-slate-400 mb-2">Marcador General por Equipos</h4>
+          <div id="ch-summary-scoreboard" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+
+        <button type="button" id="ch-btn-next-turn" onclick="app.charades.advanceAfterSummary()" class="w-full btn-3d py-4 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-black text-base sm:text-lg rounded-2xl flex items-center justify-center gap-2 glow-blue">
+          <span>Siguiente Turno</span> <span>➡️</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- VIEW 15: CHARADES — GRAN PODIO FINAL Y DESEMPATE -->
+    <!-- ============================================================= -->
+    <section id="view-charades-podium" class="hidden flex-1 flex flex-col p-4 sm:p-8 max-w-3xl mx-auto w-full justify-center text-center">
+      <div class="bg-slate-900/95 border-2 border-amber-400/50 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
+        <div>
+          <div class="text-6xl mb-2 animate-bounce">🏆</div>
+          <h2 id="ch-podium-headline" class="text-3xl sm:text-4xl font-black text-amber-300 tracking-tight">¡EQUIPO CAMPEÓN!</h2>
+          <p id="ch-podium-subtitle" class="text-sm sm:text-base text-slate-200 mt-1"></p>
+        </div>
+
+        <!-- Caja de Desempate Súbito (visible solo si hay empate en el 1er lugar) -->
+        <div id="ch-podium-tie-box" class="hidden bg-gradient-to-r from-amber-950/80 via-pink-950/70 to-indigo-950/80 border-2 border-amber-400 rounded-2xl p-4 space-y-2.5">
+          <div class="text-sm font-black text-amber-300">⚡ ¡No podemos quedarnos empatados!</div>
+          <p class="text-xs text-slate-200">Jueguen una ronda relámpago de desempate de 30 segundos solo entre los equipos empatados.</p>
+          <button type="button" id="ch-btn-tiebreaker" class="w-full btn-3d py-3 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-sm rounded-xl glow-gold">
+            ⚡ ¡JUGAR DESEMPATE RÁPIDO (30s)!
+          </button>
+        </div>
+
+        <!-- Clasificación Final -->
+        <div id="ch-podium-ranking" class="space-y-3"></div>
+
+        <!-- Botones Finales -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2">
+          <button type="button" onclick="app.charades.replaySameSettings()" class="btn-3d py-3.5 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-black text-sm rounded-2xl">
+            🔄 Jugar Otra Vez
+          </button>
+          <button type="button" onclick="app.charades.openSetup()" class="btn-3d py-3.5 bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-500 hover:to-purple-500 text-white font-bold text-sm rounded-2xl">
+            ⚙️ Cambiar Categorías
+          </button>
+          <button type="button" onclick="app.showHome()" class="btn-3d py-3.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-sm rounded-2xl">
+            🏠 Volver al Inicio
+          </button>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <!-- ============================================================= -->
@@ -1384,6 +1775,6 @@
     </div>
   </div>
 
-  <script type="module" src="./src/app.js?v=4.0"></script>
+  <script type="module" src="./src/app.js?v=5.0"></script>
 </body>
 </html>
