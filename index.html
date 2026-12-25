@@ -191,7 +191,7 @@
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 w-full max-w-lg">
         <!-- Botón Anfitrión -->
-        <button onclick="app.startHostSetup()" class="btn-3d bg-gradient-to-br from-indigo-600 to-purple-700 hover:from-indigo-500 hover:to-purple-600 border border-purple-400/30 p-4 sm:p-5 rounded-2xl flex flex-col items-center justify-center text-center group">
+        <button onclick="app.startHostSetup('BIBLE')" class="btn-3d bg-gradient-to-br from-indigo-600 to-purple-700 hover:from-indigo-500 hover:to-purple-600 border border-purple-400/30 p-4 sm:p-5 rounded-2xl flex flex-col items-center justify-center text-center group">
           <span class="text-3xl sm:text-4xl mb-1.5 sm:mb-2 group-hover:scale-110 transition-transform">🖥️</span>
           <span class="font-bold text-lg sm:text-xl text-white">Soy el Anfitrión</span>
           <span class="text-xs text-indigo-200 mt-1">Proyectar en TV, Monitor o Computador</span>
@@ -205,7 +205,26 @@
         </button>
       </div>
 
-      <div class="mt-6 sm:mt-10 flex flex-wrap items-center justify-center gap-2.5 sm:gap-4 text-xs text-slate-400">
+      <!-- Acceso Directo al Módulo Aparte de Venezuela -->
+      <div class="mt-4 w-full max-w-lg">
+        <button onclick="app.startHostSetup('VENEZUELA')" class="w-full btn-3d bg-gradient-to-r from-yellow-500/20 via-blue-700/35 to-red-600/25 hover:from-yellow-500/30 hover:via-blue-600/45 hover:to-red-600/35 border-2 border-yellow-400/60 p-3.5 sm:p-4 rounded-2xl flex items-center justify-between text-left gap-3 group shadow-lg">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="text-3xl sm:text-4xl group-hover:scale-110 transition-transform shrink-0">🇻🇪</span>
+            <div class="min-w-0">
+              <div class="font-extrabold text-sm sm:text-base text-white flex items-center gap-2 flex-wrap">
+                <span>Módulo Aparte: ¡Trivia Venezuela!</span>
+                <span class="text-[10px] bg-yellow-400 text-slate-950 font-black px-2 py-0.5 rounded-full uppercase">Nuevo</span>
+              </div>
+              <div class="text-[11px] sm:text-xs text-slate-200/90 mt-0.5">
+                <span id="home-vzla-count">575</span> preguntas de modismos, jerga, comida, cultura y emojis • <strong>100% aparte de la Biblia</strong>
+              </div>
+            </div>
+          </div>
+          <span class="text-amber-300 font-black text-lg shrink-0">➡️</span>
+        </button>
+      </div>
+
+      <div class="mt-6 sm:mt-8 flex flex-wrap items-center justify-center gap-2.5 sm:gap-4 text-xs text-slate-400">
         <span class="flex items-center gap-1.5 bg-slate-900 px-3 py-1.5 rounded-full border border-slate-800">
           <span>🦁 vs 👑</span> Hombres vs Mujeres
         </span>
@@ -213,7 +232,7 @@
           <span>🗳️</span> Votaciones y Premios
         </span>
         <span class="flex items-center gap-1.5 bg-slate-900 px-3 py-1.5 rounded-full border border-slate-800">
-          <span>🎲</span> Preguntas Aleatorias
+          <span>🇻🇪</span> Módulo Venezuela (Aparte)
         </span>
       </div>
     </section>
@@ -231,6 +250,35 @@
         </div>
 
         <div class="space-y-6">
+          <!-- Selector de Módulo Independiente (Biblia vs Venezuela) -->
+          <div>
+            <label class="block text-sm font-semibold text-slate-300 mb-2">Módulo de Juego (Independientes — nunca se mezclan):</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button type="button" id="module-btn-BIBLE" onclick="app.selectGameModule('BIBLE')" class="cursor-pointer border-2 border-amber-400 bg-indigo-950/60 rounded-2xl p-4 flex items-center gap-3 text-left transition shadow-lg">
+                <span class="text-3xl shrink-0">📖</span>
+                <div class="min-w-0">
+                  <div class="font-extrabold text-white text-sm sm:text-base">Módulo Bíblico</div>
+                  <div class="text-[11px] text-amber-200"><span id="setup-mod-bible-count">1069</span> preguntas de la Biblia y emojis</div>
+                </div>
+              </button>
+
+              <button type="button" id="module-btn-VENEZUELA" onclick="app.selectGameModule('VENEZUELA')" class="cursor-pointer border-2 border-slate-800 bg-slate-900 hover:border-yellow-400/60 rounded-2xl p-4 flex items-center gap-3 text-left transition">
+                <span class="text-3xl shrink-0">🇻🇪</span>
+                <div class="min-w-0">
+                  <div class="font-extrabold text-white text-sm sm:text-base flex items-center gap-1.5">
+                    <span>Módulo Venezuela</span>
+                    <span class="text-[9px] bg-yellow-400 text-slate-950 font-black px-1.5 py-0.5 rounded uppercase">Aparte</span>
+                  </div>
+                  <div class="text-[11px] text-slate-400"><span id="setup-mod-vzla-count">575</span> preguntas de modismos, jerga y cultura</div>
+                </div>
+              </button>
+            </div>
+            <div id="setup-module-note" class="mt-2 text-[11px] text-indigo-200 bg-indigo-950/40 border border-indigo-500/30 rounded-xl px-3 py-1.5 flex items-center gap-2">
+              <span>🔒</span>
+              <span>Módulo activo: <strong>Trivia Bíblica</strong> (solo preguntas de la Biblia, nunca mezcladas con Venezuela).</span>
+            </div>
+          </div>
+
           <!-- Modo de Juego -->
           <div>
             <label class="block text-sm font-semibold text-slate-300 mb-2">Modalidad de Juego:</label>
@@ -296,16 +344,16 @@
                 ✨ Progresivo<br><span class="font-normal text-[10px] text-slate-300">Fácil a Difícil</span>
               </button>
               <button type="button" onclick="app.selectDifficulty('EASY')" id="diff-btn-EASY" class="p-3 rounded-xl border border-slate-800 bg-slate-900 text-slate-300 font-bold text-xs text-center hover:border-slate-700 transition">
-                🌱 Corderito<br><span class="font-normal text-[10px] text-slate-400">Fácil (<span id="setup-count-easy">340</span>)</span>
+                <span id="setup-label-easy">🌱 Corderito</span><br><span class="font-normal text-[10px] text-slate-400">Fácil (<span id="setup-count-easy">354</span>)</span>
               </button>
               <button type="button" onclick="app.selectDifficulty('MEDIUM')" id="diff-btn-MEDIUM" class="p-3 rounded-xl border border-slate-800 bg-slate-900 text-slate-300 font-bold text-xs text-center hover:border-slate-700 transition">
-                📜 Discípulo<br><span class="font-normal text-[10px] text-slate-400">Medio (<span id="setup-count-medium">340</span>)</span>
+                <span id="setup-label-medium">📜 Discípulo</span><br><span class="font-normal text-[10px] text-slate-400">Medio (<span id="setup-count-medium">358</span>)</span>
               </button>
               <button type="button" onclick="app.selectDifficulty('HARD')" id="diff-btn-HARD" class="p-3 rounded-xl border border-slate-800 bg-slate-900 text-slate-300 font-bold text-xs text-center hover:border-slate-700 transition">
-                👑 Maestro<br><span class="font-normal text-[10px] text-slate-400">Difícil (<span id="setup-count-hard">340</span>)</span>
+                <span id="setup-label-hard">👑 Maestro</span><br><span class="font-normal text-[10px] text-slate-400">Difícil (<span id="setup-count-hard">357</span>)</span>
               </button>
               <button type="button" onclick="app.selectDifficulty('EMOJI')" id="diff-btn-EMOJI" class="col-span-2 sm:col-span-1 p-3 rounded-xl border border-slate-800 bg-slate-900 text-slate-300 font-bold text-xs text-center hover:border-slate-700 transition">
-                😎 Emojis<br><span class="font-normal text-[10px] text-slate-400">Adivina (<span id="setup-count-emoji">210+</span>)</span>
+                <span id="setup-label-emoji">😎 Emojis</span><br><span class="font-normal text-[10px] text-slate-400">Adivina (<span id="setup-count-emoji">213</span>)</span>
               </button>
             </div>
 
@@ -456,6 +504,11 @@
             <!-- QR Code Canvas -->
           </div>
           <div>
+            <div class="mb-1.5">
+              <span id="lobby-module-badge" class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-900/80 border border-indigo-500/50 text-indigo-200">
+                📖 Módulo Bíblico
+              </span>
+            </div>
             <div class="text-xs uppercase tracking-widest text-slate-400 font-semibold mb-1">Entra desde tu celular con este código:</div>
             <div class="flex items-center gap-3">
               <span id="lobby-pin-display" class="font-black text-5xl md:text-6xl tracking-wider text-amber-400 font-display">----</span>
@@ -564,10 +617,10 @@
         </div>
       </div>
 
-      <!-- Caja de Cita Bíblica Explicativa -->
+      <!-- Caja de Explicación / Dato Curioso -->
       <div id="host-explanation-box" class="hidden bg-gradient-to-r from-indigo-950 via-purple-950 to-slate-900 border-2 border-amber-400/60 rounded-2xl p-5 mb-4 shadow-xl">
         <div class="flex items-start gap-3">
-          <span class="text-3xl">📖</span>
+          <span id="host-explanation-icon" class="text-3xl">📖</span>
           <div class="flex-1">
             <div class="flex items-center gap-2 font-bold text-amber-300 text-base">
               <span>Respuesta Correcta:</span>
@@ -812,6 +865,11 @@
     <!-- ============================================================= -->
     <section id="view-player-lobby" class="hidden flex-1 py-6 px-4 max-w-md mx-auto w-full flex flex-col items-center text-center">
       <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl w-full my-auto">
+        <div class="mb-3">
+          <span id="player-lobby-module-badge" class="inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-900/80 border border-indigo-500/50 text-indigo-200">
+            📖 Módulo Bíblico
+          </span>
+        </div>
         <div class="text-5xl mb-4 animate-bounce-slow" id="player-my-avatar">🐑</div>
         <h3 class="text-2xl font-black text-white" id="player-my-name">Corderito</h3>
         <p class="text-xs text-cyan-400 font-bold mt-1" id="player-my-team-badge">Equipo Hombres 🦁</p>
@@ -906,7 +964,7 @@
       <div class="bg-slate-900 border-2 border-amber-400/80 rounded-3xl p-6 sm:p-8 shadow-2xl w-full relative overflow-hidden glow-gold my-auto">
         <div class="text-6xl mb-3 animate-bounce-slow" id="player-final-icon">👑</div>
         <h3 class="text-3xl font-black text-white mb-1">¡Partida Finalizada!</h3>
-        <p class="text-xs text-slate-400 mb-6">Gracias por jugar y aprender de las Escrituras</p>
+        <p id="player-podium-subtitle" class="text-xs text-slate-400 mb-6">Gracias por jugar y aprender de las Escrituras</p>
 
         <!-- Puesto Personal -->
         <div class="bg-gradient-to-r from-amber-500/20 via-yellow-500/30 to-amber-500/20 border-2 border-amber-400 rounded-2xl p-5 mb-5 shadow-lg">
@@ -998,6 +1056,13 @@
                 <option value="¿Quién lleva siempre los mejores bocadillos o comida?">🍰 ¿Quién lleva siempre los mejores bocadillos o comida?</option>
                 <option value="¿Quién es el más servicial y atento con todos?">🤝 ¿Quién es el más servicial y atento con todos?</option>
                 <option value="¿Quién tiene las mejores historias o anécdotas bíblicas?">📜 ¿Quién tiene las mejores historias o anécdotas?</option>
+                <optgroup label="🇻🇪 Especial Venezuela">
+                  <option value="¿Quién prepara las mejores arepas o comida venezolana del grupo?">🫓 ¿Quién prepara las mejores arepas del grupo?</option>
+                  <option value="¿Quién usa más modismos venezolanos (pana, na'guará, chévere)?">🇻🇪 ¿Quién usa más modismos venezolanos?</option>
+                  <option value="¿Quién es el más chistoso y 'mamador de gallo' del grupo?">😂 ¿Quién es el más chistoso del grupo?</option>
+                  <option value="¿Quién nunca pela un bonche, parrilla o reunión de amigos?">🎉 ¿Quién nunca pela un bonche o reunión?</option>
+                  <option value="¿Quién es el más venezolano puro que se sabe todas las canciones?">🎶 ¿Quién se sabe todas las canciones criollas?</option>
+                </optgroup>
               </select>
               <button type="button" onclick="app.addPresetToPollQueue()" class="btn-3d px-3 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-xl text-xs shrink-0">
                 + Agregar
@@ -1080,18 +1145,28 @@
       <!-- HEADER (shrink-0) -->
       <div class="shrink-0 p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between bg-slate-900">
         <h3 class="font-extrabold text-base sm:text-lg text-white flex items-center gap-2">
-          <span>📖</span> Banco de Preguntas Bíblicas (<span id="modal-q-total">0</span>)
+          <span id="modal-q-title-icon">📖</span> <span id="modal-q-title-text">Banco de Preguntas Bíblicas</span> (<span id="modal-q-total">0</span>)
         </h3>
         <button onclick="app.closeQuestionsModal()" class="text-slate-400 hover:text-white text-2xl px-2 py-1 leading-none">✕</button>
       </div>
 
+      <!-- SELECTOR DE MÓDULO INDEPENDIENTE EN EL BANCO (Biblia vs Venezuela) -->
+      <div class="shrink-0 px-3 sm:px-5 py-2.5 bg-slate-950/80 border-b border-slate-800 grid grid-cols-2 gap-2 text-xs">
+        <button onclick="app.selectBankModule('BIBLE')" id="bank-mod-BIBLE" class="px-3 py-2 rounded-xl bg-indigo-600 text-white font-extrabold flex items-center justify-center gap-1.5 border border-indigo-400/60 shadow transition">
+          <span>📖</span> <span>Módulo Bíblico</span> (<span id="bank-mod-bible-count">1069</span>)
+        </button>
+        <button onclick="app.selectBankModule('VENEZUELA')" id="bank-mod-VENEZUELA" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-extrabold flex items-center justify-center gap-1.5 border border-slate-700 transition">
+          <span>🇻🇪</span> <span>Módulo Venezuela</span> (<span id="bank-mod-vzla-count">575</span>)
+        </button>
+      </div>
+
       <!-- PESTAÑAS SUPERIORES (shrink-0 + overflow-x-auto + whitespace-nowrap -> RESUELVE QUE NO SE VEAN) -->
       <div class="shrink-0 px-3 sm:px-5 py-2.5 sm:py-3 flex items-center gap-2 border-b border-slate-800/80 overflow-x-auto whitespace-nowrap text-xs bg-slate-900/95 no-scrollbar">
-        <button onclick="app.filterQuestionsList('ALL')" id="qfilter-ALL" class="px-3 py-1.5 rounded-xl bg-cyan-600 text-white font-bold transition shrink-0">Todas (<span id="qtab-count-all">1000+</span>)</button>
-        <button onclick="app.filterQuestionsList('EASY')" id="qfilter-EASY" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 font-semibold hover:bg-slate-700 transition shrink-0">🌱 Corderito (<span id="qtab-count-easy">340</span>)</button>
-        <button onclick="app.filterQuestionsList('MEDIUM')" id="qfilter-MEDIUM" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 font-semibold hover:bg-slate-700 transition shrink-0">📜 Discípulo (<span id="qtab-count-medium">340</span>)</button>
-        <button onclick="app.filterQuestionsList('HARD')" id="qfilter-HARD" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 font-semibold hover:bg-slate-700 transition shrink-0">👑 Maestro (<span id="qtab-count-hard">340</span>)</button>
-        <button onclick="app.filterQuestionsList('EMOJI')" id="qfilter-EMOJI" class="px-3 py-1.5 rounded-xl bg-amber-950/70 border border-amber-500/40 text-amber-200 font-bold hover:bg-amber-900 transition shrink-0">😎 Emojis (<span id="qtab-count-emoji">210+</span>)</button>
+        <button onclick="app.filterQuestionsList('ALL')" id="qfilter-ALL" class="px-3 py-1.5 rounded-xl bg-cyan-600 text-white font-bold transition shrink-0">Todas (<span id="qtab-count-all">1069</span>)</button>
+        <button onclick="app.filterQuestionsList('EASY')" id="qfilter-EASY" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 font-semibold hover:bg-slate-700 transition shrink-0"><span id="qtab-label-easy">🌱 Corderito</span> (<span id="qtab-count-easy">354</span>)</button>
+        <button onclick="app.filterQuestionsList('MEDIUM')" id="qfilter-MEDIUM" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 font-semibold hover:bg-slate-700 transition shrink-0"><span id="qtab-label-medium">📜 Discípulo</span> (<span id="qtab-count-medium">358</span>)</button>
+        <button onclick="app.filterQuestionsList('HARD')" id="qfilter-HARD" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 font-semibold hover:bg-slate-700 transition shrink-0"><span id="qtab-label-hard">👑 Maestro</span> (<span id="qtab-count-hard">357</span>)</button>
+        <button onclick="app.filterQuestionsList('EMOJI')" id="qfilter-EMOJI" class="px-3 py-1.5 rounded-xl bg-amber-950/70 border border-amber-500/40 text-amber-200 font-bold hover:bg-amber-900 transition shrink-0">😎 Emojis (<span id="qtab-count-emoji">213</span>)</button>
         <button onclick="app.filterQuestionsList('CUSTOM')" id="qfilter-CUSTOM" class="px-3 py-1.5 rounded-xl bg-purple-950/80 border border-purple-500/50 text-purple-200 font-bold hover:bg-purple-900 transition shrink-0 flex items-center gap-1">
           <span>⭐</span> Mis Cuestionarios Personales
         </button>
@@ -1309,6 +1384,6 @@
     </div>
   </div>
 
-  <script type="module" src="./src/app.js?v=3.0"></script>
+  <script type="module" src="./src/app.js?v=4.0"></script>
 </body>
 </html>
