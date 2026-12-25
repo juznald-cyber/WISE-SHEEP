@@ -68,7 +68,8 @@ export class RoomManager {
         updateDoc, 
         onSnapshot, 
         getDocs,
-        deleteDoc 
+        deleteDoc,
+        serverTimestamp
       } = await import('https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js');
 
       window.firebaseApp = initializeApp(config);
@@ -80,7 +81,8 @@ export class RoomManager {
         updateDoc, 
         onSnapshot, 
         getDocs,
-        deleteDoc 
+        deleteDoc,
+        serverTimestamp
       };
       console.log('🔥 Firebase conectado exitosamente a Firestore (wise-sheep)');
       return true;
@@ -239,8 +241,11 @@ export class RoomManager {
     if (window.firebaseFirestore && window.firebaseFirestoreModule) {
       try {
         const db = window.firebaseFirestore;
-        const { doc, setDoc } = window.firebaseFirestoreModule;
-        await setDoc(doc(db, 'rooms', pin, 'answers', playerId), data);
+        const { doc, setDoc, serverTimestamp } = window.firebaseFirestoreModule;
+        const payload = serverTimestamp
+          ? { ...data, serverTime: serverTimestamp() }
+          : data;
+        await setDoc(doc(db, 'rooms', pin, 'answers', playerId), payload);
         console.log(`Respuesta enviada a Firestore para jugador ${playerId}:`, data);
         return true;
       } catch (err) {

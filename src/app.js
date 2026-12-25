@@ -4,6 +4,7 @@ import { VENEZUELA_QUESTIONS_DATABASE, VENEZUELA_LEVELS } from './data/venezuela
 import { sounds } from './services/sound.js';
 import { roomSync, DEFAULT_FIREBASE_CONFIG } from './services/firebase.js';
 import { CharadesGame } from './services/charades.js';
+import { evaluateQuestionAnswers, formatResponseTime } from './services/scoring.js';
 
 export const DEFAULT_TEAMS = [
   { id: 'T1', name: 'Hombres', icon: '🦁', color: 'from-blue-600 to-indigo-700', border: 'border-blue-500', bg: 'bg-blue-600/30', text: 'text-blue-200', barBg: 'bg-blue-500' },
@@ -39,7 +40,13 @@ class WiseSheepApp {
     this.questionTimer = null;
     this.timeLeft = 20;
     this.qStartTime = 0;
-    this.receivedAnswers = {}; // { [playerId]: { answerIndex, isCorrect, pointsEarned } }
+    this.qStartPerf = 0;
+    this.currentQuestionToken = null;
+    this.answerArrivalSeq = 0;
+    this.matchId = 0;
+    this.receivedAnswers = {}; // { [playerId]: { answerIndex, hostElapsedMs, hostElapsed, serverTimeMs, clientTimeTaken, arrivalOrder } }
+    this.lastQuestionResults = {};
+    this.lastFastestCorrect = [];
 
     // Estado de Votaciones / Premios Grupales (Soporte Múltiples Preguntas)
     this.votingTimer = null;
@@ -84,6 +91,9 @@ class WiseSheepApp {
     this.myJoinedAt = 0;
     this.hasAnsweredCurrent = false;
     this.hasVotedCurrent = false;
+    this.playerQStartPerf = 0;
+    this.playerQuestionToken = null;
+    this.lastFeedbackQuestionToken = null;
 
     // Avatares disponibles
     this.availableAvatars = ['🐑', '🕊️', '👑', '🐟', '🔥', '🛡️', '🦁', '⛵'];
@@ -290,6 +300,9 @@ class WiseSheepApp {
         this.myStreak = saved.streak || 0;
         this.maxStreak = saved.maxStreak || 0;
         this.myJoinedAt = saved.joinedAt || Date.now();
+        this.playerQStartPerf = 0;
+        this.playerQuestionToken = null;
+        this.lastFeedbackQuestionToken = null;
         this.isHost = false;
         roomSync.currentPin = saved.pin;
 
@@ -381,6 +394,9 @@ class WiseSheepApp {
     this.myScore = 0;
     this.myStreak = 0;
     this.maxStreak = 0;
+    this.playerQStartPerf = 0;
+    this.playerQuestionToken = null;
+    this.lastFeedbackQuestionToken = null;
     this.switchView('view-home');
   }
 
@@ -719,20 +735,42 @@ class WiseSheepApp {
       leaderboard: []
     });
 
-    // 2. Escuchar jugadores (preservando puntajes locales durante partida activa y eliminando expulsados)
+    // 2. Escuchar jugadores (preservando puntajes autoritativos del anfitrión durante partida activa y eliminando expulsados)
     roomSync.listenToPlayers(this.roomPin, (playersData) => {
       const incoming = playersData || {};
       const merged = {};
       Object.entries(incoming).forEach(([pid, pData]) => {
         const prev = this.players[pid];
         if (prev && this.roomStatus !== 'LOBBY') {
-          merged[pid] = {
-            ...pData,
-            score: Math.max(prev.score || 0, pData.score || 0),
-            streak: (prev.score || 0) > (pData.score || 0) ? (prev.streak || 0) : (pData.streak || 0),
-            correctCount: Math.max(prev.correctCount || 0, pData.correctCount || 0),
-            incorrectCount: Math.max(prev.incorrectCount || 0, pData.incorrectCount || 0)
-          };
+          const sameMatch = Boolean(this.matchId) && prev.matchId === this.matchId;
+          const prevIsAuthoritative = sameMatch && (
+            pData.matchId !== this.matchId ||
+            (prev.statsVersion || 0) >= (pData.statsVersion || 0)
+          );
+          if (prevIsAuthoritative) {
+            merged[pid] = {
+              ...pData,
+              score: prev.score || 0,
+              streak: prev.streak || 0,
+              correctCount: prev.correctCount || 0,
+              incorrectCount: prev.incorrectCount || 0,
+              totalCorrectTime: prev.totalCorrectTime || 0,
+              lastPointsEarned: prev.lastPointsEarned || 0,
+              lastResponseTime: prev.lastResponseTime ?? null,
+              lastSpeedRank: prev.lastSpeedRank ?? null,
+              matchId: prev.matchId,
+              statsVersion: prev.statsVersion || 0
+            };
+          } else {
+            merged[pid] = {
+              ...pData,
+              score: Math.max(prev.score || 0, pData.score || 0),
+              streak: (prev.score || 0) > (pData.score || 0) ? (prev.streak || 0) : (pData.streak || 0),
+              correctCount: Math.max(prev.correctCount || 0, pData.correctCount || 0),
+              incorrectCount: Math.max(prev.incorrectCount || 0, pData.incorrectCount || 0),
+              totalCorrectTime: Math.max(prev.totalCorrectTime || 0, pData.totalCorrectTime || 0)
+            };
+          }
         } else {
           merged[pid] = pData;
         }
@@ -1169,12 +1207,21 @@ class WiseSheepApp {
     this.questionsPerRound = this.getQuestionsPerRound();
 
     // 1. REINICIAR PUNTOS, RACHAS Y ESTADÍSTICAS DE ACIERTOS/FALLOS
+    this.matchId = Date.now();
+    this.lastQuestionResults = {};
+    this.lastFastestCorrect = [];
     Object.keys(this.players).forEach(id => {
       if (this.players[id]) {
         this.players[id].score = 0;
         this.players[id].streak = 0;
         this.players[id].correctCount = 0;
         this.players[id].incorrectCount = 0;
+        this.players[id].totalCorrectTime = 0;
+        this.players[id].lastPointsEarned = 0;
+        this.players[id].lastResponseTime = null;
+        this.players[id].lastSpeedRank = null;
+        this.players[id].matchId = this.matchId;
+        this.players[id].statsVersion = 1;
         roomSync.registerPlayer(this.roomPin, id, this.players[id]);
       }
     });
@@ -1195,11 +1242,19 @@ class WiseSheepApp {
     this.currentQIndex = index;
     const q = this.activeQuestions[index];
     this.receivedAnswers = {};
+    this.lastQuestionResults = {};
+    this.lastFastestCorrect = [];
+    this.answerArrivalSeq = 0;
     this.timeLeft = this.timeLimit;
     this.qStartTime = Date.now();
+    this.qStartPerf = performance.now();
+    this.currentQuestionToken = `${this.matchId || this.roomPin}_${index}_${this.qStartTime}`;
     this.roomStatus = 'QUESTION';
 
     this.switchView('view-host-game');
+
+    const timerBar = document.getElementById('host-timer-bar');
+    if (timerBar) timerBar.style.width = '100%';
 
     const currentRound = Math.floor(index / this.questionsPerRound) + 1;
     const questionInRound = (index % this.questionsPerRound) + 1;
@@ -1242,6 +1297,7 @@ class WiseSheepApp {
     }
 
     document.getElementById('host-explanation-box').classList.add('hidden');
+    document.getElementById('host-fastest-box')?.classList.add('hidden');
     document.getElementById('host-game-controls').classList.add('hidden');
 
     // Notificar a Firestore / jugadores
@@ -1249,6 +1305,7 @@ class WiseSheepApp {
       status: 'QUESTION',
       module: this.activeModule,
       currentQuestionIndex: index,
+      questionToken: this.currentQuestionToken,
       totalQuestions: this.activeQuestions.length,
       currentRound: currentRound,
       totalRounds: this.totalRounds,
@@ -1305,41 +1362,134 @@ class WiseSheepApp {
     }, 1000);
   }
 
+  getSortedLeaderboard() {
+    return Object.entries(this.players).map(([id, p]) => {
+      const correctCount = p.correctCount || 0;
+      const totalCorrectTime = p.totalCorrectTime || 0;
+      const avgResponseTime = correctCount > 0
+        ? Number((totalCorrectTime / correctCount).toFixed(2))
+        : null;
+
+      return {
+        id,
+        name: p.name,
+        avatar: p.avatar,
+        team: p.team,
+        score: p.score || 0,
+        streak: p.streak || 0,
+        correctCount,
+        incorrectCount: p.incorrectCount || 0,
+        totalCorrectTime,
+        avgResponseTime,
+        lastPointsEarned: p.lastPointsEarned || 0,
+        lastResponseTime: p.lastResponseTime ?? null,
+        lastSpeedRank: p.lastSpeedRank ?? null
+      };
+    }).sort((a, b) => {
+      if (b.score !== a.score) return b.score - a.score;
+      if (b.correctCount !== a.correctCount) return b.correctCount - a.correctCount;
+      const avgA = a.avgResponseTime ?? Infinity;
+      const avgB = b.avgResponseTime ?? Infinity;
+      return avgA - avgB;
+    });
+  }
+
+  renderHostFastestSummary(fastestSummary) {
+    const box = document.getElementById('host-fastest-box');
+    const listEl = document.getElementById('host-fastest-list');
+    const summaryEl = document.getElementById('host-fastest-summary');
+    if (!box || !listEl) return;
+
+    const totalPlayers = Object.keys(this.players).length;
+    if (totalPlayers === 0 && fastestSummary.length === 0) {
+      box.classList.add('hidden');
+      return;
+    }
+
+    box.classList.remove('hidden');
+
+    if (fastestSummary.length === 0) {
+      if (summaryEl) summaryEl.innerText = '0 aciertos';
+      listEl.innerHTML = `
+        <div class="col-span-full text-center text-xs text-slate-400 py-1.5 italic">
+          Ningún participante acertó esta pregunta (0 puntos asignados).
+        </div>
+      `;
+      return;
+    }
+
+    if (summaryEl) {
+      summaryEl.innerText = `${fastestSummary.length} ${fastestSummary.length === 1 ? 'acierto' : 'aciertos'} • Más rápido gana más puntos`;
+    }
+
+    const top3 = fastestSummary.slice(0, 3);
+    const styles = [
+      'bg-amber-500/15 border-amber-400/70 text-amber-200',
+      'bg-slate-800/90 border-slate-500/60 text-slate-200',
+      'bg-orange-950/60 border-orange-500/50 text-orange-200'
+    ];
+    const medals = ['🥇', '🥈', '🥉'];
+
+    listEl.innerHTML = top3.map((item, idx) => {
+      const bonusChip = item.speedBonus > 0
+        ? `<span class="text-[10px] bg-amber-400/20 text-amber-300 border border-amber-400/40 px-1.5 py-0.5 rounded font-bold">+${item.speedBonus} ⚡</span>`
+        : '';
+      return `
+        <div class="border rounded-xl px-3 py-2 flex items-center justify-between gap-2 ${styles[idx] || styles[2]}">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-lg shrink-0">${medals[idx] || `${idx + 1}°`}</span>
+            <span class="text-lg shrink-0">${item.avatar || '🐑'}</span>
+            <div class="min-w-0">
+              <div class="font-extrabold text-xs sm:text-sm text-white truncate">${this.escapeHtml(item.name)}</div>
+              <div class="text-[10px] text-slate-300 font-semibold flex items-center gap-1.5">
+                <span>⏱️ ${formatResponseTime(item.responseTime)}</span>
+                ${bonusChip}
+              </div>
+            </div>
+          </div>
+          <div class="font-black text-sm text-emerald-300 shrink-0">
+            +${item.pointsEarned.toLocaleString()}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
   handleHostAnswerReceived(playerId, answerData) {
     if (!this.isHost || this.roomStatus !== 'QUESTION') return;
     if (!answerData || answerData.questionIndex !== this.currentQIndex) return;
-    if (this.receivedAnswers[playerId]) return; // Evitar doble evaluación
+    if (answerData.questionToken && this.currentQuestionToken && answerData.questionToken !== this.currentQuestionToken) return;
+
+    const serverTimeMs = (answerData.serverTime && typeof answerData.serverTime.toMillis === 'function')
+      ? answerData.serverTime.toMillis()
+      : null;
+
+    if (this.receivedAnswers[playerId]) {
+      // Si el primer snapshot llegó sin marca del servidor y luego se completó, actualizar solo serverTimeMs
+      if (this.receivedAnswers[playerId].serverTimeMs === null && serverTimeMs !== null) {
+        this.receivedAnswers[playerId].serverTimeMs = serverTimeMs;
+      }
+      return;
+    }
 
     const q = this.activeQuestions[this.currentQIndex];
     if (!q) return;
 
-    const isCorrect = answerData.answerIndex === q.correctAnswer;
-    let pointsEarned = 0;
+    // Medir tiempo con el reloj monotónico del anfitrión (cero desfase entre dispositivos)
+    const hostElapsedMs = Math.max(0, performance.now() - this.qStartPerf);
+    const clientTimeTaken = Number.isFinite(answerData.clientTimeTaken) && answerData.clientTimeTaken > 0
+      ? answerData.clientTimeTaken
+      : null;
 
-    if (isCorrect) {
-      const timeTaken = answerData.timeTaken || 1;
-      const speedBonus = Math.max(0, Math.round((1 - (timeTaken / this.timeLimit)) * 500));
-      pointsEarned = 500 + speedBonus;
-    }
-
+    this.answerArrivalSeq += 1;
     this.receivedAnswers[playerId] = {
       answerIndex: answerData.answerIndex,
-      isCorrect,
-      pointsEarned
+      hostElapsedMs,
+      hostElapsed: hostElapsedMs / 1000,
+      serverTimeMs,
+      clientTimeTaken,
+      arrivalOrder: this.answerArrivalSeq
     };
-
-    if (this.players[playerId]) {
-      const p = this.players[playerId];
-      if (isCorrect) {
-        p.score = (p.score || 0) + pointsEarned;
-        p.streak = (p.streak || 0) + 1;
-        p.correctCount = (p.correctCount || 0) + 1;
-      } else {
-        p.streak = 0;
-        p.incorrectCount = (p.incorrectCount || 0) + 1;
-      }
-      roomSync.registerPlayer(this.roomPin, playerId, p);
-    }
 
     const hostAnswersCountEl = document.getElementById('host-answers-count');
     if (hostAnswersCountEl) hostAnswersCountEl.innerText = Object.keys(this.receivedAnswers).length;
@@ -1355,13 +1505,86 @@ class WiseSheepApp {
   }
 
   closeQuestionAndReveal() {
+    if (this.roomStatus !== 'QUESTION') return;
+    this.roomStatus = 'TIMES_UP';
     clearInterval(this.questionTimer);
     sounds.stopTensionMusic();
     sounds.playFanfare();
-    this.roomStatus = 'TIMES_UP';
 
     const q = this.activeQuestions[this.currentQIndex];
     if (!q) return;
+
+    // Evaluar todas las respuestas de la pregunta en conjunto por acierto y velocidad real
+    const { resultsByPlayer, fastestCorrect } = evaluateQuestionAnswers(
+      this.receivedAnswers,
+      q.correctAnswer,
+      this.timeLimit
+    );
+    this.lastQuestionResults = resultsByPlayer;
+
+    Object.entries(this.players).forEach(([id, p]) => {
+      const res = resultsByPlayer[id];
+      if (res && res.isCorrect) {
+        p.score = (p.score || 0) + res.pointsEarned;
+        p.streak = (p.streak || 0) + 1;
+        p.correctCount = (p.correctCount || 0) + 1;
+        p.totalCorrectTime = Number(((p.totalCorrectTime || 0) + res.responseTime).toFixed(2));
+        p.lastPointsEarned = res.pointsEarned;
+        p.lastResponseTime = res.responseTime;
+        p.lastSpeedRank = res.speedRank;
+      } else {
+        p.streak = 0;
+        p.incorrectCount = (p.incorrectCount || 0) + 1;
+        p.lastPointsEarned = 0;
+        p.lastResponseTime = res ? res.responseTime : null;
+        p.lastSpeedRank = null;
+      }
+      p.matchId = this.matchId || p.matchId;
+      p.statsVersion = (p.statsVersion || 0) + 1;
+      roomSync.registerPlayer(this.roomPin, id, p);
+    });
+
+    const fastestSummary = fastestCorrect.map(r => {
+      const p = this.players[r.playerId] || {};
+      return {
+        id: r.playerId,
+        name: p.name || 'Jugador',
+        avatar: p.avatar || '🐑',
+        team: p.team || 'T1',
+        responseTime: r.responseTime,
+        timeScore: r.timeScore,
+        speedBonus: r.speedBonus,
+        pointsEarned: r.pointsEarned,
+        speedRank: r.speedRank
+      };
+    });
+    this.lastFastestCorrect = fastestSummary;
+
+    const roundResults = {};
+    Object.keys(this.players).forEach(id => {
+      const res = resultsByPlayer[id];
+      if (res) {
+        roundResults[id] = {
+          answered: true,
+          isCorrect: res.isCorrect,
+          pointsEarned: res.pointsEarned,
+          timeScore: res.timeScore,
+          speedBonus: res.speedBonus,
+          responseTime: res.responseTime,
+          speedRank: res.speedRank
+        };
+      } else {
+        roundResults[id] = {
+          answered: false,
+          isCorrect: false,
+          pointsEarned: 0,
+          timeScore: 0,
+          speedBonus: 0,
+          responseTime: null,
+          speedRank: null
+        };
+      }
+    });
 
     for (let i = 0; i < q.options.length; i++) {
       const optCard = document.getElementById(`host-opt-${i}`);
@@ -1386,6 +1609,8 @@ class WiseSheepApp {
       explBox.classList.remove('hidden');
     }
 
+    this.renderHostFastestSummary(fastestSummary);
+
     const controls = document.getElementById('host-game-controls');
     if (controls) controls.classList.remove('hidden');
 
@@ -1405,23 +1630,18 @@ class WiseSheepApp {
       }
     }
 
-    const sorted = Object.entries(this.players).map(([id, p]) => ({
-      id,
-      name: p.name,
-      avatar: p.avatar,
-      team: p.team,
-      score: p.score || 0,
-      streak: p.streak || 0,
-      correctCount: p.correctCount || 0,
-      incorrectCount: p.incorrectCount || 0
-    })).sort((a, b) => b.score - a.score);
+    const sorted = this.getSortedLeaderboard();
 
     roomSync.createOrUpdateRoom(this.roomPin, {
       status: 'TIMES_UP',
+      currentQuestionIndex: this.currentQIndex,
+      questionToken: this.currentQuestionToken,
       correctAnswer: q.correctAnswer,
       verse: q.verse,
       explanation: q.explanation,
       leaderboard: sorted,
+      roundResults,
+      fastestCorrect: fastestSummary.slice(0, 3),
       currentRound,
       totalRounds: this.totalRounds,
       questionInRound,
@@ -1534,16 +1754,7 @@ class WiseSheepApp {
       if (teamBanner) teamBanner.classList.add('hidden');
     }
 
-    const sorted = Object.entries(this.players).map(([id, p]) => ({
-      id,
-      name: p.name,
-      avatar: p.avatar,
-      team: p.team,
-      score: p.score || 0,
-      streak: p.streak || 0,
-      correctCount: p.correctCount || 0,
-      incorrectCount: p.incorrectCount || 0
-    })).sort((a, b) => b.score - a.score);
+    const sorted = this.getSortedLeaderboard();
 
     const lbList = document.getElementById('leaderboard-players-list');
     if (lbList) {
@@ -1553,6 +1764,10 @@ class WiseSheepApp {
         const tObj = this.getTeamById(p.team);
         const teamBadge = this.gameMode === 'TEAMS' && tObj ? `<span class="text-xs ${tObj.text || 'text-cyan-300'} bg-slate-800 px-2 py-0.5 rounded-lg border border-slate-700">${tObj.icon} ${this.escapeHtml(tObj.name)}</span>` : '';
         const accuracyStats = `<span class="text-[11px] text-slate-400">✅ ${p.correctCount || 0} | ❌ ${p.incorrectCount || 0}</span>`;
+        const avgTimeBadge = p.avgResponseTime !== null ? `<span class="text-[11px] text-cyan-300/90 font-semibold">⏱️ ${formatResponseTime(p.avgResponseTime)} prom.</span>` : '';
+        const lastGainBadge = (p.lastPointsEarned > 0 && p.lastResponseTime !== null)
+          ? `<span class="text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded-full font-bold">+${p.lastPointsEarned.toLocaleString()} (${formatResponseTime(p.lastResponseTime)})</span>`
+          : '';
         const safeId = p.id.replace(/'/g, "\\'");
 
         return `
@@ -1567,6 +1782,8 @@ class WiseSheepApp {
                 <div class="flex items-center gap-2 mt-0.5 flex-wrap">
                   ${streakBadge}
                   ${accuracyStats}
+                  ${avgTimeBadge}
+                  ${lastGainBadge}
                 </div>
               </div>
             </div>
@@ -1701,16 +1918,7 @@ class WiseSheepApp {
       }
     }
 
-    const sorted = Object.entries(this.players).map(([id, p]) => ({
-      id,
-      name: p.name,
-      avatar: p.avatar,
-      team: p.team,
-      score: p.score || 0,
-      streak: p.streak || 0,
-      correctCount: p.correctCount || 0,
-      incorrectCount: p.incorrectCount || 0
-    })).sort((a, b) => b.score - a.score);
+    const sorted = this.getSortedLeaderboard();
 
     const p1 = sorted[0] || { name: '---', score: 0, avatar: '👑', correctCount: 0, incorrectCount: 0 };
     document.getElementById('podium-1st-name').innerText = `${p1.avatar} ${p1.name}`;
@@ -2058,6 +2266,7 @@ class WiseSheepApp {
 
     if (this.pollBonusPoints > 0 && this.players[winner.id]) {
       this.players[winner.id].score = (this.players[winner.id].score || 0) + this.pollBonusPoints;
+      this.players[winner.id].statsVersion = (this.players[winner.id].statsVersion || 0) + 1;
       roomSync.registerPlayer(this.roomPin, winner.id, this.players[winner.id]);
     }
 
@@ -2496,6 +2705,9 @@ class WiseSheepApp {
     this.myCorrectCount = 0;
     this.myIncorrectCount = 0;
     this.myJoinedAt = Date.now();
+    this.playerQStartPerf = 0;
+    this.playerQuestionToken = null;
+    this.lastFeedbackQuestionToken = null;
     roomSync.currentPin = pin;
 
     this.savePlayerSession();
@@ -2561,6 +2773,9 @@ class WiseSheepApp {
     this.maxStreak = 0;
     this.hasAnsweredCurrent = false;
     this.hasVotedCurrent = false;
+    this.playerQStartPerf = 0;
+    this.playerQuestionToken = null;
+    this.lastFeedbackQuestionToken = null;
     try {
       localStorage.removeItem('ws_player_session');
     } catch (e) {}
@@ -2611,14 +2826,17 @@ class WiseSheepApp {
     // 1. Estado: PREGUNTA DE TRIVIA ACTIVA
     if (roomData.status === 'QUESTION') {
       const qIndex = roomData.currentQuestionIndex ?? 0;
+      const qToken = roomData.questionToken || `q_${qIndex}_${roomData.qStartTime || 0}`;
+      const isNewQuestion = this.playerQuestionToken !== qToken;
 
       // Al iniciar la primera pregunta de una nueva partida, forzar puntaje y estadísticas en 0
-      if (qIndex === 0 && this.currentQIndex !== 0) {
+      if (qIndex === 0 && isNewQuestion) {
         this.myScore = 0;
         this.myStreak = 0;
         this.maxStreak = 0;
         this.myCorrectCount = 0;
         this.myIncorrectCount = 0;
+        this.lastFeedbackQuestionToken = null;
         const scoreEl = document.getElementById('player-game-score');
         if (scoreEl) scoreEl.innerText = '0';
         this.savePlayerSession();
@@ -2628,16 +2846,21 @@ class WiseSheepApp {
         this.teams = roomData.teams;
       }
 
-      if (this.currentQIndex !== qIndex || this.currentView !== 'view-player-game') {
+      if (isNewQuestion || this.currentView !== 'view-player-game') {
         this.currentQIndex = qIndex;
-        this.hasAnsweredCurrent = false;
+        this.playerQuestionToken = qToken;
+        if (isNewQuestion) {
+          this.hasAnsweredCurrent = false;
+          // Reloj monotónico local del dispositivo (sin depender del reloj de pared del anfitrión)
+          this.playerQStartPerf = performance.now();
+        }
         this.qStartTime = roomData.qStartTime || Date.now();
 
         this.switchView('view-player-game');
 
         document.getElementById('player-game-name').innerText = this.myPlayerName;
         document.getElementById('player-game-avatar').innerText = this.myAvatar;
-        document.getElementById('player-game-score').innerText = this.myScore;
+        document.getElementById('player-game-score').innerText = this.myScore.toLocaleString();
 
         const roundBadge = document.getElementById('player-game-round-badge');
         if (roundBadge) {
@@ -2648,9 +2871,11 @@ class WiseSheepApp {
           roundBadge.innerText = `Ronda ${r}/${tr} • P${qR}/${qTot}`;
         }
 
-        document.getElementById('player-buttons-grid').classList.remove('hidden');
-        document.getElementById('player-waiting-state').classList.add('hidden');
-        document.getElementById('player-feedback-panel').classList.add('hidden');
+        if (!this.hasAnsweredCurrent) {
+          document.getElementById('player-buttons-grid').classList.remove('hidden');
+          document.getElementById('player-waiting-state').classList.add('hidden');
+          document.getElementById('player-feedback-panel').classList.add('hidden');
+        }
 
         if (roomData.options && roomData.options.length === 2) {
           document.getElementById('btn-answer-2')?.classList.add('hidden');
@@ -2670,51 +2895,103 @@ class WiseSheepApp {
 
     // 2. Estado: TIEMPO AGOTADO / REVELACIÓN DE TRIVIA
     if (roomData.status === 'TIMES_UP') {
-      if (roomData.leaderboard && Array.isArray(roomData.leaderboard)) {
-        const myEntry = roomData.leaderboard.find(p => p.id === this.myPlayerId);
-        if (myEntry) {
-          const prevScore = this.myScore;
-          this.myScore = myEntry.score;
-          this.myStreak = myEntry.streak;
-          if (this.myStreak > this.maxStreak) this.maxStreak = this.myStreak;
+      const resultToken = roomData.questionToken || `q_${roomData.currentQuestionIndex ?? this.currentQIndex}`;
+      const isFirstRevealForQuestion = this.lastFeedbackQuestionToken !== resultToken;
+      const myEntry = Array.isArray(roomData.leaderboard)
+        ? roomData.leaderboard.find(p => p.id === this.myPlayerId)
+        : null;
+      const myRoundResult = roomData.roundResults && roomData.roundResults[this.myPlayerId]
+        ? roomData.roundResults[this.myPlayerId]
+        : null;
 
-          document.getElementById('player-game-score').innerText = this.myScore;
-          this.savePlayerSession();
+      if (myEntry) {
+        this.myScore = myEntry.score || 0;
+        this.myStreak = myEntry.streak || 0;
+        if (this.myStreak > this.maxStreak) this.maxStreak = this.myStreak;
+        if (typeof myEntry.correctCount === 'number') this.myCorrectCount = myEntry.correctCount;
+        if (typeof myEntry.incorrectCount === 'number') this.myIncorrectCount = myEntry.incorrectCount;
 
-          if (this.hasAnsweredCurrent) {
-            const feedback = document.getElementById('player-feedback-panel');
-            const title = document.getElementById('player-feedback-title');
-            const points = document.getElementById('player-feedback-points');
+        const scoreEl = document.getElementById('player-game-score');
+        if (scoreEl) scoreEl.innerText = this.myScore.toLocaleString();
+        this.savePlayerSession();
+      }
 
-            feedback.classList.remove('hidden');
-            const gained = this.myScore - prevScore;
+      const answered = myRoundResult ? myRoundResult.answered : this.hasAnsweredCurrent;
+      const pointsEarned = myRoundResult
+        ? (myRoundResult.pointsEarned || 0)
+        : (myEntry ? (myEntry.lastPointsEarned || 0) : 0);
+      const isCorrect = myRoundResult ? Boolean(myRoundResult.isCorrect) : (pointsEarned > 0);
+      const responseTime = myRoundResult
+        ? myRoundResult.responseTime
+        : (myEntry ? myEntry.lastResponseTime : null);
+      const speedRank = myRoundResult
+        ? myRoundResult.speedRank
+        : (myEntry ? myEntry.lastSpeedRank : null);
+      const speedBonus = myRoundResult ? (myRoundResult.speedBonus || 0) : 0;
 
-            if (gained > 0) {
-              sounds.playCorrect();
-              this.myCorrectCount = (this.myCorrectCount || 0) + 1;
-              feedback.className = 'mt-3 p-4 rounded-2xl text-center border-2 border-emerald-500 bg-emerald-950/80 text-emerald-200';
-              title.innerText = '¡CORRECTO! 🎉';
-              points.innerText = `+${gained} puntos`;
+      if (answered) {
+        const feedback = document.getElementById('player-feedback-panel');
+        const title = document.getElementById('player-feedback-title');
+        const points = document.getElementById('player-feedback-points');
+        const meta = document.getElementById('player-feedback-meta');
+
+        if (feedback && title && points) {
+          feedback.classList.remove('hidden');
+
+          if (isCorrect && pointsEarned > 0) {
+            if (isFirstRevealForQuestion) sounds.playCorrect();
+            feedback.className = 'mt-3 p-4 rounded-2xl text-center border-2 border-emerald-500 bg-emerald-950/80 text-emerald-200';
+
+            if (speedRank === 1) {
+              title.innerText = '⚡ ¡CORRECTO Y EL MÁS RÁPIDO! 🥇';
+            } else if (speedRank === 2) {
+              title.innerText = '¡CORRECTO! 🥈 2° Más Rápido';
+            } else if (speedRank === 3) {
+              title.innerText = '¡CORRECTO! 🥉 3° Más Rápido';
             } else {
-              sounds.playWrong();
-              this.myIncorrectCount = (this.myIncorrectCount || 0) + 1;
-              feedback.className = 'mt-3 p-4 rounded-2xl text-center border-2 border-red-500 bg-red-950/80 text-red-200';
-              title.innerText = '¡CASI! 😅';
-              points.innerText = '0 puntos en esta ronda';
+              title.innerText = '¡CORRECTO! 🎉';
+            }
+
+            points.innerText = `+${pointsEarned.toLocaleString()} puntos`;
+
+            if (meta) {
+              const parts = [];
+              if (responseTime !== null && responseTime !== undefined) {
+                parts.push(`⏱️ ${formatResponseTime(responseTime)}`);
+              }
+              if (speedRank) {
+                parts.push(`${speedRank}° en velocidad`);
+              }
+              if (speedBonus > 0) {
+                parts.push(`incluye +${speedBonus} bono ⚡`);
+              }
+              meta.innerText = parts.join(' • ');
+            }
+          } else {
+            if (isFirstRevealForQuestion) sounds.playWrong();
+            feedback.className = 'mt-3 p-4 rounded-2xl text-center border-2 border-red-500 bg-red-950/80 text-red-200';
+            title.innerText = '¡CASI! 😅';
+            points.innerText = '0 puntos en esta pregunta';
+            if (meta) {
+              meta.innerText = (responseTime !== null && responseTime !== undefined)
+                ? `Respondiste en ${formatResponseTime(responseTime)}`
+                : '';
             }
           }
         }
-      }
-
-      if (!this.hasAnsweredCurrent) {
-        this.myIncorrectCount = (this.myIncorrectCount || 0) + 1;
-        document.getElementById('player-buttons-grid').classList.add('hidden');
+      } else {
+        document.getElementById('player-buttons-grid')?.classList.add('hidden');
+        document.getElementById('player-feedback-panel')?.classList.add('hidden');
         const waitingState = document.getElementById('player-waiting-state');
-        waitingState.classList.remove('hidden');
+        waitingState?.classList.remove('hidden');
         document.getElementById('player-state-title').innerText = '¡Tiempo Agotado!';
         document.getElementById('player-state-desc').innerText = (roomData.module === 'VENEZUELA' || this.currentRoomModule === 'VENEZUELA')
-          ? 'Mira la pantalla principal para ver la respuesta correcta y el dato venezolano 🇻🇪.'
-          : 'Mira la pantalla principal para ver la respuesta correcta y la cita bíblica.';
+          ? '0 puntos • Mira la pantalla principal para ver la respuesta correcta y el dato venezolano 🇻🇪.'
+          : '0 puntos • Mira la pantalla principal para ver la respuesta correcta y la cita bíblica.';
+      }
+
+      if (isFirstRevealForQuestion) {
+        this.lastFeedbackQuestionToken = resultToken;
       }
     }
 
@@ -2800,6 +3077,12 @@ class WiseSheepApp {
     const leaderboard = roomData.leaderboard || [];
     const myIndex = leaderboard.findIndex(p => p.id === this.myPlayerId);
     const myRank = myIndex !== -1 ? (myIndex + 1) : '-';
+    const myFinalEntry = myIndex !== -1 ? leaderboard[myIndex] : null;
+    if (myFinalEntry) {
+      if (typeof myFinalEntry.score === 'number') this.myScore = myFinalEntry.score;
+      if (typeof myFinalEntry.correctCount === 'number') this.myCorrectCount = myFinalEntry.correctCount;
+      if (typeof myFinalEntry.incorrectCount === 'number') this.myIncorrectCount = myFinalEntry.incorrectCount;
+    }
 
     const rankEl = document.getElementById('player-final-rank');
     const scoreEl = document.getElementById('player-final-score');
@@ -2873,18 +3156,24 @@ class WiseSheepApp {
     this.hasAnsweredCurrent = true;
     sounds.playClick();
 
-    const timeTaken = Math.max(0.4, (Date.now() - this.qStartTime) / 1000);
+    // Medir tiempo transcurrido en el dispositivo con reloj monotónico (inmune a desfase horario)
+    const clientTimeTaken = this.playerQStartPerf > 0
+      ? Number(Math.max(0.1, (performance.now() - this.playerQStartPerf) / 1000).toFixed(3))
+      : null;
 
     document.getElementById('player-buttons-grid').classList.add('hidden');
     const waitingState = document.getElementById('player-waiting-state');
     waitingState.classList.remove('hidden');
     document.getElementById('player-state-title').innerText = '¡Respuesta Enviada!';
-    document.getElementById('player-state-desc').innerText = 'Esperando a los demás o que termine el tiempo...';
+    document.getElementById('player-state-desc').innerText = clientTimeTaken
+      ? `Enviada en ${formatResponseTime(clientTimeTaken)} • Esperando a los demás o que termine el tiempo...`
+      : 'Esperando a los demás o que termine el tiempo...';
 
     await roomSync.submitAnswer(this.roomPin, this.myPlayerId, {
       questionIndex: this.currentQIndex,
+      questionToken: this.playerQuestionToken,
       answerIndex,
-      timeTaken
+      clientTimeTaken
     });
   }
 

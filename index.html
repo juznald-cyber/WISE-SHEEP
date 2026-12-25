@@ -477,6 +477,10 @@
               <option value="30">30 Segundos (Con calma)</option>
               <option value="45">45 Segundos (Pensativo)</option>
             </select>
+            <p class="mt-1.5 text-[11px] text-cyan-300/90 flex items-center gap-1.5">
+              <span>⚡</span>
+              <span><strong>Puntaje por velocidad:</strong> Acertar otorga entre 500 y 950 pts según qué tan rápido respondas, más bono de <strong>+50 / +25 / +10 pts</strong> al Top 3 más rápido (hasta 1,000 pts).</span>
+            </p>
           </div>
 
           <!-- Opciones Avanzadas: Cierre Rápido y Frecuencia de Posiciones -->
@@ -650,6 +654,19 @@
               Explicación bíblica...
             </p>
           </div>
+        </div>
+      </div>
+
+      <!-- Podio de Velocidad de la Pregunta -->
+      <div id="host-fastest-box" class="hidden bg-slate-900/95 border border-cyan-500/40 rounded-2xl px-4 py-3 mb-4 shadow-lg">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div class="text-xs uppercase tracking-wider font-extrabold text-cyan-300 flex items-center gap-1.5">
+            <span>⚡</span> Más Rápidos en Acertar
+          </div>
+          <span id="host-fastest-summary" class="text-[11px] text-slate-400 font-semibold"></span>
+        </div>
+        <div id="host-fastest-list" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <!-- Dynamically populated top fastest correct players -->
         </div>
       </div>
 
@@ -944,8 +961,9 @@
       </div>
 
       <div id="player-feedback-panel" class="hidden mt-3 p-4 rounded-2xl text-center border-2">
-        <div class="text-2xl font-black mb-0.5" id="player-feedback-title">¡CORRECTO! 🎉</div>
-        <div class="text-xs font-semibold" id="player-feedback-points">+950 puntos</div>
+        <div class="text-xl sm:text-2xl font-black mb-0.5" id="player-feedback-title">¡CORRECTO! 🎉</div>
+        <div class="text-base font-extrabold" id="player-feedback-points">+950 puntos</div>
+        <div class="text-[11px] font-semibold opacity-90 mt-1" id="player-feedback-meta"></div>
       </div>
     </section>
 
