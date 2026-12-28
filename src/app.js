@@ -11,6 +11,8 @@ import {
 import { sounds } from './services/sound.js';
 import { roomSync, DEFAULT_FIREBASE_CONFIG } from './services/firebase.js';
 import { CharadesGame } from './services/charades.js';
+import { StopGamesController } from './services/stopGames.js';
+import { STOP_CATEGORIES, WORD_BLITZ_PROMPTS } from './data/stopGamesData.js';
 import { evaluateQuestionAnswers, formatResponseTime } from './services/scoring.js';
 
 export const DEFAULT_TEAMS = [
@@ -114,10 +116,13 @@ class WiseSheepApp {
 
     // Modalidad grupal por tiempo: ¡Adivina la Palabra o Acción! (Mímica y Pistas)
     this.charades = new CharadesGame(this);
+
+    // Juegos Multijugador estilo StopotS: 🛑 ¡STOP! (Tutti Frutti) y ⚡ ¡Basta Relámpago!
+    this.stopGames = new StopGamesController(this);
   }
 
   init() {
-    console.log(`Iniciando WISE SHEEP App: Trivia Bíblica (${QUESTIONS_DATABASE.length}) + Ordena el Versículo (${VERSE_ORDER_DATABASE.length}) + Trivia Venezuela (${VENEZUELA_QUESTIONS_DATABASE.length}) + Trivia Chile (${CHILE_QUESTIONS_DATABASE.length}) [separados]...`);
+    console.log(`Iniciando WISE SHEEP App: STOP (${STOP_CATEGORIES.length} cats) + Basta Relámpago (${WORD_BLITZ_PROMPTS.length} retos) + Biblia (${QUESTIONS_DATABASE.length}) + Ordena el Versículo (${VERSE_ORDER_DATABASE.length}) + Venezuela (${VENEZUELA_QUESTIONS_DATABASE.length}) + Chile (${CHILE_QUESTIONS_DATABASE.length})...`);
     this.renderAvatarSelector();
     this.setupPhoneVisibilityResume();
     this.loadCustomQuestionnaires();
@@ -125,8 +130,10 @@ class WiseSheepApp {
     this.updateRoundsSummary();
     this.renderSetupTeamsList();
     this.renderPlayerTeamsList();
+    this.stopGames.renderStopSetupUI();
+    this.stopGames.renderBlitzSetupUI();
     this.updateQuestionCountBadges();
-    this.selectGameModule('BIBLE', true);
+    this.selectGameModule('STOP', true);
     this.checkSavedSession();
     this.checkUrlForPin();
 
@@ -156,8 +163,11 @@ class WiseSheepApp {
   selectGameModule(mod, silent = false) {
     if (!silent) sounds.playClick();
     const prevModule = this.activeModule;
-    this.activeModule = (mod === 'VENEZUELA' || mod === 'CHILE' || mod === 'VERSE_ORDER') ? mod : 'BIBLE';
+    const validModules = ['STOP', 'WORD_BLITZ', 'BIBLE', 'VERSE_ORDER', 'VENEZUELA', 'CHILE'];
+    this.activeModule = validModules.includes(mod) ? mod : 'BIBLE';
 
+    const btnStop = document.getElementById('module-btn-STOP');
+    const btnBlitz = document.getElementById('module-btn-WORD_BLITZ');
     const btnBible = document.getElementById('module-btn-BIBLE');
     const btnVerse = document.getElementById('module-btn-VERSE_ORDER');
     const btnVzla = document.getElementById('module-btn-VENEZUELA');
@@ -167,18 +177,41 @@ class WiseSheepApp {
     const emojiBtn = document.getElementById('diff-btn-EMOJI');
     const customWrap = document.getElementById('setup-custom-quiz-wrapper');
     const verseOpts = document.getElementById('setup-verse-order-options');
+    const triviaSections = document.getElementById('setup-trivia-only-sections');
+    const stopOpts = document.getElementById('setup-stop-options');
+    const blitzOpts = document.getElementById('setup-blitz-options');
     const timeLimitEl = document.getElementById('setup-time-limit');
 
-    const inactiveCls = 'cursor-pointer border-2 border-slate-800 bg-slate-900 hover:border-slate-600 rounded-2xl p-3.5 flex items-center gap-3 text-left transition';
-    if (btnBible) btnBible.className = inactiveCls;
-    if (btnVerse) btnVerse.className = inactiveCls;
-    if (btnVzla) btnVzla.className = inactiveCls;
-    if (btnChile) btnChile.className = inactiveCls;
+    const inactiveCls = 'cursor-pointer border-2 border-white/15 bg-white/10 hover:bg-white/15 hover:border-white/35 rounded-2xl p-3.5 flex items-center gap-3 text-left transition';
+    [btnStop, btnBlitz, btnBible, btnVerse, btnVzla, btnChile].forEach(b => {
+      if (b) b.className = inactiveCls;
+    });
 
-    if (this.activeModule === 'VENEZUELA') {
-      if (btnVzla) btnVzla.className = 'cursor-pointer border-2 border-yellow-400 bg-gradient-to-r from-yellow-500/20 via-blue-800/40 to-red-600/25 rounded-2xl p-3.5 flex items-center gap-3 text-left transition shadow-lg';
+    const isWordPartyGame = this.activeModule === 'STOP' || this.activeModule === 'WORD_BLITZ';
+    if (triviaSections) triviaSections.classList.toggle('hidden', isWordPartyGame);
+    if (stopOpts) stopOpts.classList.toggle('hidden', this.activeModule !== 'STOP');
+    if (blitzOpts) blitzOpts.classList.toggle('hidden', this.activeModule !== 'WORD_BLITZ');
+
+    if (this.activeModule === 'STOP') {
+      if (btnStop) btnStop.className = 'cursor-pointer border-2 border-yellow-300 bg-gradient-to-r from-orange-500 via-rose-500 to-pink-600 rounded-2xl p-3.5 flex items-center gap-3 text-left transition shadow-xl scale-[1.01]';
       if (noteEl) {
-        noteEl.className = 'mt-2 text-[11px] text-amber-200 bg-yellow-950/40 border border-yellow-500/40 rounded-xl px-3 py-1.5 flex items-center gap-2';
+        noteEl.className = 'mt-2 text-[11px] text-amber-100 bg-orange-500/25 border border-yellow-300/60 rounded-xl px-3 py-2 flex items-center gap-2 font-semibold';
+        noteEl.innerHTML = '<span>🛑</span><span>Módulo activo: <strong>¡STOP! (Tutti Frutti en Vivo)</strong> — Ruleta de letras + categorías en celular + botón <strong>¡STOP!</strong> + validación en vivo (Única +100 • Repetida +50 • Bono STOP +50).</span>';
+      }
+      this.stopGames.renderStopSetupUI();
+      return;
+    } else if (this.activeModule === 'WORD_BLITZ') {
+      if (btnBlitz) btnBlitz.className = 'cursor-pointer border-2 border-amber-300 bg-gradient-to-r from-amber-500 via-fuchsia-600 to-purple-600 rounded-2xl p-3.5 flex items-center gap-3 text-left transition shadow-xl scale-[1.01]';
+      if (noteEl) {
+        noteEl.className = 'mt-2 text-[11px] text-amber-100 bg-fuchsia-600/30 border border-amber-300/60 rounded-xl px-3 py-2 flex items-center gap-2 font-semibold';
+        noteEl.innerHTML = '<span>⚡</span><span>Módulo activo: <strong>¡Basta Relámpago!</strong> — 1 reto creativo + 1 letra por ronda. Palabra única rápida gana hasta <strong>1,000 pts</strong> • Palabra repetida (💥 Choque de Mentes) suma <strong>250 pts</strong>.</span>';
+      }
+      this.stopGames.renderBlitzSetupUI();
+      return;
+    } else if (this.activeModule === 'VENEZUELA') {
+      if (btnVzla) btnVzla.className = 'cursor-pointer border-2 border-yellow-300 bg-gradient-to-r from-yellow-500/50 via-blue-600/60 to-red-600/50 rounded-2xl p-3.5 flex items-center gap-3 text-left transition shadow-xl';
+      if (noteEl) {
+        noteEl.className = 'mt-2 text-[11px] text-amber-100 bg-yellow-500/20 border border-yellow-300/60 rounded-xl px-3 py-2 flex items-center gap-2';
         noteEl.innerHTML = '<span>🇻🇪</span><span>Módulo activo: <strong>Trivia Venezuela</strong> (solo modismos, jerga, comida, cultura y emojis de Venezuela — <strong>100% aparte de la Biblia y Chile</strong>).</span>';
       }
       emojiBtn?.classList.remove('hidden');
@@ -189,9 +222,9 @@ class WiseSheepApp {
         timeLimitEl.value = '20';
       }
     } else if (this.activeModule === 'CHILE') {
-      if (btnChile) btnChile.className = 'cursor-pointer border-2 border-sky-400 bg-gradient-to-r from-blue-700/45 via-slate-900/80 to-red-600/35 rounded-2xl p-3.5 flex items-center gap-3 text-left transition shadow-lg';
+      if (btnChile) btnChile.className = 'cursor-pointer border-2 border-sky-300 bg-gradient-to-r from-blue-600/70 via-sky-600/55 to-red-600/60 rounded-2xl p-3.5 flex items-center gap-3 text-left transition shadow-xl';
       if (noteEl) {
-        noteEl.className = 'mt-2 text-[11px] text-sky-200 bg-blue-950/50 border border-sky-400/50 rounded-xl px-3 py-1.5 flex items-center gap-2';
+        noteEl.className = 'mt-2 text-[11px] text-sky-100 bg-sky-500/25 border border-sky-300/60 rounded-xl px-3 py-2 flex items-center gap-2';
         noteEl.innerHTML = '<span>🇨🇱</span><span>Módulo activo: <strong>Trivia Chile</strong> (solo chilenismos, comida, geografía, historia, cultura pop y emojis de Chile — <strong>100% aparte de la Biblia y Venezuela</strong>).</span>';
       }
       emojiBtn?.classList.remove('hidden');
@@ -202,9 +235,9 @@ class WiseSheepApp {
         timeLimitEl.value = '20';
       }
     } else if (this.activeModule === 'VERSE_ORDER') {
-      if (btnVerse) btnVerse.className = 'cursor-pointer border-2 border-emerald-400 bg-gradient-to-r from-emerald-600/30 via-teal-700/40 to-cyan-700/25 rounded-2xl p-3.5 flex items-center gap-3 text-left transition shadow-lg';
+      if (btnVerse) btnVerse.className = 'cursor-pointer border-2 border-emerald-300 bg-gradient-to-r from-emerald-500/60 via-teal-500/60 to-cyan-500/50 rounded-2xl p-3.5 flex items-center gap-3 text-left transition shadow-xl';
       if (noteEl) {
-        noteEl.className = 'mt-2 text-[11px] text-emerald-200 bg-emerald-950/45 border border-emerald-500/40 rounded-xl px-3 py-1.5 flex items-center gap-2';
+        noteEl.className = 'mt-2 text-[11px] text-emerald-100 bg-emerald-500/25 border border-emerald-300/60 rounded-xl px-3 py-2 flex items-center gap-2';
         noteEl.innerHTML = '<span>🧩</span><span>Módulo activo: <strong>¡Ordena el Versículo!</strong> (versículos bíblicos RVR1960 desordenados para armar en el teléfono — <strong>quien arme más rápido gana más puntos</strong>).</span>';
       }
       emojiBtn?.classList.add('hidden');
@@ -215,9 +248,9 @@ class WiseSheepApp {
         timeLimitEl.value = '45';
       }
     } else {
-      if (btnBible) btnBible.className = 'cursor-pointer border-2 border-amber-400 bg-indigo-950/60 rounded-2xl p-3.5 flex items-center gap-3 text-left transition shadow-lg';
+      if (btnBible) btnBible.className = 'cursor-pointer border-2 border-amber-300 bg-gradient-to-r from-indigo-500/70 via-violet-600/70 to-purple-600/70 rounded-2xl p-3.5 flex items-center gap-3 text-left transition shadow-xl';
       if (noteEl) {
-        noteEl.className = 'mt-2 text-[11px] text-indigo-200 bg-indigo-950/40 border border-indigo-500/30 rounded-xl px-3 py-1.5 flex items-center gap-2';
+        noteEl.className = 'mt-2 text-[11px] text-indigo-100 bg-indigo-500/25 border border-indigo-300/50 rounded-xl px-3 py-2 flex items-center gap-2';
         noteEl.innerHTML = '<span>🔒</span><span>Módulo activo: <strong>Trivia Bíblica</strong> (solo preguntas de la Biblia, nunca mezcladas con Venezuela ni Chile).</span>';
       }
       emojiBtn?.classList.remove('hidden');
@@ -289,6 +322,8 @@ class WiseSheepApp {
     };
 
     setText('header-q-count', `${bibleTotal + vzlaTotal + chileTotal + verseTotal}`);
+    setText('home-stop-cats-count', `${STOP_CATEGORIES.length}`);
+    setText('home-blitz-prompts-count', `${WORD_BLITZ_PROMPTS.length}`);
     setText('home-vzla-count', `${vzlaTotal}`);
     setText('home-chile-count', `${chileTotal}`);
     setText('home-verse-order-count', `${verseTotal}`);
@@ -472,12 +507,16 @@ class WiseSheepApp {
       'view-host-setup',
       'view-host-lobby',
       'view-host-game',
+      'view-host-stop',
+      'view-host-blitz',
       'view-host-leaderboard',
       'view-host-podium',
       'view-host-voting',
       'view-player-join',
       'view-player-lobby',
       'view-player-game',
+      'view-player-stop',
+      'view-player-blitz',
       'view-player-voting',
       'view-player-podium',
       'view-charades-setup',
@@ -494,6 +533,7 @@ class WiseSheepApp {
     const target = document.getElementById(viewId);
     if (target) target.classList.remove('hidden');
     this.currentView = viewId;
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
   showHome() {
@@ -501,6 +541,7 @@ class WiseSheepApp {
     if (this.questionTimer) clearInterval(this.questionTimer);
     if (this.votingTimer) clearInterval(this.votingTimer);
     if (this.charades) this.charades.stopAllTimers();
+    if (this.stopGames) this.stopGames.stopAllTimers();
     sounds.stopTensionMusic();
     document.getElementById('header-btn-poll')?.classList.add('hidden');
     document.getElementById('header-btn-players')?.classList.add('hidden');
@@ -511,6 +552,17 @@ class WiseSheepApp {
     this.playerQuestionToken = null;
     this.lastFeedbackQuestionToken = null;
     this.switchView('view-home');
+  }
+
+  quickJoinFromHome() {
+    const rawPin = (document.getElementById('home-quick-pin')?.value || '').trim();
+    this.startPlayerJoin();
+    if (rawPin) {
+      const pinInput = document.getElementById('player-input-pin');
+      if (pinInput) pinInput.value = rawPin;
+      const nameInput = document.getElementById('player-input-name');
+      if (nameInput) setTimeout(() => nameInput.focus(), 80);
+    }
   }
 
   openCharadesSetup() {
@@ -525,7 +577,8 @@ class WiseSheepApp {
     sounds.playClick();
     this.isHost = true;
     this.switchView('view-host-setup');
-    if (moduleOverride === 'BIBLE' || moduleOverride === 'VENEZUELA' || moduleOverride === 'CHILE' || moduleOverride === 'VERSE_ORDER') {
+    const validModules = ['STOP', 'WORD_BLITZ', 'BIBLE', 'VENEZUELA', 'CHILE', 'VERSE_ORDER'];
+    if (validModules.includes(moduleOverride)) {
       this.selectGameModule(moduleOverride, true);
     } else {
       this.selectGameModule(this.activeModule, true);
@@ -541,15 +594,15 @@ class WiseSheepApp {
     const optTeams = document.getElementById('mode-opt-teams');
     const optIndiv = document.getElementById('mode-opt-indiv');
     const teamsPanel = document.getElementById('setup-teams-panel');
+    const activeModeCls = 'cursor-pointer border-2 border-cyan-300 bg-gradient-to-r from-cyan-500/30 to-indigo-500/40 rounded-2xl p-4 flex items-center gap-3 transition shadow-lg';
+    const inactiveModeCls = 'cursor-pointer border-2 border-white/15 bg-white/10 hover:bg-white/15 rounded-2xl p-4 flex items-center gap-3 transition';
     if (val === 'TEAMS') {
-      optTeams.classList.add('border-indigo-600', 'bg-indigo-950/40');
-      optIndiv.classList.remove('border-indigo-600', 'bg-indigo-950/40');
-      optIndiv.classList.add('border-slate-800', 'bg-slate-900');
+      if (optTeams) optTeams.className = activeModeCls;
+      if (optIndiv) optIndiv.className = inactiveModeCls;
       if (teamsPanel) teamsPanel.classList.remove('hidden');
     } else {
-      optIndiv.classList.add('border-indigo-600', 'bg-indigo-950/40');
-      optTeams.classList.remove('border-indigo-600', 'bg-indigo-950/40');
-      optTeams.classList.add('border-slate-800', 'bg-slate-900');
+      if (optIndiv) optIndiv.className = activeModeCls;
+      if (optTeams) optTeams.className = inactiveModeCls;
       if (teamsPanel) teamsPanel.classList.add('hidden');
     }
   }
@@ -574,16 +627,16 @@ class WiseSheepApp {
 
     if (!list) return;
     list.innerHTML = this.teams.map((team, idx) => `
-      <div class="bg-slate-900 border ${team.border || 'border-slate-700'} rounded-2xl p-3 flex items-center justify-between gap-3 shadow-md">
+      <div class="bg-white/10 border-2 ${team.border || 'border-white/25'} rounded-2xl p-3 flex items-center justify-between gap-3 shadow-md">
         <div class="flex items-center gap-2 flex-1 min-w-0">
           <span class="text-2xl w-8 text-center shrink-0">${team.icon}</span>
           <div class="flex-1 min-w-0">
-            <label class="text-[10px] text-slate-400 uppercase font-bold block">Equipo ${idx + 1}:</label>
-            <input type="text" value="${team.name}" maxlength="20" placeholder="Nombre del equipo" oninput="app.updateTeamName('${team.id}', this.value)" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white font-bold outline-none focus:border-cyan-400" />
+            <label class="text-[10px] text-indigo-100/80 uppercase font-bold block">Equipo ${idx + 1}:</label>
+            <input type="text" value="${team.name}" maxlength="20" placeholder="Nombre del equipo" oninput="app.updateTeamName('${team.id}', this.value)" class="w-full bg-white text-slate-900 border-2 border-transparent focus:border-amber-400 rounded-xl px-2.5 py-1 text-xs font-extrabold outline-none shadow-inner" />
           </div>
         </div>
         ${this.teams.length > 2 ? `
-          <button type="button" onclick="app.removeTeam('${team.id}')" class="text-slate-500 hover:text-red-400 text-sm p-1 transition shrink-0" title="Eliminar equipo">
+          <button type="button" onclick="app.removeTeam('${team.id}')" class="text-white/60 hover:text-rose-300 text-sm p-1 transition shrink-0" title="Eliminar equipo">
             ✕
           </button>
         ` : ''}
@@ -696,9 +749,9 @@ class WiseSheepApp {
       if (btn) {
         const extraCol = d === 'EMOJI' ? ' col-span-2 sm:col-span-1' : '';
         if (d === diff) {
-          btn.className = `p-3 rounded-xl border border-amber-500 bg-amber-500/20 text-amber-300 font-bold text-xs text-center transition${extraCol}`;
+          btn.className = `p-3 rounded-xl border-2 border-amber-300 bg-gradient-to-b from-amber-400/35 to-orange-500/35 text-white font-extrabold text-xs text-center shadow-lg transition${extraCol}`;
         } else {
-          btn.className = `p-3 rounded-xl border border-slate-800 bg-slate-900 text-slate-300 font-bold text-xs text-center hover:border-slate-700 transition${extraCol}`;
+          btn.className = `p-3 rounded-xl border-2 border-white/15 bg-white/10 text-indigo-100 font-bold text-xs text-center hover:bg-white/15 transition${extraCol}`;
         }
       }
     });
@@ -799,8 +852,16 @@ class WiseSheepApp {
     this.leaderboardMode = document.getElementById('setup-leaderboard-mode')?.value || 'MANUAL';
     this.showVerseRefHint = document.getElementById('setup-verse-show-ref')?.checked ?? true;
 
-    // Preparar preguntas aleatorias para todas las rondas
-    this.prepareQuestions();
+    const isStopOrBlitz = this.activeModule === 'STOP' || this.activeModule === 'WORD_BLITZ';
+    if (isStopOrBlitz) {
+      this.stopGames.readSetupConfigFromDom();
+      this.activeQuestions = [];
+      this.totalRounds = this.activeModule === 'STOP' ? this.stopGames.stopTotalRounds : this.stopGames.blitzTotalRounds;
+      this.questionsPerRound = 1;
+    } else {
+      // Preparar preguntas aleatorias para todas las rondas
+      this.prepareQuestions();
+    }
     this.players = {};
     this.currentQIndex = 0;
     this.roomStatus = 'LOBBY';
@@ -815,18 +876,24 @@ class WiseSheepApp {
 
     const lobbyModBadge = document.getElementById('lobby-module-badge');
     if (lobbyModBadge) {
-      if (this.activeModule === 'VENEZUELA') {
+      if (this.activeModule === 'STOP') {
+        lobbyModBadge.innerText = `🛑 ¡STOP! (Tutti Frutti) — ${this.stopGames.selectedStopCategoryIds.length} categorías • ${this.stopGames.stopTotalRounds} letras`;
+        lobbyModBadge.className = 'inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-gradient-to-r from-orange-500 via-rose-500 to-pink-600 border border-yellow-300 text-white shadow';
+      } else if (this.activeModule === 'WORD_BLITZ') {
+        lobbyModBadge.innerText = `⚡ ¡Basta Relámpago! — ${this.stopGames.blitzTotalRounds} retos de palabra única`;
+        lobbyModBadge.className = 'inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-gradient-to-r from-amber-500 via-fuchsia-600 to-purple-600 border border-amber-300 text-white shadow';
+      } else if (this.activeModule === 'VENEZUELA') {
         lobbyModBadge.innerText = '🇻🇪 Módulo Venezuela — Cultura, Jerga y Modismos';
-        lobbyModBadge.className = 'inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-gradient-to-r from-yellow-500/25 via-blue-700/40 to-red-600/30 border border-yellow-400/70 text-yellow-200';
+        lobbyModBadge.className = 'inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-gradient-to-r from-yellow-500/35 via-blue-600/50 to-red-600/40 border border-yellow-300/80 text-yellow-100';
       } else if (this.activeModule === 'CHILE') {
         lobbyModBadge.innerText = '🇨🇱 Módulo Chile — Cultura, Chilenismos y Tradiciones';
-        lobbyModBadge.className = 'inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-gradient-to-r from-blue-700/45 via-slate-800/80 to-red-600/35 border border-sky-400/70 text-sky-200';
+        lobbyModBadge.className = 'inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-gradient-to-r from-blue-600/60 via-sky-500/45 to-red-600/50 border border-sky-300/80 text-sky-100';
       } else if (this.activeModule === 'VERSE_ORDER') {
         lobbyModBadge.innerText = '🧩 ¡Ordena el Versículo! — Citas Bíblicas RVR1960';
-        lobbyModBadge.className = 'inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-gradient-to-r from-emerald-600/30 via-teal-700/40 to-cyan-700/30 border border-emerald-400/70 text-emerald-200';
+        lobbyModBadge.className = 'inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-gradient-to-r from-emerald-500/40 via-teal-500/45 to-cyan-500/40 border border-emerald-300/80 text-emerald-100';
       } else {
         lobbyModBadge.innerText = '📖 Módulo Bíblico';
-        lobbyModBadge.className = 'inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-900/80 border border-indigo-500/50 text-indigo-200';
+        lobbyModBadge.className = 'inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-indigo-600/70 border border-indigo-300/60 text-indigo-100';
       }
     }
 
@@ -1330,6 +1397,11 @@ class WiseSheepApp {
         this.closeVotingAndReveal();
       }
     }
+
+    // Actualizar juegos estilo StopotS si están en curso
+    if (this.stopGames) {
+      this.stopGames.handlePlayerKicked(playerId);
+    }
   }
 
   startGameCountdown() {
@@ -1364,6 +1436,16 @@ class WiseSheepApp {
         roomSync.registerPlayer(this.roomPin, id, this.players[id]);
       }
     });
+
+    // 1B. Delegar a los juegos estilo StopotS si son el módulo activo
+    if (this.activeModule === 'STOP') {
+      this.stopGames.startStopMatch();
+      return;
+    }
+    if (this.activeModule === 'WORD_BLITZ') {
+      this.stopGames.startBlitzMatch();
+      return;
+    }
 
     // 2. Barajar y asegurar preguntas completamente aleatorias en cada nueva partida
     this.prepareQuestions();
@@ -1689,7 +1771,19 @@ class WiseSheepApp {
   }
 
   handleHostAnswerReceived(playerId, answerData) {
-    if (!this.isHost || this.roomStatus !== 'QUESTION') return;
+    if (!this.isHost) return;
+
+    // Enrutar respuestas de juegos estilo StopotS (🛑 ¡STOP! y ⚡ ¡Basta Relámpago!)
+    if (answerData?.gameType === 'STOP' || this.roomStatus === 'STOP_PLAYING' || this.roomStatus === 'STOP_COLLECTING') {
+      this.stopGames.handleHostStopSubmission(playerId, answerData);
+      return;
+    }
+    if (answerData?.gameType === 'WORD_BLITZ' || this.roomStatus === 'BLITZ_PLAYING' || this.roomStatus === 'BLITZ_COLLECTING') {
+      this.stopGames.handleHostBlitzSubmission(playerId, answerData);
+      return;
+    }
+
+    if (this.roomStatus !== 'QUESTION') return;
     if (!answerData || answerData.questionIndex !== this.currentQIndex) return;
     if (answerData.questionToken && this.currentQuestionToken && answerData.questionToken !== this.currentQuestionToken) return;
 
@@ -1930,36 +2024,43 @@ class WiseSheepApp {
     const titleEl = document.getElementById('leaderboard-title');
     const subtitleEl = document.getElementById('leaderboard-subtitle');
     const nextBtn = document.getElementById('btn-next-question');
+    const stopLabels = this.stopGames ? this.stopGames.getLeaderboardLabels() : null;
 
-    if (titleEl && subtitleEl) {
-      const isVerseMod = this.activeModule === 'VERSE_ORDER';
-      if (isLastQuestionOfGame) {
-        const modQuestionsLabel = this.selectedDifficulty === 'CUSTOM'
-          ? 'preguntas personalizadas'
-          : (this.activeModule === 'VENEZUELA'
-            ? 'preguntas de Venezuela'
-            : (this.activeModule === 'CHILE'
-              ? 'preguntas de Chile'
-              : (isVerseMod ? 'versículos bíblicos ordenados' : 'preguntas bíblicas')));
-        titleEl.innerHTML = `<span>🏆</span> TABLA FINAL (Completadas ${this.totalRounds} Rondas)`;
-        subtitleEl.innerText = `¡Se han jugado todas las ${this.totalRounds} rondas seleccionadas (${this.activeQuestions.length} ${modQuestionsLabel} en total)!`;
-      } else if (isLastQuestionOfRound) {
-        titleEl.innerHTML = `<span>🏁</span> ¡FIN DE LA RONDA ${currentRound} DE ${this.totalRounds}!`;
-        subtitleEl.innerText = `¡Puntajes acumulados hasta la Ronda ${currentRound}! Todos los puntos se conservan para la Ronda ${currentRound + 1}.`;
-      } else {
-        titleEl.innerHTML = `<span>🏆</span> TABLA DE POSICIONES (Ronda ${currentRound} de ${this.totalRounds})`;
-        subtitleEl.innerText = `Puntajes acumulados tras ${isVerseMod ? 'el versículo' : 'la pregunta'} ${questionInRound} de ${this.questionsPerRound}`;
+    if (stopLabels) {
+      if (titleEl) titleEl.innerHTML = stopLabels.title;
+      if (subtitleEl) subtitleEl.innerText = stopLabels.subtitle;
+      if (nextBtn) nextBtn.innerHTML = stopLabels.nextBtn;
+    } else {
+      if (titleEl && subtitleEl) {
+        const isVerseMod = this.activeModule === 'VERSE_ORDER';
+        if (isLastQuestionOfGame) {
+          const modQuestionsLabel = this.selectedDifficulty === 'CUSTOM'
+            ? 'preguntas personalizadas'
+            : (this.activeModule === 'VENEZUELA'
+              ? 'preguntas de Venezuela'
+              : (this.activeModule === 'CHILE'
+                ? 'preguntas de Chile'
+                : (isVerseMod ? 'versículos bíblicos ordenados' : 'preguntas bíblicas')));
+          titleEl.innerHTML = `<span>🏆</span> TABLA FINAL (Completadas ${this.totalRounds} Rondas)`;
+          subtitleEl.innerText = `¡Se han jugado todas las ${this.totalRounds} rondas seleccionadas (${this.activeQuestions.length} ${modQuestionsLabel} en total)!`;
+        } else if (isLastQuestionOfRound) {
+          titleEl.innerHTML = `<span>🏁</span> ¡FIN DE LA RONDA ${currentRound} DE ${this.totalRounds}!`;
+          subtitleEl.innerText = `¡Puntajes acumulados hasta la Ronda ${currentRound}! Todos los puntos se conservan para la Ronda ${currentRound + 1}.`;
+        } else {
+          titleEl.innerHTML = `<span>🏆</span> TABLA DE POSICIONES (Ronda ${currentRound} de ${this.totalRounds})`;
+          subtitleEl.innerText = `Puntajes acumulados tras ${isVerseMod ? 'el versículo' : 'la pregunta'} ${questionInRound} de ${this.questionsPerRound}`;
+        }
       }
-    }
 
-    if (nextBtn) {
-      const isVerseMod = this.activeModule === 'VERSE_ORDER';
-      if (isLastQuestionOfGame) {
-        nextBtn.innerHTML = '<span>🏆 Ver Gran Podio Final</span> <span>👑</span>';
-      } else if (isLastQuestionOfRound) {
-        nextBtn.innerHTML = `<span>▶️ Iniciar Ronda ${currentRound + 1} de ${this.totalRounds} (${this.questionsPerRound} ${isVerseMod ? 'versículos' : 'preguntas'})</span> <span>🚀</span>`;
-      } else {
-        nextBtn.innerHTML = `<span>${isVerseMod ? 'Siguiente Versículo' : 'Siguiente Pregunta'}</span> <span>➡️</span>`;
+      if (nextBtn) {
+        const isVerseMod = this.activeModule === 'VERSE_ORDER';
+        if (isLastQuestionOfGame) {
+          nextBtn.innerHTML = '<span>🏆 Ver Gran Podio Final</span> <span>👑</span>';
+        } else if (isLastQuestionOfRound) {
+          nextBtn.innerHTML = `<span>▶️ Iniciar Ronda ${currentRound + 1} de ${this.totalRounds} (${this.questionsPerRound} ${isVerseMod ? 'versículos' : 'preguntas'})</span> <span>🚀</span>`;
+        } else {
+          nextBtn.innerHTML = `<span>${isVerseMod ? 'Siguiente Versículo' : 'Siguiente Pregunta'}</span> <span>➡️</span>`;
+        }
       }
     }
 
@@ -2072,6 +2173,11 @@ class WiseSheepApp {
   }
 
   nextQuestionOrPodium() {
+    if (this.activeModule === 'STOP' || this.activeModule === 'WORD_BLITZ') {
+      this.stopGames.nextRoundOrPodium();
+      return;
+    }
+
     sounds.playClick();
     const currentRound = Math.floor(this.currentQIndex / this.questionsPerRound) + 1;
     const questionInRound = (this.currentQIndex % this.questionsPerRound) + 1;
@@ -2105,13 +2211,17 @@ class WiseSheepApp {
 
     const mainTitle = document.getElementById('podium-main-title');
     if (mainTitle) {
-      mainTitle.innerText = this.activeModule === 'VENEZUELA'
-        ? `¡VICTORIA CRIOLLA TRAS ${this.totalRounds} RONDAS! 🇻🇪🎉`
-        : (this.activeModule === 'CHILE'
-          ? `¡VICTORIA CHILENA TRAS ${this.totalRounds} RONDAS! 🇨🇱🎉`
-          : (this.activeModule === 'VERSE_ORDER'
-            ? `¡MAESTROS DE LA PALABRA TRAS ${this.totalRounds} RONDAS! 🧩🎉`
-            : `¡VICTORIA TRAS ${this.totalRounds} RONDAS! 🎉`));
+      mainTitle.innerText = this.activeModule === 'STOP'
+        ? `¡CAMPEONES DE ¡STOP! TRAS ${this.totalRounds} LETRAS! 🛑🎉`
+        : (this.activeModule === 'WORD_BLITZ'
+          ? `¡MENTES MÁS RÁPIDAS EN BASTA RELÁMPAGO! ⚡🎉`
+          : (this.activeModule === 'VENEZUELA'
+            ? `¡VICTORIA CRIOLLA TRAS ${this.totalRounds} RONDAS! 🇻🇪🎉`
+            : (this.activeModule === 'CHILE'
+              ? `¡VICTORIA CHILENA TRAS ${this.totalRounds} RONDAS! 🇨🇱🎉`
+              : (this.activeModule === 'VERSE_ORDER'
+                ? `¡MAESTROS DE LA PALABRA TRAS ${this.totalRounds} RONDAS! 🧩🎉`
+                : `¡VICTORIA TRAS ${this.totalRounds} RONDAS! 🎉`))));
     }
 
     if (window.confetti) {
@@ -2180,11 +2290,15 @@ class WiseSheepApp {
       }
     } else {
       if (winText) {
-        winText.innerText = this.activeModule === 'VENEZUELA'
-          ? '¡Felicitaciones a los más criollos y conocedores de Venezuela! 🇻🇪'
-          : (this.activeModule === 'CHILE'
-            ? '¡Felicitaciones a los más chilenos y conocedores de Chile! 🇨🇱'
-            : '¡Felicitaciones a los más sabios de las Escrituras!');
+        winText.innerText = this.activeModule === 'STOP'
+          ? '¡Felicitaciones a los reyes de las palabras en ¡STOP!! 🛑🏆'
+          : (this.activeModule === 'WORD_BLITZ'
+            ? '¡Qué rapidez y creatividad en ¡Basta Relámpago!! ⚡🏆'
+            : (this.activeModule === 'VENEZUELA'
+              ? '¡Felicitaciones a los más criollos y conocedores de Venezuela! 🇻🇪'
+              : (this.activeModule === 'CHILE'
+                ? '¡Felicitaciones a los más chilenos y conocedores de Chile! 🇨🇱'
+                : '¡Felicitaciones a los más sabios de las Escrituras!')));
       }
     }
 
@@ -2585,6 +2699,10 @@ class WiseSheepApp {
       this.startQuestion(this.currentQIndex);
     } else if (this.previousStateBeforeVoting === 'LEADERBOARD') {
       this.showLeaderboard();
+    } else if (this.activeModule === 'STOP' && (this.previousStateBeforeVoting || '').startsWith('STOP_')) {
+      this.switchView('view-host-stop');
+    } else if (this.activeModule === 'WORD_BLITZ' && (this.previousStateBeforeVoting || '').startsWith('BLITZ_')) {
+      this.switchView('view-host-blitz');
     } else {
       this.switchView('view-host-lobby');
       roomSync.createOrUpdateRoom(this.roomPin, { status: 'LOBBY' });
@@ -2944,7 +3062,7 @@ class WiseSheepApp {
     const cont = document.getElementById('avatar-selector');
     if (!cont) return;
     cont.innerHTML = this.availableAvatars.map((av, idx) => `
-      <button type="button" onclick="app.selectAvatar('${av}')" class="w-10 h-10 rounded-xl text-xl flex items-center justify-center transition border ${this.myAvatar === av ? 'border-amber-400 bg-amber-500/20 scale-110' : 'border-slate-700 bg-slate-800'}" id="av-opt-${idx}">
+      <button type="button" onclick="app.selectAvatar('${av}')" class="w-11 h-11 rounded-2xl text-2xl flex items-center justify-center transition border-2 ${this.myAvatar === av ? 'border-amber-300 bg-amber-400/35 scale-110 shadow-lg ring-2 ring-amber-300/60' : 'border-white/20 bg-white/15 hover:bg-white/25'}" id="av-opt-${idx}">
         ${av}
       </button>
     `).join('');
@@ -3082,23 +3200,34 @@ class WiseSheepApp {
       this.currentRoomModule = roomData.module;
       const pLobbyBadge = document.getElementById('player-lobby-module-badge');
       if (pLobbyBadge) {
-        if (roomData.module === 'VENEZUELA') {
+        if (roomData.module === 'STOP') {
+          pLobbyBadge.innerText = '🛑 ¡STOP! (Tutti Frutti)';
+          pLobbyBadge.className = 'inline-flex items-center gap-1 text-[11px] font-extrabold px-3 py-1 rounded-full bg-gradient-to-r from-orange-500 to-rose-500 border border-yellow-300 text-white shadow';
+        } else if (roomData.module === 'WORD_BLITZ') {
+          pLobbyBadge.innerText = '⚡ ¡Basta Relámpago!';
+          pLobbyBadge.className = 'inline-flex items-center gap-1 text-[11px] font-extrabold px-3 py-1 rounded-full bg-gradient-to-r from-amber-500 to-fuchsia-600 border border-amber-200 text-white shadow';
+        } else if (roomData.module === 'VENEZUELA') {
           pLobbyBadge.innerText = '🇻🇪 Módulo Venezuela';
-          pLobbyBadge.className = 'inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-yellow-500/20 border border-yellow-400/60 text-yellow-200';
+          pLobbyBadge.className = 'inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-yellow-500/30 border border-yellow-300/70 text-yellow-100';
         } else if (roomData.module === 'CHILE') {
           pLobbyBadge.innerText = '🇨🇱 Módulo Chile';
-          pLobbyBadge.className = 'inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-blue-600/25 border border-red-400/60 text-sky-200';
+          pLobbyBadge.className = 'inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-blue-600/35 border border-sky-300/70 text-sky-100';
         } else if (roomData.module === 'VERSE_ORDER') {
           pLobbyBadge.innerText = '🧩 ¡Ordena el Versículo!';
-          pLobbyBadge.className = 'inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/60 text-emerald-200';
+          pLobbyBadge.className = 'inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/30 border border-emerald-300/70 text-emerald-100';
         } else {
           pLobbyBadge.innerText = '📖 Módulo Bíblico';
-          pLobbyBadge.className = 'inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-900/80 border border-indigo-500/50 text-indigo-200';
+          pLobbyBadge.className = 'inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-600/70 border border-indigo-300/60 text-indigo-100';
         }
       }
     }
 
     console.log('📱 Actualización recibida en celular:', roomData.status);
+
+    // 0B. Delegar estados de 🛑 ¡STOP! y ⚡ ¡Basta Relámpago! al controlador dedicado
+    if (this.stopGames && this.stopGames.handlePlayerRoomUpdate(roomData)) {
+      return;
+    }
 
     // 1. Estado: PREGUNTA DE TRIVIA O VERSÍCULO ACTIVO
     if (roomData.status === 'QUESTION') {
@@ -3385,13 +3514,17 @@ class WiseSheepApp {
     const podSubtitle = document.getElementById('player-podium-subtitle');
     if (podSubtitle) {
       const activeMod = roomData.module || this.currentRoomModule;
-      podSubtitle.innerText = activeMod === 'VENEZUELA'
-        ? '¡Gracias por disfrutar el Módulo Venezuela con tus panas! 🇻🇪'
-        : (activeMod === 'CHILE'
-          ? '¡Gracias por disfrutar el Módulo Chile con los cabros! 🇨🇱'
-          : (activeMod === 'VERSE_ORDER'
-            ? '¡Gracias por ordenar y atesorar la Palabra de Dios! 🧩📖'
-            : 'Gracias por jugar y aprender de las Escrituras'));
+      podSubtitle.innerText = activeMod === 'STOP'
+        ? '¡Gracias por jugar ¡STOP! (Tutti Frutti) en vivo! 🛑🎉'
+        : (activeMod === 'WORD_BLITZ'
+          ? '¡Qué rapidez mental en ¡Basta Relámpago!! ⚡🎉'
+          : (activeMod === 'VENEZUELA'
+            ? '¡Gracias por disfrutar el Módulo Venezuela con tus panas! 🇻🇪'
+            : (activeMod === 'CHILE'
+              ? '¡Gracias por disfrutar el Módulo Chile con los cabros! 🇨🇱'
+              : (activeMod === 'VERSE_ORDER'
+                ? '¡Gracias por ordenar y atesorar la Palabra de Dios! 🧩📖'
+                : 'Gracias por jugar y aprender de las Escrituras'))));
     }
 
     const leaderboard = roomData.leaderboard || [];
@@ -3651,7 +3784,7 @@ class WiseSheepApp {
     if (searchInput) searchInput.value = '';
     const targetMod = (moduleOverride === 'BIBLE' || moduleOverride === 'VENEZUELA' || moduleOverride === 'CHILE' || moduleOverride === 'VERSE_ORDER')
       ? moduleOverride
-      : this.activeModule;
+      : ((this.activeModule === 'STOP' || this.activeModule === 'WORD_BLITZ') ? 'BIBLE' : this.activeModule);
     this.selectBankModule(targetMod, true);
   }
 

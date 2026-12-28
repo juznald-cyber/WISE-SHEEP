@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="es" class="min-h-full bg-slate-950 text-slate-100">
+<html lang="es" class="min-h-full text-white">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>WISE SHEEP - Trivia Bíblica Multijugador</title>
-  <meta name="description" content="Juego interactivo de trivia bíblica para reuniones y amigos al estilo Kahoot. Juega en pantalla grande y responde desde tu teléfono." />
+  <title>WISE SHEEP - Juegos Multijugador en Vivo (¡STOP!, Trivia y Más)</title>
+  <meta name="description" content="Plataforma colorida de juegos multijugador en vivo desde tu celular con código PIN: ¡STOP! (Tutti Frutti), ¡Basta Relámpago!, ¡Ordena el Versículo!, Trivia Bíblica, Venezuela, Chile y Mímica." />
   <link rel="icon" type="image/jpeg" href="./logo.jpg" />
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -12,17 +12,17 @@
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <!-- QR Code Generator -->
   <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
-  <!-- Google Fonts: Outfit & Inter -->
+  <!-- Google Fonts: Fredoka (Party Display), Outfit & Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Outfit:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
             sans: ['Outfit', 'Inter', 'sans-serif'],
-            display: ['Outfit', 'sans-serif']
+            display: ['Fredoka', 'Outfit', 'sans-serif']
           },
           colors: {
             brand: {
@@ -30,7 +30,7 @@
               blue: '#2563EB',
               cyan: '#06B6D4',
               gold: '#F59E0B',
-              dark: '#0B0F19'
+              dark: '#140F3D'
             }
           },
           animation: {
@@ -42,7 +42,7 @@
     }
   </script>
   <style>
-    /* Optimizaciones táctiles y móviles para que se sienta como una aplicación nativa */
+    /* Optimizaciones táctiles y estilo vibrante fiesta tipo StopotS */
     *, *::before, *::after {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
@@ -52,6 +52,7 @@
       height: auto;
       overflow-x: hidden;
       -webkit-text-size-adjust: 100%;
+      background-color: #2e1065;
     }
     body {
       min-height: 100dvh;
@@ -66,24 +67,62 @@
       padding-bottom: env(safe-area-inset-bottom, 0);
       padding-left: env(safe-area-inset-left, 0);
       padding-right: env(safe-area-inset-right, 0);
+      background-color: #2e1065;
+      background-image:
+        radial-gradient(circle at 12% 14%, rgba(56, 189, 248, 0.38) 0%, transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(251, 146, 60, 0.34) 0%, transparent 40%),
+        radial-gradient(circle at 82% 84%, rgba(236, 72, 153, 0.36) 0%, transparent 46%),
+        radial-gradient(circle at 18% 82%, rgba(52, 211, 153, 0.25) 0%, transparent 44%),
+        linear-gradient(135deg, #1d4ed8 0%, #4338ca 38%, #6d28d9 72%, #9d174d 100%);
+      background-attachment: fixed;
     }
     button, a, input, select, textarea, label {
       touch-action: manipulation;
     }
+    .glass-card {
+      background: rgba(20, 16, 64, 0.76);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 22px 50px rgba(13, 8, 46, 0.42);
+    }
+    .glass-soft {
+      background: rgba(255, 255, 255, 0.11);
+      border: 2px solid rgba(255, 255, 255, 0.18);
+    }
     .btn-3d {
-      transition: all 0.1s ease;
-      box-shadow: 0 6px 0 rgba(0,0,0,0.35);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+      box-shadow: 0 6px 0 rgba(12, 8, 42, 0.42);
       user-select: none;
+    }
+    .btn-3d:hover {
+      filter: brightness(1.05);
     }
     .btn-3d:active {
       transform: translateY(4px);
-      box-shadow: 0 2px 0 rgba(0,0,0,0.35);
+      box-shadow: 0 2px 0 rgba(12, 8, 42, 0.42);
+    }
+    .game-tile {
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+      box-shadow: 0 8px 0 rgba(15, 10, 48, 0.38), 0 14px 28px rgba(15, 10, 48, 0.28);
+    }
+    .game-tile:hover {
+      transform: translateY(-3px);
+      filter: brightness(1.05);
+    }
+    .game-tile:active {
+      transform: translateY(4px);
+      box-shadow: 0 3px 0 rgba(15, 10, 48, 0.38);
+    }
+    .stop-letter-orb {
+      background: radial-gradient(circle at 30% 25%, #fef08a 0%, #fbbf24 38%, #f97316 80%, #ea580c 100%);
+      box-shadow: 0 10px 0 rgba(154, 52, 18, 0.65), 0 0 42px rgba(251, 191, 36, 0.65);
     }
     .glow-gold {
-      box-shadow: 0 0 25px rgba(245, 158, 11, 0.45);
+      box-shadow: 0 6px 0 rgba(12, 8, 42, 0.38), 0 0 28px rgba(251, 191, 36, 0.48);
     }
     .glow-blue {
-      box-shadow: 0 0 25px rgba(6, 182, 212, 0.35);
+      box-shadow: 0 6px 0 rgba(12, 8, 42, 0.38), 0 0 28px rgba(34, 211, 238, 0.42);
     }
     /* Barras de desplazamiento limpias */
     ::-webkit-scrollbar {
@@ -91,10 +130,10 @@
       height: 6px;
     }
     ::-webkit-scrollbar-track {
-      background: rgba(15, 23, 42, 0.6);
+      background: rgba(20, 16, 64, 0.4);
     }
     ::-webkit-scrollbar-thumb {
-      background: rgba(51, 65, 85, 0.8);
+      background: rgba(255, 255, 255, 0.32);
       border-radius: 9999px;
     }
     .no-scrollbar::-webkit-scrollbar {
@@ -106,65 +145,65 @@
     }
   </style>
 </head>
-<body class="min-h-[100dvh] bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-cyan-500 selection:text-black overflow-x-hidden overflow-y-auto antialiased">
+<body class="min-h-[100dvh] text-white flex flex-col font-sans selection:bg-amber-300 selection:text-slate-950 overflow-x-hidden overflow-y-auto antialiased">
 
   <!-- Top Navigation Bar -->
-  <header class="bg-slate-900/95 backdrop-blur border-b border-slate-800 px-3 sm:px-4 py-2 sm:py-3 flex items-center justify-between sticky top-0 z-50 shrink-0">
-    <div class="flex items-center gap-2 sm:gap-3 cursor-pointer min-w-0" onclick="app.showHome()">
-      <img src="./logo.jpg" onerror="this.onerror=null; this.src='./public/logo.jpg';" alt="Wise Sheep Logo" class="w-8 h-8 sm:w-10 sm:h-10 rounded-full border-2 border-amber-400 shadow-md object-cover bg-slate-800 shrink-0" />
+  <header class="bg-indigo-950/75 backdrop-blur-xl border-b-2 border-white/15 px-3 sm:px-5 py-2.5 sm:py-3 flex items-center justify-between sticky top-0 z-50 shrink-0 shadow-xl">
+    <div class="flex items-center gap-2.5 sm:gap-3 cursor-pointer min-w-0 group" onclick="app.showHome()">
+      <img src="./logo.jpg" onerror="this.onerror=null; this.src='./public/logo.jpg';" alt="Wise Sheep Logo" class="w-9 h-9 sm:w-11 sm:h-11 rounded-2xl border-2 border-amber-300 shadow-lg object-cover bg-indigo-900 shrink-0 group-hover:scale-105 transition" />
       <div class="truncate">
-        <h1 class="font-extrabold text-base sm:text-lg tracking-tight bg-gradient-to-r from-cyan-400 via-amber-300 to-purple-400 bg-clip-text text-transparent truncate">WISE SHEEP</h1>
-        <p class="text-[10px] sm:text-xs text-slate-400 font-medium truncate">Trivia Bíblica</p>
+        <h1 class="font-display font-bold text-lg sm:text-xl tracking-tight bg-gradient-to-r from-yellow-200 via-amber-300 to-cyan-200 bg-clip-text text-transparent truncate">WISE SHEEP</h1>
+        <p class="text-[10px] sm:text-xs text-indigo-200 font-semibold truncate">Juegos Multijugador en Vivo</p>
       </div>
     </div>
     <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
       <!-- Botón de Gestionar Jugadores / Expulsar (visible para el anfitrión en sala activa) -->
-      <button id="header-btn-players" onclick="app.openManagePlayersModal()" class="hidden px-2.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 text-xs font-bold border border-rose-500/50 flex items-center gap-1 transition" title="Ver o sacar jugadores de la sala">
+      <button id="header-btn-players" onclick="app.openManagePlayersModal()" class="hidden px-2.5 py-1.5 rounded-xl bg-rose-500/80 hover:bg-rose-500 text-white text-xs font-extrabold border-2 border-rose-200/60 flex items-center gap-1 transition shadow">
         <span>👥</span> <span class="hidden sm:inline">Sala</span> (<span id="header-players-count">0</span>)
       </button>
       <!-- Botón de Lanzar Votación Dinámica (visible para el anfitrión) -->
-      <button id="header-btn-poll" onclick="app.openLaunchPollModal()" class="hidden px-2.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-xs font-bold border border-amber-500/50 flex items-center gap-1 transition">
+      <button id="header-btn-poll" onclick="app.openLaunchPollModal()" class="hidden px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black border-2 border-yellow-100/80 flex items-center gap-1 transition shadow">
         <span>🗳️</span> <span class="hidden sm:inline">Votaciones</span>
       </button>
       <!-- Botón Mis Cuestionarios Personales -->
-      <button onclick="app.openCustomQuizModal()" class="px-2.5 py-1.5 rounded-xl bg-purple-900/70 hover:bg-purple-800 text-purple-200 text-xs font-semibold border border-purple-700/50 flex items-center gap-1 transition" title="Mis Cuestionarios Personales">
+      <button onclick="app.openCustomQuizModal()" class="px-2.5 py-1.5 rounded-xl bg-fuchsia-500/80 hover:bg-fuchsia-500 text-white text-xs font-extrabold border-2 border-fuchsia-200/50 flex items-center gap-1 transition shadow" title="Mis Cuestionarios Personales">
         <span>⭐</span> <span class="hidden md:inline">Mis Quizzes</span>
       </button>
       <!-- Mute Button -->
-      <button id="btn-sound-toggle" onclick="app.toggleSound()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition text-sm" title="Sonido">
+      <button id="btn-sound-toggle" onclick="app.toggleSound()" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white transition text-sm" title="Sonido">
         <span id="sound-icon">🔊</span>
       </button>
       <!-- Firebase / Settings Button -->
-      <button onclick="app.showSettingsModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition text-sm" title="Configuración de Firebase">
+      <button onclick="app.showSettingsModal()" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white transition text-sm" title="Configuración de Firebase">
         ⚙️
       </button>
       <!-- Questions Database Button -->
-      <button onclick="app.showQuestionsModal()" class="px-2.5 py-1.5 rounded-xl bg-indigo-900/70 hover:bg-indigo-800 text-indigo-200 text-xs font-semibold border border-indigo-700/50 flex items-center gap-1 transition" title="Explorar Banco de Preguntas">
-        <span>📖</span> <span class="hidden sm:inline">Banco</span> (<span id="header-q-count">1000+</span>)
+      <button onclick="app.showQuestionsModal()" class="px-2.5 py-1.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 text-xs font-black border-2 border-white/60 flex items-center gap-1 transition shadow" title="Explorar Banco de Preguntas">
+        <span>📖</span> <span class="hidden sm:inline">Banco</span> (<span id="header-q-count">2304</span>)
       </button>
     </div>
   </header>
 
   <!-- Banner de Expulsión de Sala (para el jugador retirado por el anfitrión) -->
-  <div id="banner-kicked" class="hidden bg-gradient-to-r from-rose-950 to-red-900 border-b border-rose-500/50 px-4 py-3 flex items-center justify-between text-xs z-40">
-    <div class="flex items-center gap-2 text-rose-100 font-semibold">
+  <div id="banner-kicked" class="hidden bg-gradient-to-r from-rose-600 to-red-600 border-b-2 border-rose-200/60 px-4 py-3 flex items-center justify-between text-xs z-40 shadow-lg">
+    <div class="flex items-center gap-2 text-white font-bold">
       <span class="text-base">🚫</span>
       <span id="banner-kicked-msg">El anfitrión te ha retirado de la sala.</span>
     </div>
-    <button onclick="document.getElementById('banner-kicked')?.classList.add('hidden')" class="text-rose-200 hover:text-white px-2 py-0.5 font-bold">✕</button>
+    <button onclick="document.getElementById('banner-kicked')?.classList.add('hidden')" class="text-white/90 hover:text-white px-2 py-0.5 font-black">✕</button>
   </div>
 
   <!-- Banner de Reconexión Rápida -->
-  <div id="banner-reconnect" class="hidden bg-gradient-to-r from-cyan-900 to-indigo-900 border-b border-cyan-500/40 px-4 py-2.5 flex items-center justify-between text-xs z-40">
-    <div class="flex items-center gap-2 text-cyan-100">
+  <div id="banner-reconnect" class="hidden bg-gradient-to-r from-cyan-500 via-sky-500 to-indigo-600 border-b-2 border-cyan-200/70 px-4 py-2.5 flex items-center justify-between text-xs z-40 shadow-lg">
+    <div class="flex items-center gap-2 text-white font-semibold">
       <span class="text-base animate-pulse">⚡</span>
-      <span>Partida en curso detectada: <strong id="reconnect-player-name" class="text-amber-300 font-bold">---</strong> en la sala <strong id="reconnect-room-pin" class="text-white font-mono font-bold">----</strong></span>
+      <span>Partida en curso detectada: <strong id="reconnect-player-name" class="text-yellow-200 font-black">---</strong> en la sala <strong id="reconnect-room-pin" class="text-white font-mono font-black">----</strong></span>
     </div>
     <div class="flex items-center gap-2">
-      <button onclick="app.reconnectActiveSession()" class="px-3 py-1 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold rounded-lg shadow transition">
+      <button onclick="app.reconnectActiveSession()" class="px-3 py-1.5 bg-amber-300 hover:bg-amber-200 text-slate-950 font-black rounded-xl shadow transition">
         ¡Volver a Entrar! 🚀
       </button>
-      <button onclick="app.dismissReconnect()" class="text-slate-400 hover:text-white px-1.5 text-sm" title="Descartar">
+      <button onclick="app.dismissReconnect()" class="text-white/80 hover:text-white px-1.5 text-sm font-bold" title="Descartar">
         ✕
       </button>
     </div>
@@ -174,125 +213,220 @@
   <main id="app-container" class="flex-1 flex flex-col relative w-full overflow-x-hidden overflow-y-visible">
 
     <!-- ============================================================= -->
-    <!-- VIEW 1: HOME SELECTION SCREEN -->
+    <!-- VIEW 1: HOME SELECTION SCREEN (Hub Colorido Estilo StopotS) -->
     <!-- ============================================================= -->
-    <section id="view-home" class="flex-1 flex flex-col items-center justify-start sm:justify-center py-6 px-4 sm:p-8 text-center max-w-4xl mx-auto w-full my-auto">
-      <div class="relative mb-4 sm:mb-6">
-        <div class="absolute -inset-4 bg-gradient-to-r from-cyan-500 via-purple-600 to-amber-500 rounded-full blur-xl opacity-40 animate-pulse"></div>
-        <img src="./logo.jpg" onerror="this.onerror=null; this.src='./public/logo.jpg';" alt="Wise Sheep Logo" class="relative w-28 h-28 sm:w-36 sm:h-36 md:w-44 md:h-44 rounded-3xl border-4 border-amber-400/80 shadow-2xl object-cover glow-gold mx-auto bg-slate-900" />
+    <section id="view-home" class="flex-1 flex flex-col items-center justify-start py-5 px-3.5 sm:px-6 md:py-7 max-w-5xl mx-auto w-full">
+
+      <!-- Hero Compacto y Alegre -->
+      <div class="flex flex-col items-center text-center mb-5 sm:mb-6">
+        <div class="relative mb-3">
+          <div class="absolute -inset-3 bg-gradient-to-r from-yellow-300 via-pink-400 to-cyan-300 rounded-full blur-xl opacity-65 animate-pulse"></div>
+          <img src="./logo.jpg" onerror="this.onerror=null; this.src='./public/logo.jpg';" alt="Wise Sheep Logo" class="relative w-20 h-20 sm:w-24 sm:h-24 rounded-3xl border-4 border-yellow-300 shadow-2xl object-cover mx-auto bg-indigo-900" />
+        </div>
+        <h2 class="font-display text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white drop-shadow-md leading-tight">
+          ¡Juega en vivo con <span class="text-yellow-300">tus amigos</span>! 🎉
+        </h2>
+        <p class="text-indigo-100 text-xs sm:text-sm md:text-base max-w-2xl mt-1.5 font-medium">
+          Proyecta la pantalla en TV o computador y todos entran desde su celular con un <strong>código PIN de 4 dígitos</strong>.
+        </p>
       </div>
 
-      <h2 class="text-2xl sm:text-3xl md:text-5xl font-black tracking-tight mb-2 sm:mb-3">
-        ¿Listos para desafiar su <span class="bg-gradient-to-r from-amber-400 to-yellow-200 bg-clip-text text-transparent">sabiduría bíblica</span>?
-      </h2>
-      <p class="text-slate-300 text-xs sm:text-sm md:text-lg max-w-xl mb-6 sm:mb-8">
-        Conéctense a la pantalla principal con sus teléfonos, compitan individualmente o en equipos (¡Hombres vs Mujeres!) y participen en votaciones del grupo.
-      </p>
+      <!-- TARJETA DESTACADA: UNIRSE RÁPIDO CON PIN DESDE EL CELULAR -->
+      <div class="w-full mb-6 rounded-3xl p-4 sm:p-5 bg-gradient-to-r from-cyan-400 via-sky-500 to-blue-600 border-2 border-white/70 shadow-2xl">
+        <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-3 text-left w-full md:w-auto">
+            <div class="w-14 h-14 rounded-2xl bg-white/25 border-2 border-white/60 flex items-center justify-center text-3xl shrink-0 shadow-md">
+              📱
+            </div>
+            <div>
+              <span class="inline-block text-[10px] font-black uppercase tracking-wider bg-yellow-300 text-slate-950 px-2.5 py-0.5 rounded-full mb-1">
+                ¿Juegas desde tu celular?
+              </span>
+              <h3 class="font-display font-bold text-xl sm:text-2xl text-white leading-tight">
+                Únete a una Sala con Código PIN
+              </h3>
+              <p class="text-xs text-sky-50 font-medium">
+                Sirve para ¡STOP!, ¡Basta Relámpago!, ¡Ordena el Versículo! y todas las Trivias
+              </p>
+            </div>
+          </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 w-full max-w-lg">
-        <!-- Botón Anfitrión -->
-        <button onclick="app.startHostSetup('BIBLE')" class="btn-3d bg-gradient-to-br from-indigo-600 to-purple-700 hover:from-indigo-500 hover:to-purple-600 border border-purple-400/30 p-4 sm:p-5 rounded-2xl flex flex-col items-center justify-center text-center group">
-          <span class="text-3xl sm:text-4xl mb-1.5 sm:mb-2 group-hover:scale-110 transition-transform">🖥️</span>
-          <span class="font-bold text-lg sm:text-xl text-white">Soy el Anfitrión</span>
-          <span class="text-xs text-indigo-200 mt-1">Proyectar en TV, Monitor o Computador</span>
-        </button>
+          <form onsubmit="event.preventDefault(); app.quickJoinFromHome();" class="flex items-center gap-2 w-full md:w-auto shrink-0">
+            <input
+              type="number"
+              id="home-quick-pin"
+              placeholder="PIN (ej. 4829)"
+              class="w-36 sm:w-44 bg-white text-slate-900 placeholder:text-slate-400 font-black text-center text-lg sm:text-xl tracking-widest py-3 px-3 rounded-2xl border-2 border-white shadow-inner outline-none focus:ring-4 focus:ring-yellow-300"
+            />
+            <button type="submit" class="btn-3d flex-1 md:flex-none px-5 sm:px-6 py-3.5 bg-gradient-to-b from-yellow-300 to-amber-400 hover:from-yellow-200 hover:to-amber-300 text-slate-950 font-black text-sm sm:text-base rounded-2xl border-2 border-white whitespace-nowrap flex items-center justify-center gap-1.5">
+              <span>¡ENTRAR!</span> <span>🚀</span>
+            </button>
+          </form>
+        </div>
+      </div>
 
-        <!-- Botón Jugador -->
-        <button onclick="app.startPlayerJoin()" class="btn-3d bg-gradient-to-br from-cyan-600 to-blue-700 hover:from-cyan-500 hover:to-blue-600 border border-cyan-400/30 p-4 sm:p-5 rounded-2xl flex flex-col items-center justify-center text-center group">
-          <span class="text-3xl sm:text-4xl mb-1.5 sm:mb-2 group-hover:scale-110 transition-transform">📱</span>
-          <span class="font-bold text-lg sm:text-xl text-white">Unirme a una Sala</span>
-          <span class="text-xs text-cyan-200 mt-1">Jugar desde mi teléfono con PIN</span>
+      <!-- SECCIÓN DE JUEGOS: CREAR SALA (ANFITRIÓN) -->
+      <div class="w-full">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5 px-1">
+          <h3 class="font-display font-bold text-lg sm:text-xl text-white flex items-center gap-2">
+            <span>🎮</span> Elige un Juego para Crear Sala (Anfitrión)
+          </h3>
+          <button onclick="app.startPlayerJoin()" class="text-xs font-extrabold bg-white/15 hover:bg-white/25 border border-white/30 text-yellow-200 px-3 py-1.5 rounded-full transition">
+            📱 Pantalla completa de Jugador →
+          </button>
+        </div>
+
+        <!-- FILA PRINCIPAL: JUEGOS DE PALABRAS Y VERSÍCULOS EN VIVO -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+          <!-- 1. 🛑 ¡STOP! (Tutti Frutti estilo StopotS) -->
+          <button onclick="app.startHostSetup('STOP')" class="game-tile text-left rounded-3xl p-5 bg-gradient-to-br from-orange-500 via-rose-500 to-pink-600 border-2 border-yellow-200/90 text-white flex flex-col justify-between group relative overflow-hidden">
+            <div class="absolute -right-5 -top-5 w-24 h-24 rounded-full bg-yellow-300/20 blur-md pointer-events-none"></div>
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="w-14 h-14 rounded-2xl bg-white/20 border-2 border-white/50 flex items-center justify-center text-3xl group-hover:scale-110 transition-transform shadow-md">🛑</span>
+                <span class="text-[10px] font-black uppercase tracking-wider bg-yellow-300 text-slate-950 px-2.5 py-1 rounded-full shadow">🔥 Estilo StopotS</span>
+              </div>
+              <h4 class="font-display font-bold text-2xl leading-tight mb-1">¡STOP! (Tutti Frutti)</h4>
+              <p class="text-xs sm:text-sm text-rose-50/95 leading-snug">
+                Ruleta de letras, <strong id="home-stop-cats-count">21</strong> categorías (Clásico, Biblia, Latino) y botón <strong>🛑 ¡STOP!</strong> en vivo desde el celular.
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-white/25 flex items-center justify-between text-xs font-black">
+              <span class="text-yellow-200">Única +100 • Repetida +50</span>
+              <span class="bg-white text-rose-600 px-3 py-1 rounded-full shadow">Crear Sala ➡️</span>
+            </div>
+          </button>
+
+          <!-- 2. ⚡ ¡Basta Relámpago! (Palabra Única Express) -->
+          <button onclick="app.startHostSetup('WORD_BLITZ')" class="game-tile text-left rounded-3xl p-5 bg-gradient-to-br from-amber-400 via-orange-500 to-fuchsia-600 border-2 border-yellow-200/90 text-white flex flex-col justify-between group relative overflow-hidden">
+            <div class="absolute -right-5 -top-5 w-24 h-24 rounded-full bg-white/20 blur-md pointer-events-none"></div>
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="w-14 h-14 rounded-2xl bg-white/20 border-2 border-white/50 flex items-center justify-center text-3xl group-hover:scale-110 transition-transform shadow-md">⚡</span>
+                <span class="text-[10px] font-black uppercase tracking-wider bg-white text-fuchsia-700 px-2.5 py-1 rounded-full shadow">⚡ Nuevo • Express</span>
+              </div>
+              <h4 class="font-display font-bold text-2xl leading-tight mb-1">¡Basta Relámpago!</h4>
+              <p class="text-xs sm:text-sm text-amber-50/95 leading-snug">
+                1 reto creativo + 1 letra (<strong id="home-blitz-prompts-count">105</strong> retos). ¡Piensa una palabra que nadie más repita antes del tiempo!
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-white/25 flex items-center justify-between text-xs font-black">
+              <span class="text-yellow-100">Única hasta 1,000 • 💥 Choque 250</span>
+              <span class="bg-white text-fuchsia-700 px-3 py-1 rounded-full shadow">Crear Sala ➡️</span>
+            </div>
+          </button>
+
+          <!-- 3. 🧩 ¡Ordena el Versículo! -->
+          <button onclick="app.startHostSetup('VERSE_ORDER')" class="game-tile text-left rounded-3xl p-5 bg-gradient-to-br from-emerald-500 via-teal-500 to-cyan-600 border-2 border-emerald-200/90 text-white flex flex-col justify-between group relative overflow-hidden">
+            <div class="absolute -right-5 -top-5 w-24 h-24 rounded-full bg-yellow-300/20 blur-md pointer-events-none"></div>
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="w-14 h-14 rounded-2xl bg-white/20 border-2 border-white/50 flex items-center justify-center text-3xl group-hover:scale-110 transition-transform shadow-md">🧩</span>
+                <span class="text-[10px] font-black uppercase tracking-wider bg-emerald-200 text-slate-950 px-2.5 py-1 rounded-full shadow">📖 RVR1960</span>
+              </div>
+              <h4 class="font-display font-bold text-2xl leading-tight mb-1">¡Ordena el Versículo!</h4>
+              <p class="text-xs sm:text-sm text-emerald-50/95 leading-snug">
+                <strong id="home-verse-order-count">120</strong> citas bíblicas desordenadas para armar tocando piezas en el celular. <strong>Más rápido = más puntos</strong>.
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-white/25 flex items-center justify-between text-xs font-black">
+              <span class="text-yellow-200">Semilla a Maestro</span>
+              <span class="bg-white text-teal-700 px-3 py-1 rounded-full shadow">Crear Sala ➡️</span>
+            </div>
+          </button>
+        </div>
+
+        <!-- FILA SECUNDARIA: TRIVIAS MULTIJUGADOR CON VELOCIDAD -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+          <!-- 4. 📖 Trivia Bíblica -->
+          <button onclick="app.startHostSetup('BIBLE')" class="game-tile text-left rounded-3xl p-4 sm:p-5 bg-gradient-to-br from-indigo-500 via-violet-600 to-purple-700 border-2 border-indigo-200/80 text-white flex flex-col justify-between group">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <span class="w-12 h-12 rounded-2xl bg-white/20 border border-white/40 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">📖</span>
+                <span class="text-[10px] font-black uppercase bg-amber-300 text-slate-950 px-2.5 py-0.5 rounded-full">1,069 Preguntas</span>
+              </div>
+              <h4 class="font-display font-bold text-xl leading-tight mb-1">Trivia Bíblica</h4>
+              <p class="text-xs text-indigo-100 leading-snug">
+                Preguntas, verdadero/falso y emojis de la Biblia con puntaje por velocidad.
+              </p>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-white/20 flex items-center justify-between text-xs font-black text-yellow-200">
+              <span>🖥️ Crear Sala</span>
+              <span>➡️</span>
+            </div>
+          </button>
+
+          <!-- 5. 🇻🇪 Trivia Venezuela -->
+          <button onclick="app.startHostSetup('VENEZUELA')" class="game-tile text-left rounded-3xl p-4 sm:p-5 bg-gradient-to-br from-yellow-500 via-blue-600 to-red-600 border-2 border-yellow-200/90 text-white flex flex-col justify-between group">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <span class="w-12 h-12 rounded-2xl bg-white/20 border border-white/40 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">🇻🇪</span>
+                <span class="text-[10px] font-black uppercase bg-yellow-300 text-slate-950 px-2.5 py-0.5 rounded-full"><span id="home-vzla-count">575</span> Preguntas</span>
+              </div>
+              <h4 class="font-display font-bold text-xl leading-tight mb-1">¡Trivia Venezuela!</h4>
+              <p class="text-xs text-yellow-50 leading-snug">
+                Modismos, jerga, comida criolla, cultura y emojis venezolanos (100% aparte).
+              </p>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-white/25 flex items-center justify-between text-xs font-black text-yellow-200">
+              <span>🖥️ Crear Sala</span>
+              <span>➡️</span>
+            </div>
+          </button>
+
+          <!-- 6. 🇨🇱 Trivia Chile -->
+          <button onclick="app.startHostSetup('CHILE')" class="game-tile text-left rounded-3xl p-4 sm:p-5 bg-gradient-to-br from-sky-500 via-blue-700 to-red-600 border-2 border-sky-200/90 text-white flex flex-col justify-between group">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <span class="w-12 h-12 rounded-2xl bg-white/20 border border-white/40 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">🇨🇱</span>
+                <span class="text-[10px] font-black uppercase bg-white text-blue-700 px-2.5 py-0.5 rounded-full"><span id="home-chile-count">540</span> Preguntas</span>
+              </div>
+              <h4 class="font-display font-bold text-xl leading-tight mb-1">¡Trivia Chile!</h4>
+              <p class="text-xs text-sky-50 leading-snug">
+                Chilenismos, comida típica, geografía, historia y emojis chilenos (100% aparte).
+              </p>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-white/25 flex items-center justify-between text-xs font-black text-sky-100">
+              <span>🖥️ Crear Sala</span>
+              <span>➡️</span>
+            </div>
+          </button>
+        </div>
+
+        <!-- BANNER GRUPAL: 🎭 ¡ADIVINA EN EQUIPO! (MÍMICA Y PISTAS) -->
+        <button onclick="app.openCharadesSetup()" class="game-tile w-full rounded-3xl p-4 sm:p-5 bg-gradient-to-r from-fuchsia-600 via-pink-500 to-amber-500 border-2 border-pink-200/90 text-white flex items-center justify-between text-left gap-4 group">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <span class="w-14 h-14 rounded-2xl bg-white/20 border-2 border-white/50 flex items-center justify-center text-3xl group-hover:scale-110 transition-transform shrink-0 shadow-md">🎭</span>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h4 class="font-display font-bold text-xl sm:text-2xl leading-tight">¡Adivina en Equipo! (Mímica y Pistas)</h4>
+                <span class="text-[10px] bg-white text-pink-600 font-black px-2.5 py-0.5 rounded-full uppercase shadow">Sin Teléfonos • Grupal</span>
+              </div>
+              <p class="text-xs sm:text-sm text-pink-50/95 mt-0.5">
+                <strong id="home-charades-count">1106</strong> tarjetas en <strong>18 categorías</strong> (🎄 Navidad, Biblia, 🇻🇪 Venezuela, 🇨🇱 Chile, Cine, Deportes y más).
+              </p>
+            </div>
+          </div>
+          <span class="hidden sm:inline-flex bg-white text-pink-600 font-black text-xs px-4 py-2 rounded-full shadow shrink-0">Jugar Ahora ➡️</span>
         </button>
       </div>
 
-      <!-- Acceso Directo a Modalidades Adicionales -->
-      <div class="mt-4 w-full max-w-lg space-y-3">
-        <!-- Nuevo Juego Multijugador: ¡Ordena el Versículo! -->
-        <button onclick="app.startHostSetup('VERSE_ORDER')" class="w-full btn-3d bg-gradient-to-r from-emerald-600/30 via-teal-600/30 to-cyan-500/25 hover:from-emerald-600/45 hover:via-teal-600/45 hover:to-cyan-500/40 border-2 border-emerald-400/70 p-3.5 sm:p-4 rounded-2xl flex items-center justify-between text-left gap-3 group shadow-lg">
-          <div class="flex items-center gap-3 min-w-0">
-            <span class="text-3xl sm:text-4xl group-hover:scale-110 transition-transform shrink-0">🧩</span>
-            <div class="min-w-0">
-              <div class="font-extrabold text-sm sm:text-base text-white flex items-center gap-2 flex-wrap">
-                <span>¡Ordena el Versículo! (Citas Bíblicas)</span>
-                <span class="text-[10px] bg-emerald-400 text-slate-950 font-black px-2 py-0.5 rounded-full uppercase">Nuevo</span>
-              </div>
-              <div class="text-[11px] sm:text-xs text-slate-200/90 mt-0.5">
-                <span id="home-verse-order-count">120</span> versículos RVR1960 desordenados • Los jugadores los arman desde su teléfono • <strong>Más rápido = más puntos</strong>
-              </div>
-            </div>
-          </div>
-          <span class="text-emerald-300 font-black text-lg shrink-0">➡️</span>
-        </button>
-
-        <button onclick="app.startHostSetup('VENEZUELA')" class="w-full btn-3d bg-gradient-to-r from-yellow-500/20 via-blue-700/35 to-red-600/25 hover:from-yellow-500/30 hover:via-blue-600/45 hover:to-red-600/35 border-2 border-yellow-400/60 p-3.5 sm:p-4 rounded-2xl flex items-center justify-between text-left gap-3 group shadow-lg">
-          <div class="flex items-center gap-3 min-w-0">
-            <span class="text-3xl sm:text-4xl group-hover:scale-110 transition-transform shrink-0">🇻🇪</span>
-            <div class="min-w-0">
-              <div class="font-extrabold text-sm sm:text-base text-white flex items-center gap-2 flex-wrap">
-                <span>Módulo Aparte: ¡Trivia Venezuela!</span>
-                <span class="text-[10px] bg-yellow-400 text-slate-950 font-black px-2 py-0.5 rounded-full uppercase">Aparte</span>
-              </div>
-              <div class="text-[11px] sm:text-xs text-slate-200/90 mt-0.5">
-                <span id="home-vzla-count">575</span> preguntas de modismos, jerga, comida, cultura y emojis • <strong>100% aparte de la Biblia</strong>
-              </div>
-            </div>
-          </div>
-          <span class="text-amber-300 font-black text-lg shrink-0">➡️</span>
-        </button>
-
-        <!-- Acceso Directo al Módulo Aparte de Chile -->
-        <button onclick="app.startHostSetup('CHILE')" class="w-full btn-3d bg-gradient-to-r from-blue-700/40 via-slate-800/75 to-red-600/35 hover:from-blue-600/50 hover:via-slate-800/85 hover:to-red-500/45 border-2 border-sky-400/70 p-3.5 sm:p-4 rounded-2xl flex items-center justify-between text-left gap-3 group shadow-lg">
-          <div class="flex items-center gap-3 min-w-0">
-            <span class="text-3xl sm:text-4xl group-hover:scale-110 transition-transform shrink-0">🇨🇱</span>
-            <div class="min-w-0">
-              <div class="font-extrabold text-sm sm:text-base text-white flex items-center gap-2 flex-wrap">
-                <span>Módulo Aparte: ¡Trivia Chile!</span>
-                <span class="text-[10px] bg-sky-400 text-slate-950 font-black px-2 py-0.5 rounded-full uppercase">Nuevo</span>
-              </div>
-              <div class="text-[11px] sm:text-xs text-slate-200/90 mt-0.5">
-                <span id="home-chile-count">540</span> preguntas de chilenismos, comida, geografía, cultura y emojis • <strong>100% aparte de la Biblia</strong>
-              </div>
-            </div>
-          </div>
-          <span class="text-sky-300 font-black text-lg shrink-0">➡️</span>
-        </button>
-
-        <!-- Acceso Directo a Nueva Modalidad Grupal: ¡Adivina la Palabra o Acción! (Mímica y Pistas) -->
-        <button onclick="app.openCharadesSetup()" class="w-full btn-3d bg-gradient-to-r from-fuchsia-600/30 via-pink-600/30 to-amber-500/25 hover:from-fuchsia-600/45 hover:via-pink-600/45 hover:to-amber-500/40 border-2 border-pink-400/70 p-3.5 sm:p-4 rounded-2xl flex items-center justify-between text-left gap-3 group shadow-lg">
-          <div class="flex items-center gap-3 min-w-0">
-            <span class="text-3xl sm:text-4xl group-hover:scale-110 transition-transform shrink-0">🎭</span>
-            <div class="min-w-0">
-              <div class="font-extrabold text-sm sm:text-base text-white flex items-center gap-2 flex-wrap">
-                <span>¡Adivina en Equipo! (Mímica y Pistas)</span>
-                <span class="text-[10px] bg-pink-400 text-slate-950 font-black px-2 py-0.5 rounded-full uppercase">Grupal</span>
-              </div>
-              <div class="text-[11px] sm:text-xs text-slate-200/90 mt-0.5">
-                <span id="home-charades-count">1106</span> tarjetas cortas en <strong>18 categorías</strong> (🎄 Navidad, Biblia, Venezuela, 🇨🇱 Chile, Cine, Deportes y más) • Fácil a Difícil
-              </div>
-            </div>
-          </div>
-          <span class="text-pink-300 font-black text-lg shrink-0">➡️</span>
-        </button>
-      </div>
-
-      <div class="mt-6 sm:mt-8 flex flex-wrap items-center justify-center gap-2.5 sm:gap-4 text-xs text-slate-400">
-        <span class="flex items-center gap-1.5 bg-slate-900 px-3 py-1.5 rounded-full border border-slate-800">
-          <span>🦁 vs 👑</span> Hombres vs Mujeres
+      <!-- Chips informativos alegres -->
+      <div class="mt-6 flex flex-wrap items-center justify-center gap-2 text-xs text-white/90 font-bold">
+        <span class="flex items-center gap-1.5 bg-white/15 backdrop-blur px-3 py-1.5 rounded-full border border-white/25">
+          <span>🛑</span> ¡STOP! en Vivo
         </span>
-        <span class="flex items-center gap-1.5 bg-slate-900 px-3 py-1.5 rounded-full border border-slate-800">
-          <span>🎄</span> Navidad + 16 Categorías de Mímica
+        <span class="flex items-center gap-1.5 bg-white/15 backdrop-blur px-3 py-1.5 rounded-full border border-white/25">
+          <span>⚡</span> Basta Relámpago
         </span>
-        <span class="flex items-center gap-1.5 bg-slate-900 px-3 py-1.5 rounded-full border border-slate-800">
-          <span>🗳️</span> Votaciones y Premios
+        <span class="flex items-center gap-1.5 bg-white/15 backdrop-blur px-3 py-1.5 rounded-full border border-white/25">
+          <span>🦁 vs 👑</span> Hasta 7 Equipos o Individual
         </span>
-        <span class="flex items-center gap-1.5 bg-slate-900 px-3 py-1.5 rounded-full border border-slate-800">
+        <span class="flex items-center gap-1.5 bg-white/15 backdrop-blur px-3 py-1.5 rounded-full border border-white/25">
+          <span>🗳️</span> Votaciones Grupales
+        </span>
+        <span class="flex items-center gap-1.5 bg-white/15 backdrop-blur px-3 py-1.5 rounded-full border border-white/25">
           <span>🧩</span> Ordena el Versículo
-        </span>
-        <span class="flex items-center gap-1.5 bg-slate-900 px-3 py-1.5 rounded-full border border-slate-800">
-          <span>🇻🇪</span> Módulo Venezuela (Aparte)
-        </span>
-        <span class="flex items-center gap-1.5 bg-slate-900 px-3 py-1.5 rounded-full border border-slate-800">
-          <span>🇨🇱</span> Módulo Chile (Aparte)
         </span>
       </div>
     </section>
@@ -300,113 +434,138 @@
     <!-- ============================================================= -->
     <!-- VIEW 2: HOST SETUP SCREEN (Configurar Sala) -->
     <!-- ============================================================= -->
-    <section id="view-host-setup" class="hidden flex-1 py-6 px-4 sm:p-6 max-w-3xl mx-auto w-full flex flex-col">
-      <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 sm:p-8 shadow-2xl my-auto w-full">
-        <div class="flex items-center justify-between mb-6 border-b border-slate-800 pb-4">
-          <h3 class="text-2xl font-bold flex items-center gap-2">
-            <span>⚙️</span> Configurar Nueva Sala
-          </h3>
-          <button onclick="app.showHome()" class="text-slate-400 hover:text-white text-sm">Cancelar</button>
+    <section id="view-host-setup" class="hidden flex-1 py-5 px-3.5 sm:p-6 max-w-4xl mx-auto w-full flex flex-col">
+      <div class="glass-card rounded-3xl p-5 sm:p-8 my-auto w-full">
+        <div class="flex items-center justify-between mb-6 border-b border-white/15 pb-4">
+          <div>
+            <h3 class="font-display text-2xl sm:text-3xl font-bold flex items-center gap-2 text-white">
+              <span>🎮</span> Configurar Nueva Sala
+            </h3>
+            <p class="text-xs text-indigo-200 mt-0.5">Elige tu juego, modalidad y abre la pantalla con PIN y código QR.</p>
+          </div>
+          <button onclick="app.showHome()" class="px-3.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs border border-white/20 transition">← Volver</button>
         </div>
 
         <div class="space-y-6">
-          <!-- Selector de Módulo Independiente (Biblia vs Ordena el Versículo vs Venezuela vs Chile) -->
+          <!-- Selector de Juego / Módulo Independiente (6 juegos multijugador con PIN) -->
           <div>
-            <label class="block text-sm font-semibold text-slate-300 mb-2">Módulo de Juego (Independientes — nunca se mezclan):</label>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <button type="button" id="module-btn-BIBLE" onclick="app.selectGameModule('BIBLE')" class="cursor-pointer border-2 border-amber-400 bg-indigo-950/60 rounded-2xl p-3.5 flex items-center gap-3 text-left transition shadow-lg">
-                <span class="text-3xl shrink-0">📖</span>
+            <label class="block text-sm font-extrabold text-yellow-200 mb-2.5">1. Elige el Juego Multijugador:</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              <button type="button" id="module-btn-STOP" onclick="app.selectGameModule('STOP')" class="cursor-pointer border-2 border-yellow-300 bg-gradient-to-r from-orange-500 via-rose-500 to-pink-600 rounded-2xl p-3.5 flex items-center gap-3 text-left transition shadow-xl">
+                <span class="text-3xl shrink-0">🛑</span>
                 <div class="min-w-0">
-                  <div class="font-extrabold text-white text-sm">Trivia Bíblica</div>
-                  <div class="text-[11px] text-amber-200"><span id="setup-mod-bible-count">1069</span> preguntas y emojis</div>
+                  <div class="font-extrabold text-white text-sm flex items-center gap-1.5 flex-wrap">
+                    <span>¡STOP!</span>
+                    <span class="text-[9px] bg-yellow-300 text-slate-950 font-black px-1.5 py-0.5 rounded uppercase">StopotS</span>
+                  </div>
+                  <div class="text-[11px] text-rose-100">Tutti Frutti en vivo</div>
                 </div>
               </button>
 
-              <button type="button" id="module-btn-VERSE_ORDER" onclick="app.selectGameModule('VERSE_ORDER')" class="cursor-pointer border-2 border-slate-800 bg-slate-900 hover:border-emerald-400/60 rounded-2xl p-3.5 flex items-center gap-3 text-left transition">
+              <button type="button" id="module-btn-WORD_BLITZ" onclick="app.selectGameModule('WORD_BLITZ')" class="cursor-pointer border-2 border-white/15 bg-white/10 hover:bg-white/15 rounded-2xl p-3.5 flex items-center gap-3 text-left transition">
+                <span class="text-3xl shrink-0">⚡</span>
+                <div class="min-w-0">
+                  <div class="font-extrabold text-white text-sm flex items-center gap-1.5 flex-wrap">
+                    <span>Basta Relámpago</span>
+                    <span class="text-[9px] bg-amber-300 text-slate-950 font-black px-1.5 py-0.5 rounded uppercase">Nuevo</span>
+                  </div>
+                  <div class="text-[11px] text-indigo-200">1 palabra única rápida</div>
+                </div>
+              </button>
+
+              <button type="button" id="module-btn-VERSE_ORDER" onclick="app.selectGameModule('VERSE_ORDER')" class="cursor-pointer border-2 border-white/15 bg-white/10 hover:bg-white/15 rounded-2xl p-3.5 flex items-center gap-3 text-left transition">
                 <span class="text-3xl shrink-0">🧩</span>
                 <div class="min-w-0">
                   <div class="font-extrabold text-white text-sm flex items-center gap-1.5 flex-wrap">
-                    <span>Ordena el Versículo</span>
-                    <span class="text-[9px] bg-emerald-400 text-slate-950 font-black px-1.5 py-0.5 rounded uppercase">Citas</span>
+                    <span>Ordena Versículo</span>
+                    <span class="text-[9px] bg-emerald-300 text-slate-950 font-black px-1.5 py-0.5 rounded uppercase">Citas</span>
                   </div>
-                  <div class="text-[11px] text-slate-400"><span id="setup-mod-verse-count">120</span> citas desordenadas</div>
+                  <div class="text-[11px] text-indigo-200"><span id="setup-mod-verse-count">120</span> citas RVR1960</div>
                 </div>
               </button>
 
-              <button type="button" id="module-btn-VENEZUELA" onclick="app.selectGameModule('VENEZUELA')" class="cursor-pointer border-2 border-slate-800 bg-slate-900 hover:border-yellow-400/60 rounded-2xl p-3.5 flex items-center gap-3 text-left transition">
+              <button type="button" id="module-btn-BIBLE" onclick="app.selectGameModule('BIBLE')" class="cursor-pointer border-2 border-white/15 bg-white/10 hover:bg-white/15 rounded-2xl p-3.5 flex items-center gap-3 text-left transition">
+                <span class="text-3xl shrink-0">📖</span>
+                <div class="min-w-0">
+                  <div class="font-extrabold text-white text-sm">Trivia Bíblica</div>
+                  <div class="text-[11px] text-indigo-200"><span id="setup-mod-bible-count">1069</span> preguntas y emojis</div>
+                </div>
+              </button>
+
+              <button type="button" id="module-btn-VENEZUELA" onclick="app.selectGameModule('VENEZUELA')" class="cursor-pointer border-2 border-white/15 bg-white/10 hover:bg-white/15 rounded-2xl p-3.5 flex items-center gap-3 text-left transition">
                 <span class="text-3xl shrink-0">🇻🇪</span>
                 <div class="min-w-0">
                   <div class="font-extrabold text-white text-sm flex items-center gap-1.5 flex-wrap">
                     <span>Trivia Venezuela</span>
-                    <span class="text-[9px] bg-yellow-400 text-slate-950 font-black px-1.5 py-0.5 rounded uppercase">Aparte</span>
+                    <span class="text-[9px] bg-yellow-300 text-slate-950 font-black px-1.5 py-0.5 rounded uppercase">Aparte</span>
                   </div>
-                  <div class="text-[11px] text-slate-400"><span id="setup-mod-vzla-count">575</span> modismos y cultura</div>
+                  <div class="text-[11px] text-indigo-200"><span id="setup-mod-vzla-count">575</span> modismos y cultura</div>
                 </div>
               </button>
 
-              <button type="button" id="module-btn-CHILE" onclick="app.selectGameModule('CHILE')" class="cursor-pointer border-2 border-slate-800 bg-slate-900 hover:border-sky-400/60 rounded-2xl p-3.5 flex items-center gap-3 text-left transition">
+              <button type="button" id="module-btn-CHILE" onclick="app.selectGameModule('CHILE')" class="cursor-pointer border-2 border-white/15 bg-white/10 hover:bg-white/15 rounded-2xl p-3.5 flex items-center gap-3 text-left transition">
                 <span class="text-3xl shrink-0">🇨🇱</span>
                 <div class="min-w-0">
                   <div class="font-extrabold text-white text-sm flex items-center gap-1.5 flex-wrap">
                     <span>Trivia Chile</span>
-                    <span class="text-[9px] bg-sky-400 text-slate-950 font-black px-1.5 py-0.5 rounded uppercase">Nuevo</span>
+                    <span class="text-[9px] bg-sky-300 text-slate-950 font-black px-1.5 py-0.5 rounded uppercase">Aparte</span>
                   </div>
-                  <div class="text-[11px] text-slate-400"><span id="setup-mod-chile-count">540</span> chilenismos y cultura</div>
+                  <div class="text-[11px] text-indigo-200"><span id="setup-mod-chile-count">540</span> chilenismos y cultura</div>
                 </div>
               </button>
             </div>
-            <div id="setup-module-note" class="mt-2 text-[11px] text-indigo-200 bg-indigo-950/40 border border-indigo-500/30 rounded-xl px-3 py-1.5 flex items-center gap-2">
-              <span>🔒</span>
-              <span>Módulo activo: <strong>Trivia Bíblica</strong> (solo preguntas de la Biblia, nunca mezcladas con Venezuela ni Chile).</span>
+            <div id="setup-module-note" class="mt-2.5 text-[11px] text-amber-100 bg-orange-500/25 border border-yellow-300/60 rounded-xl px-3 py-2 flex items-center gap-2 font-semibold">
+              <span>🛑</span>
+              <span>Módulo activo: <strong>¡STOP! (Tutti Frutti en Vivo)</strong></span>
             </div>
           </div>
 
-          <!-- Modo de Juego -->
+          <!-- Modo de Juego (Funciona para los 6 juegos!) -->
           <div>
-            <label class="block text-sm font-semibold text-slate-300 mb-2">Modalidad de Juego:</label>
+            <label class="block text-sm font-extrabold text-yellow-200 mb-2">2. Modalidad de Participación:</label>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <label class="cursor-pointer border-2 border-indigo-600 bg-indigo-950/40 rounded-2xl p-4 flex items-center gap-3 transition" id="mode-opt-teams">
-                <input type="radio" name="game-mode" value="TEAMS" checked onchange="app.updateModeSelection(this.value)" class="text-indigo-600 focus:ring-0" />
+              <label class="cursor-pointer border-2 border-cyan-300 bg-gradient-to-r from-cyan-500/30 to-indigo-500/40 rounded-2xl p-4 flex items-center gap-3 transition shadow-lg" id="mode-opt-teams">
+                <input type="radio" name="game-mode" value="TEAMS" checked onchange="app.updateModeSelection(this.value)" class="accent-amber-400 w-4 h-4 focus:ring-0" />
                 <div>
-                  <div class="font-bold text-white flex items-center gap-2">
+                  <div class="font-extrabold text-white flex items-center gap-2">
                     <span>⚔️</span> Por Equipos (Hasta 7 Equipos)
                   </div>
-                  <div class="text-xs text-indigo-300">Compite en bandos con nombres personalizados</div>
+                  <div class="text-xs text-cyan-100">Compite en bandos con nombres personalizados</div>
                 </div>
               </label>
 
-              <label class="cursor-pointer border-2 border-slate-800 bg-slate-900 rounded-2xl p-4 flex items-center gap-3 transition" id="mode-opt-indiv">
-                <input type="radio" name="game-mode" value="INDIVIDUAL" onchange="app.updateModeSelection(this.value)" class="text-indigo-600 focus:ring-0" />
+              <label class="cursor-pointer border-2 border-white/15 bg-white/10 hover:bg-white/15 rounded-2xl p-4 flex items-center gap-3 transition" id="mode-opt-indiv">
+                <input type="radio" name="game-mode" value="INDIVIDUAL" onchange="app.updateModeSelection(this.value)" class="accent-amber-400 w-4 h-4 focus:ring-0" />
                 <div>
-                  <div class="font-bold text-white flex items-center gap-2">
+                  <div class="font-extrabold text-white flex items-center gap-2">
                     <span>🏆</span> Individual (Todos contra todos)
                   </div>
-                  <div class="text-xs text-slate-400">Cada persona acumula sus propios puntos</div>
+                  <div class="text-xs text-indigo-200">Cada persona acumula sus propios puntos</div>
                 </div>
               </label>
             </div>
           </div>
 
           <!-- Panel de Configuración de Equipos (Hasta 7 equipos editables) -->
-          <div id="setup-teams-panel" class="space-y-3 bg-slate-800/40 border border-slate-700/60 rounded-2xl p-4 sm:p-5">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-700/60 pb-3">
+          <div id="setup-teams-panel" class="space-y-3 glass-soft rounded-2xl p-4 sm:p-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/15 pb-3">
               <div>
                 <h4 class="font-bold text-sm text-white flex items-center gap-2">
-                  <span>⚔️</span> Equipos en Competencia (<span id="setup-teams-count-label" class="text-amber-400 font-extrabold">2</span> de 7):
+                  <span>⚔️</span> Equipos en Competencia (<span id="setup-teams-count-label" class="text-yellow-300 font-black">2</span> de 7):
                 </h4>
-                <p class="text-[11px] text-slate-400">Edita los nombres a tu gusto o agrega más equipos (hasta 7).</p>
+                <p class="text-[11px] text-indigo-200">Edita los nombres a tu gusto o agrega hasta 7 equipos.</p>
               </div>
               <div class="flex items-center gap-1.5 flex-wrap">
-                <button type="button" onclick="app.setTeamsPreset(2)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-semibold border border-slate-700">
+                <button type="button" onclick="app.setTeamsPreset(2)" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold border border-white/20">
                   2 Equipos
                 </button>
-                <button type="button" onclick="app.setTeamsPreset(3)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-semibold border border-slate-700">
+                <button type="button" onclick="app.setTeamsPreset(3)" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold border border-white/20">
                   3 Equipos
                 </button>
-                <button type="button" onclick="app.setTeamsPreset(4)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-semibold border border-slate-700">
+                <button type="button" onclick="app.setTeamsPreset(4)" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold border border-white/20">
                   4 Equipos
                 </button>
-                <button type="button" onclick="app.addTeam()" id="btn-add-team" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold text-xs flex items-center gap-1 shadow">
+                <button type="button" onclick="app.addTeam()" id="btn-add-team" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-xs flex items-center gap-1 shadow">
                   <span>➕</span> Agregar
                 </button>
               </div>
@@ -418,85 +577,230 @@
             </div>
           </div>
 
+          <!-- ============================================================= -->
+          <!-- CONFIGURACIÓN EXCLUSIVA DE 🛑 ¡STOP! (TUTTI FRUTTI) -->
+          <!-- ============================================================= -->
+          <div id="setup-stop-options" class="space-y-4 bg-gradient-to-br from-orange-500/20 via-rose-500/20 to-pink-600/20 border-2 border-yellow-300/60 rounded-3xl p-4 sm:p-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/15 pb-3">
+              <div>
+                <h4 class="font-display font-bold text-lg text-white flex items-center gap-2">
+                  <span>🛑</span> Categorías y Reglas de ¡STOP!
+                </h4>
+                <p class="text-xs text-rose-100">Elige un paquete rápido o selecciona tus categorías favoritas (de 2 a 10).</p>
+              </div>
+              <span id="setup-stop-cat-count-badge" class="text-xs font-black bg-yellow-300 text-slate-950 px-3 py-1 rounded-full self-start sm:self-auto">
+                6 categorías elegidas
+              </span>
+            </div>
+
+            <!-- Paquetes rápidos -->
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="app.stopGames.applyStopPreset('CLASSIC')" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-orange-500 to-rose-500 hover:brightness-110 text-white font-extrabold text-xs border border-white/40 shadow">
+                🛑 Clásico StopotS (6)
+              </button>
+              <button type="button" onclick="app.stopGames.applyStopPreset('CLASSIC_PLUS')" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-fuchsia-500 to-purple-600 hover:brightness-110 text-white font-extrabold text-xs border border-white/40 shadow">
+                🎉 Fiesta Pro (8)
+              </button>
+              <button type="button" onclick="app.stopGames.applyStopPreset('BIBLE')" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 hover:brightness-110 text-white font-extrabold text-xs border border-white/40 shadow">
+                📖 Edición Bíblica (6)
+              </button>
+              <button type="button" onclick="app.stopGames.applyStopPreset('LATINO')" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-yellow-500 to-red-500 hover:brightness-110 text-white font-extrabold text-xs border border-white/40 shadow">
+                🌎 Sabor Latino (6)
+              </button>
+            </div>
+
+            <!-- Grid interactivo de categorías -->
+            <div id="setup-stop-categories-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              <!-- Rendered dynamically by stopGames.renderStopSetupUI() -->
+            </div>
+
+            <!-- Agregar categoría propia -->
+            <div class="flex gap-2">
+              <input type="text" id="setup-stop-custom-cat-input" maxlength="28" placeholder="✨ Agregar categoría propia (ej. Postre, Cantante, Superhéroe...)" class="flex-1 bg-white text-slate-900 placeholder:text-slate-400 font-bold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl outline-none focus:ring-2 focus:ring-yellow-300" />
+              <button type="button" onclick="app.stopGames.addCustomStopCategory()" class="btn-3d px-4 py-2 bg-yellow-300 hover:bg-yellow-200 text-slate-950 font-black text-xs rounded-xl shrink-0">
+                ➕ Agregar
+              </button>
+            </div>
+
+            <!-- Rondas, Tiempo y Letras Difíciles -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <div>
+                <label class="block text-xs font-extrabold text-yellow-200 mb-1">🎲 Cantidad de Letras (Rondas):</label>
+                <select id="setup-stop-rounds" class="w-full bg-indigo-950 border-2 border-white/25 rounded-xl px-3 py-2.5 text-white font-bold text-sm outline-none focus:border-yellow-300">
+                  <option value="3">3 Letras (Partida Rápida)</option>
+                  <option value="5" selected>5 Letras (Recomendado)</option>
+                  <option value="7">7 Letras (Fiesta Larga)</option>
+                  <option value="10">10 Letras (Maratón StopotS)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-extrabold text-yellow-200 mb-1">⏱️ Tiempo Máximo por Letra:</label>
+                <select id="setup-stop-time" class="w-full bg-indigo-950 border-2 border-white/25 rounded-xl px-3 py-2.5 text-white font-bold text-sm outline-none focus:border-yellow-300">
+                  <option value="60">60 Segundos (Frenético)</option>
+                  <option value="90" selected>90 Segundos (Ideal)</option>
+                  <option value="120">120 Segundos (Con calma)</option>
+                  <option value="150">150 Segundos (Muchas categorías)</option>
+                </select>
+              </div>
+            </div>
+
+            <label class="flex items-center justify-between gap-3 bg-white/10 border border-white/20 rounded-2xl p-3 cursor-pointer">
+              <div>
+                <div class="font-bold text-xs sm:text-sm text-white">🔤 Incluir letras difíciles (K, Ñ, Q, W, X, Y, Z)</div>
+                <div class="text-[11px] text-rose-100/80">Por defecto se usan las 20 letras más divertidas del español.</div>
+              </div>
+              <input type="checkbox" id="setup-stop-hard-letters" class="w-5 h-5 accent-amber-400 rounded cursor-pointer shrink-0" />
+            </label>
+          </div>
+
+          <!-- ============================================================= -->
+          <!-- CONFIGURACIÓN EXCLUSIVA DE ⚡ ¡BASTA RELÁMPAGO! -->
+          <!-- ============================================================= -->
+          <div id="setup-blitz-options" class="hidden space-y-4 bg-gradient-to-br from-amber-500/20 via-fuchsia-600/20 to-purple-700/25 border-2 border-amber-300/60 rounded-3xl p-4 sm:p-5">
+            <div class="border-b border-white/15 pb-3">
+              <h4 class="font-display font-bold text-lg text-white flex items-center gap-2">
+                <span>⚡</span> Temática y Ritmo de ¡Basta Relámpago!
+              </h4>
+              <p class="text-xs text-amber-100">Cada ronda lanza 1 reto creativo + 1 letra. ¡Escribe una palabra única más rápido que todos!</p>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <button type="button" id="blitz-theme-btn-MIXED" onclick="app.stopGames.selectBlitzTheme('MIXED')" class="p-3 rounded-2xl border-2 border-amber-300 bg-gradient-to-br from-amber-500/40 via-fuchsia-600/40 to-purple-700/50 text-white font-bold text-xs text-left shadow-lg transition">
+                <div class="text-2xl mb-1">🎲</div>
+                <div class="font-extrabold">Fiesta Mixta</div>
+                <div class="text-[10px] text-amber-100 mt-0.5">Todos los retos</div>
+              </button>
+              <button type="button" id="blitz-theme-btn-CLASSIC" onclick="app.stopGames.selectBlitzTheme('CLASSIC')" class="p-3 rounded-2xl border-2 border-white/15 bg-white/10 hover:bg-white/15 text-indigo-100 font-bold text-xs text-left transition">
+                <div class="text-2xl mb-1">⚡</div>
+                <div class="font-extrabold">Clásico Fiesta</div>
+                <div class="text-[10px] text-indigo-200 mt-0.5">45 retos creativos</div>
+              </button>
+              <button type="button" id="blitz-theme-btn-BIBLE" onclick="app.stopGames.selectBlitzTheme('BIBLE')" class="p-3 rounded-2xl border-2 border-white/15 bg-white/10 hover:bg-white/15 text-indigo-100 font-bold text-xs text-left transition">
+                <div class="text-2xl mb-1">📖</div>
+                <div class="font-extrabold">Edición Bíblica</div>
+                <div class="text-[10px] text-indigo-200 mt-0.5">30 retos bíblicos</div>
+              </button>
+              <button type="button" id="blitz-theme-btn-LATINO" onclick="app.stopGames.selectBlitzTheme('LATINO')" class="p-3 rounded-2xl border-2 border-white/15 bg-white/10 hover:bg-white/15 text-indigo-100 font-bold text-xs text-left transition">
+                <div class="text-2xl mb-1">🌎</div>
+                <div class="font-extrabold">Latino (VE+CL)</div>
+                <div class="text-[10px] text-indigo-200 mt-0.5">30 retos criollos</div>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-extrabold text-amber-200 mb-1">🎯 Cantidad de Retos:</label>
+                <select id="setup-blitz-rounds" class="w-full bg-indigo-950 border-2 border-white/25 rounded-xl px-3 py-2.5 text-white font-bold text-sm outline-none focus:border-amber-300">
+                  <option value="5">5 Retos (Relámpago)</option>
+                  <option value="8" selected>8 Retos (Recomendado)</option>
+                  <option value="10">10 Retos (Fiesta)</option>
+                  <option value="15">15 Retos (Extendido)</option>
+                  <option value="20">20 Retos (Maratón)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-extrabold text-amber-200 mb-1">⏱️ Tiempo por Reto:</label>
+                <select id="setup-blitz-time" class="w-full bg-indigo-950 border-2 border-white/25 rounded-xl px-3 py-2.5 text-white font-bold text-sm outline-none focus:border-amber-300">
+                  <option value="15">15 Segundos (Turbo)</option>
+                  <option value="20" selected>20 Segundos (Ideal)</option>
+                  <option value="25">25 Segundos (Equilibrado)</option>
+                  <option value="30">30 Segundos (Con calma)</option>
+                </select>
+              </div>
+            </div>
+
+            <label class="flex items-center justify-between gap-3 bg-white/10 border border-white/20 rounded-2xl p-3 cursor-pointer">
+              <div>
+                <div class="font-bold text-xs sm:text-sm text-white">🔤 Incluir letras difíciles (K, Ñ, Q, W, X, Y, Z)</div>
+                <div class="text-[11px] text-amber-100/80">Por defecto se eligen las 20 letras más jugables.</div>
+              </div>
+              <input type="checkbox" id="setup-blitz-hard-letters" class="w-5 h-5 accent-amber-400 rounded cursor-pointer shrink-0" />
+            </label>
+          </div>
+
+          <!-- ============================================================= -->
+          <!-- CONFIGURACIÓN PARA TRIVIAS Y ¡ORDENA EL VERSÍCULO! -->
+          <!-- ============================================================= -->
+          <div id="setup-trivia-only-sections" class="hidden space-y-6">
           <!-- Nivel de Dificultad / Cuestionario -->
           <div>
-            <label class="block text-sm font-semibold text-slate-300 mb-2">Nivel de Dificultad / Tipo de Cuestionario:</label>
+            <label class="block text-sm font-extrabold text-yellow-200 mb-2">Nivel de Dificultad / Tipo de Cuestionario:</label>
             <div id="setup-diff-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-2">
-              <button type="button" onclick="app.selectDifficulty('ALL')" id="diff-btn-ALL" class="p-3 rounded-xl border border-amber-500 bg-amber-500/20 text-amber-300 font-bold text-xs text-center transition">
-                ✨ Progresivo<br><span class="font-normal text-[10px] text-slate-300">Fácil a Difícil</span>
+              <button type="button" onclick="app.selectDifficulty('ALL')" id="diff-btn-ALL" class="p-3 rounded-xl border-2 border-amber-300 bg-gradient-to-b from-amber-400/35 to-orange-500/35 text-white font-extrabold text-xs text-center shadow-lg transition">
+                ✨ Progresivo<br><span class="font-normal text-[10px] text-amber-100">Fácil a Difícil</span>
               </button>
-              <button type="button" onclick="app.selectDifficulty('EASY')" id="diff-btn-EASY" class="p-3 rounded-xl border border-slate-800 bg-slate-900 text-slate-300 font-bold text-xs text-center hover:border-slate-700 transition">
-                <span id="setup-label-easy">🌱 Corderito</span><br><span class="font-normal text-[10px] text-slate-400">Fácil (<span id="setup-count-easy">354</span>)</span>
+              <button type="button" onclick="app.selectDifficulty('EASY')" id="diff-btn-EASY" class="p-3 rounded-xl border-2 border-white/15 bg-white/10 text-indigo-100 font-bold text-xs text-center hover:bg-white/15 transition">
+                <span id="setup-label-easy">🌱 Corderito</span><br><span class="font-normal text-[10px] text-indigo-200">Fácil (<span id="setup-count-easy">354</span>)</span>
               </button>
-              <button type="button" onclick="app.selectDifficulty('MEDIUM')" id="diff-btn-MEDIUM" class="p-3 rounded-xl border border-slate-800 bg-slate-900 text-slate-300 font-bold text-xs text-center hover:border-slate-700 transition">
-                <span id="setup-label-medium">📜 Discípulo</span><br><span class="font-normal text-[10px] text-slate-400">Medio (<span id="setup-count-medium">358</span>)</span>
+              <button type="button" onclick="app.selectDifficulty('MEDIUM')" id="diff-btn-MEDIUM" class="p-3 rounded-xl border-2 border-white/15 bg-white/10 text-indigo-100 font-bold text-xs text-center hover:bg-white/15 transition">
+                <span id="setup-label-medium">📜 Discípulo</span><br><span class="font-normal text-[10px] text-indigo-200">Medio (<span id="setup-count-medium">358</span>)</span>
               </button>
-              <button type="button" onclick="app.selectDifficulty('HARD')" id="diff-btn-HARD" class="p-3 rounded-xl border border-slate-800 bg-slate-900 text-slate-300 font-bold text-xs text-center hover:border-slate-700 transition">
-                <span id="setup-label-hard">👑 Maestro</span><br><span class="font-normal text-[10px] text-slate-400">Difícil (<span id="setup-count-hard">357</span>)</span>
+              <button type="button" onclick="app.selectDifficulty('HARD')" id="diff-btn-HARD" class="p-3 rounded-xl border-2 border-white/15 bg-white/10 text-indigo-100 font-bold text-xs text-center hover:bg-white/15 transition">
+                <span id="setup-label-hard">👑 Maestro</span><br><span class="font-normal text-[10px] text-indigo-200">Difícil (<span id="setup-count-hard">357</span>)</span>
               </button>
-              <button type="button" onclick="app.selectDifficulty('EMOJI')" id="diff-btn-EMOJI" class="col-span-2 sm:col-span-1 p-3 rounded-xl border border-slate-800 bg-slate-900 text-slate-300 font-bold text-xs text-center hover:border-slate-700 transition">
-                <span id="setup-label-emoji">😎 Emojis</span><br><span class="font-normal text-[10px] text-slate-400">Adivina (<span id="setup-count-emoji">213</span>)</span>
+              <button type="button" onclick="app.selectDifficulty('EMOJI')" id="diff-btn-EMOJI" class="col-span-2 sm:col-span-1 p-3 rounded-xl border-2 border-white/15 bg-white/10 text-indigo-100 font-bold text-xs text-center hover:bg-white/15 transition">
+                <span id="setup-label-emoji">😎 Emojis</span><br><span class="font-normal text-[10px] text-indigo-200">Adivina (<span id="setup-count-emoji">213</span>)</span>
               </button>
             </div>
 
             <!-- Opciones exclusivas de ¡Ordena el Versículo! -->
-            <div id="setup-verse-order-options" class="hidden mt-3 bg-emerald-950/35 border border-emerald-500/40 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+            <div id="setup-verse-order-options" class="hidden mt-3 bg-emerald-500/20 border-2 border-emerald-300/60 rounded-2xl p-3.5 flex items-center justify-between gap-3">
               <div>
-                <div class="font-bold text-xs sm:text-sm text-emerald-200 flex items-center gap-1.5">
+                <div class="font-bold text-xs sm:text-sm text-emerald-100 flex items-center gap-1.5">
                   <span>📖</span> Mostrar Cita Bíblica como pista (ej. Filipenses 4:13)
                 </div>
-                <div class="text-[11px] text-slate-300 mt-0.5">Si la desactivas, los jugadores deberán armar el versículo sin saber qué cita es hasta que acabe el tiempo.</div>
+                <div class="text-[11px] text-emerald-50/80 mt-0.5">Si la desactivas, los jugadores deberán armar el versículo sin saber qué cita es hasta que acabe el tiempo.</div>
               </div>
-              <input type="checkbox" id="setup-verse-show-ref" checked class="w-5 h-5 accent-emerald-500 rounded cursor-pointer shrink-0" />
+              <input type="checkbox" id="setup-verse-show-ref" checked class="w-5 h-5 accent-emerald-400 rounded cursor-pointer shrink-0" />
             </div>
 
             <!-- Opción para Cuestionario Personal separado -->
             <div id="setup-custom-quiz-wrapper" class="mt-3">
-              <button type="button" onclick="app.selectDifficulty('CUSTOM')" id="diff-btn-CUSTOM" class="w-full p-3 rounded-2xl border border-purple-500/40 bg-purple-950/20 text-purple-200 font-bold text-xs text-left hover:border-purple-400 transition flex items-center justify-between">
+              <button type="button" onclick="app.selectDifficulty('CUSTOM')" id="diff-btn-CUSTOM" class="w-full p-3 rounded-2xl border-2 border-fuchsia-300/50 bg-fuchsia-500/20 text-fuchsia-100 font-bold text-xs text-left hover:border-fuchsia-200 transition flex items-center justify-between">
                 <span class="flex items-center gap-2.5">
                   <span class="text-2xl">⭐</span>
                   <span>
                     <strong class="block text-white text-sm">Cuestionario Personal (Tu propia clasificación)</strong>
-                    <span class="text-[11px] text-purple-300 font-normal">Clasifícalo aparte de Corderito, Discípulo o Maestro con tus propias preguntas</span>
+                    <span class="text-[11px] text-fuchsia-100/85 font-normal">Clasifícalo aparte de Corderito, Discípulo o Maestro con tus propias preguntas</span>
                   </span>
                 </span>
-                <span id="diff-custom-badge" class="text-xs bg-purple-900/80 px-3 py-1 rounded-xl border border-purple-500/50 font-bold">Seleccionar</span>
+                <span id="diff-custom-badge" class="text-xs bg-fuchsia-600/80 px-3 py-1 rounded-xl border border-fuchsia-300/60 font-bold">Seleccionar</span>
               </button>
 
               <!-- Panel Desplegable de Cuestionario Personal -->
-              <div id="setup-custom-quiz-container" class="hidden mt-2 p-3.5 bg-purple-950/40 border border-purple-500/40 rounded-2xl space-y-2.5">
+              <div id="setup-custom-quiz-container" class="hidden mt-2 p-3.5 bg-fuchsia-950/60 border border-fuchsia-400/50 rounded-2xl space-y-2.5">
                 <div class="flex items-center justify-between">
-                  <span class="text-xs font-bold text-purple-200">Elige tu cuestionario o categoría personal:</span>
+                  <span class="text-xs font-bold text-fuchsia-100">Elige tu cuestionario o categoría personal:</span>
                   <button type="button" onclick="app.openCustomQuizModal()" class="text-[11px] text-cyan-300 hover:text-cyan-200 underline font-semibold">
                     ➕ Crear / Gestionar
                   </button>
                 </div>
-                <select id="setup-custom-quiz-select" onchange="app.handleCustomQuizSelect(this.value)" class="w-full bg-slate-900 border border-purple-400/50 rounded-xl px-3 py-2 text-xs text-white font-medium outline-none">
+                <select id="setup-custom-quiz-select" onchange="app.handleCustomQuizSelect(this.value)" class="w-full bg-indigo-950 border border-fuchsia-300/50 rounded-xl px-3 py-2 text-xs text-white font-medium outline-none">
                   <!-- Se llena dinámicamente -->
                 </select>
-                <div id="setup-custom-quiz-info" class="text-[11px] text-purple-300 font-medium italic"></div>
+                <div id="setup-custom-quiz-info" class="text-[11px] text-fuchsia-200 font-medium italic"></div>
               </div>
             </div>
           </div>
 
           <!-- Configuración de Rondas y Preguntas por Ronda -->
-          <div class="space-y-4 bg-slate-800/40 border border-slate-700/60 rounded-2xl p-4 sm:p-5">
-            <div class="flex items-center gap-2 border-b border-slate-700/60 pb-2.5">
+          <div class="space-y-4 glass-soft rounded-2xl p-4 sm:p-5">
+            <div class="flex items-center gap-2 border-b border-white/15 pb-2.5">
               <span class="text-xl">🎯</span>
               <div>
                 <h4 class="font-bold text-sm text-white">Estructura del Juego (Rondas y Preguntas):</h4>
-                <p class="text-[11px] text-slate-400">Escoge cuántas rondas jugar y cuántas preguntas tendrá cada ronda.</p>
+                <p class="text-[11px] text-indigo-200">Escoge cuántas rondas jugar y cuántas preguntas tendrá cada ronda.</p>
               </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <!-- Selector de Rondas -->
               <div>
-                <label class="block text-xs uppercase tracking-wider font-bold text-slate-300 mb-1.5 flex items-center justify-between">
+                <label class="block text-xs uppercase tracking-wider font-bold text-indigo-100 mb-1.5 flex items-center justify-between">
                   <span>🔄 Cantidad de Rondas:</span>
-                  <span id="rounds-count-badge" class="text-[10px] text-amber-400 font-bold bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-500/30">3 Rondas</span>
+                  <span id="rounds-count-badge" class="text-[10px] text-slate-950 font-black bg-amber-300 px-2 py-0.5 rounded-md">3 Rondas</span>
                 </label>
-                <select id="setup-rounds-count" onchange="app.handleRoundsCountChange(this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white font-medium focus:ring-2 focus:ring-cyan-500 outline-none text-xs sm:text-sm">
+                <select id="setup-rounds-count" onchange="app.handleRoundsCountChange(this.value)" class="w-full bg-indigo-950 border-2 border-white/25 rounded-xl px-3 py-2 text-white font-bold focus:border-cyan-300 outline-none text-xs sm:text-sm">
                   <option value="1">1 Ronda</option>
                   <option value="2">2 Rondas</option>
                   <option value="3" selected>3 Rondas (Recomendado)</option>
@@ -506,17 +810,17 @@
                   <option value="CUSTOM">✏️ Personalizado (Escribir cantidad)...</option>
                 </select>
                 <div id="setup-custom-rounds-box" class="hidden mt-2">
-                  <input type="number" id="setup-custom-rounds-input" min="1" max="50" placeholder="Ej. 3, 6, 8 rondas" oninput="app.updateRoundsSummary()" class="w-full bg-slate-900 border border-cyan-500 rounded-xl px-3 py-2 text-white text-xs outline-none focus:ring-1 focus:ring-cyan-400 font-bold" />
+                  <input type="number" id="setup-custom-rounds-input" min="1" max="50" placeholder="Ej. 3, 6, 8 rondas" oninput="app.updateRoundsSummary()" class="w-full bg-white text-slate-900 border-2 border-cyan-400 rounded-xl px-3 py-2 text-xs outline-none font-bold" />
                 </div>
               </div>
 
               <!-- Selector de Preguntas por Ronda -->
               <div>
-                <label class="block text-xs uppercase tracking-wider font-bold text-slate-300 mb-1.5 flex items-center justify-between">
+                <label class="block text-xs uppercase tracking-wider font-bold text-indigo-100 mb-1.5 flex items-center justify-between">
                   <span>❓ Preguntas por Ronda:</span>
-                  <span id="questions-per-round-badge" class="text-[10px] text-cyan-400 font-bold bg-cyan-500/10 px-2 py-0.5 rounded-md border border-cyan-500/30">20 Preguntas</span>
+                  <span id="questions-per-round-badge" class="text-[10px] text-slate-950 font-black bg-cyan-300 px-2 py-0.5 rounded-md">20 Preguntas</span>
                 </label>
-                <select id="setup-questions-per-round" onchange="app.handleQuestionsPerRoundChange(this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white font-medium focus:ring-2 focus:ring-cyan-500 outline-none text-xs sm:text-sm">
+                <select id="setup-questions-per-round" onchange="app.handleQuestionsPerRoundChange(this.value)" class="w-full bg-indigo-950 border-2 border-white/25 rounded-xl px-3 py-2 text-white font-bold focus:border-cyan-300 outline-none text-xs sm:text-sm">
                   <option value="5">5 Preguntas por ronda</option>
                   <option value="10">10 Preguntas por ronda</option>
                   <option value="15">15 Preguntas por ronda</option>
@@ -527,24 +831,24 @@
                   <option value="CUSTOM">✏️ Personalizado (Escribir cantidad)...</option>
                 </select>
                 <div id="setup-custom-questions-box" class="hidden mt-2">
-                  <input type="number" id="setup-custom-questions-input" min="1" max="175" placeholder="Ej. 12, 18, 25 preguntas" oninput="app.updateRoundsSummary()" class="w-full bg-slate-900 border border-cyan-500 rounded-xl px-3 py-2 text-white text-xs outline-none focus:ring-1 focus:ring-cyan-400 font-bold" />
+                  <input type="number" id="setup-custom-questions-input" min="1" max="175" placeholder="Ej. 12, 18, 25 preguntas" oninput="app.updateRoundsSummary()" class="w-full bg-white text-slate-900 border-2 border-cyan-400 rounded-xl px-3 py-2 text-xs outline-none font-bold" />
                 </div>
               </div>
             </div>
 
             <!-- Resumen Visual en tiempo real -->
-            <div id="setup-rounds-summary" class="p-3 bg-gradient-to-r from-cyan-950/50 via-slate-900 to-indigo-950/50 border border-cyan-500/30 rounded-xl text-xs flex items-center gap-2.5 text-slate-200">
+            <div id="setup-rounds-summary" class="p-3 bg-indigo-950/60 border border-cyan-300/40 rounded-xl text-xs flex items-center gap-2.5 text-indigo-100">
               <span class="text-xl">📊</span>
               <span id="setup-rounds-summary-text">
-                Partida de <strong>3 rondas</strong> con <strong>20 preguntas</strong> cada una (Total: <strong class="text-amber-400">60 preguntas</strong>). Los puntos se acumularán durante las 3 rondas y se reiniciarán a 0 automáticamente al terminar la 3° ronda.
+                Partida de <strong>3 rondas</strong> con <strong>20 preguntas</strong> cada una (Total: <strong class="text-amber-300">60 preguntas</strong>).
               </span>
             </div>
           </div>
 
           <!-- Tiempo por Pregunta -->
           <div>
-            <label class="block text-sm font-semibold text-slate-300 mb-1">Tiempo por Pregunta:</label>
-            <select id="setup-time-limit" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white font-medium focus:ring-2 focus:ring-cyan-500 outline-none">
+            <label class="block text-sm font-extrabold text-yellow-200 mb-1">Tiempo por Pregunta:</label>
+            <select id="setup-time-limit" class="w-full bg-indigo-950 border-2 border-white/25 rounded-xl px-3 py-2.5 text-white font-bold focus:border-cyan-300 outline-none">
               <option value="15">15 Segundos (Rápido)</option>
               <option value="20" selected>20 Segundos (Ideal Trivia)</option>
               <option value="30">30 Segundos (Con calma)</option>
@@ -552,32 +856,33 @@
               <option value="60">60 Segundos (Versículos Largos)</option>
               <option value="90">90 Segundos (Extra Calma)</option>
             </select>
-            <p class="mt-1.5 text-[11px] text-cyan-300/90 flex items-center gap-1.5">
+            <p class="mt-1.5 text-[11px] text-cyan-200 flex items-center gap-1.5">
               <span>⚡</span>
               <span><strong>Puntaje por velocidad:</strong> Acertar otorga entre 500 y 950 pts según qué tan rápido respondas, más bono de <strong>+50 / +25 / +10 pts</strong> al Top 3 más rápido (hasta 1,000 pts).</span>
             </p>
           </div>
+          </div>
 
           <!-- Opciones Avanzadas: Cierre Rápido y Frecuencia de Posiciones -->
-          <div class="bg-slate-800/60 border border-slate-700/60 rounded-2xl p-4 space-y-3">
-            <div class="flex items-center justify-between">
+          <div class="glass-soft rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between gap-3">
               <div>
                 <div class="font-bold text-sm text-white flex items-center gap-1.5">
-                  <span>⚡</span> Cierre Automático al Votar Todos
+                  <span>⚡</span> Cierre Automático al Responder Todos
                 </div>
-                <div class="text-xs text-slate-400">Si todos los participantes ya respondieron, el tiempo se cierra de inmediato sin esperar.</div>
+                <div class="text-xs text-indigo-200">Si todos los participantes ya enviaron su respuesta, cierra el tiempo de inmediato.</div>
               </div>
-              <input type="checkbox" id="setup-auto-close" checked class="w-5 h-5 accent-cyan-500 rounded cursor-pointer" />
+              <input type="checkbox" id="setup-auto-close" checked class="w-5 h-5 accent-cyan-400 rounded cursor-pointer shrink-0" />
             </div>
 
-            <div class="border-t border-slate-700/50 pt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="border-t border-white/15 pt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <div class="font-bold text-sm text-white flex items-center gap-1.5">
                   <span>📊</span> Mostrar Tabla de Posiciones
                 </div>
-                <div class="text-xs text-slate-400">¿Cuándo mostrar el puntaje acumulado?</div>
+                <div class="text-xs text-indigo-200">¿Cuándo mostrar el puntaje acumulado?</div>
               </div>
-              <select id="setup-leaderboard-mode" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white font-medium focus:ring-1 focus:ring-cyan-400 outline-none">
+              <select id="setup-leaderboard-mode" class="bg-indigo-950 border-2 border-white/25 rounded-xl px-3 py-1.5 text-xs text-white font-bold focus:border-cyan-300 outline-none">
                 <option value="MANUAL" selected>Manual (El Anfitrión decide con un botón)</option>
                 <option value="EVERY_ROUND">Automático (Después de cada pregunta)</option>
                 <option value="END_ONLY">Solo al final (Misterio hasta el Podio)</option>
@@ -586,8 +891,8 @@
           </div>
 
           <!-- Botón Crear Sala -->
-          <button onclick="app.createRoom()" class="w-full btn-3d bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-black text-lg py-4 rounded-2xl flex items-center justify-center gap-2 glow-gold">
-            <span>🚀</span> CREAR SALA Y ABRIR PANTALLA
+          <button onclick="app.createRoom()" class="w-full btn-3d bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 font-black text-lg sm:text-xl py-4 rounded-2xl border-2 border-white flex items-center justify-center gap-2 glow-gold">
+            <span>🚀</span> CREAR SALA Y ABRIR PANTALLA CON PIN
           </button>
         </div>
       </div>
@@ -596,40 +901,40 @@
     <!-- ============================================================= -->
     <!-- VIEW 3: HOST LOBBY SCREEN (Pantalla de Espera en TV) -->
     <!-- ============================================================= -->
-    <section id="view-host-lobby" class="hidden flex-1 flex flex-col p-6 max-w-6xl mx-auto w-full">
-      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl flex flex-col md:flex-row items-center justify-between gap-6 mb-6">
-        <div class="flex items-center gap-5">
-          <div id="lobby-qr-container" class="bg-white p-2.5 rounded-2xl shadow-lg border-2 border-amber-400">
+    <section id="view-host-lobby" class="hidden flex-1 flex flex-col p-4 sm:p-6 max-w-6xl mx-auto w-full">
+      <div class="glass-card rounded-3xl p-5 sm:p-6 flex flex-col md:flex-row items-center justify-between gap-6 mb-6">
+        <div class="flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left">
+          <div id="lobby-qr-container" class="bg-white p-3 rounded-2xl shadow-xl border-4 border-yellow-300 shrink-0">
             <!-- QR Code Canvas -->
           </div>
           <div>
-            <div class="mb-1.5">
-              <span id="lobby-module-badge" class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-900/80 border border-indigo-500/50 text-indigo-200">
+            <div class="mb-2">
+              <span id="lobby-module-badge" class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-indigo-600/80 border border-indigo-300/60 text-white">
                 📖 Módulo Bíblico
               </span>
             </div>
-            <div class="text-xs uppercase tracking-widest text-slate-400 font-semibold mb-1">Entra desde tu celular con este código:</div>
-            <div class="flex items-center gap-3">
-              <span id="lobby-pin-display" class="font-black text-5xl md:text-6xl tracking-wider text-amber-400 font-display">----</span>
-              <button onclick="app.copyRoomLink()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 rounded-lg text-xs font-semibold text-slate-300 border border-slate-700 flex items-center gap-1 transition" title="Copiar enlace directo">
+            <div class="text-xs uppercase tracking-widest text-indigo-200 font-bold mb-1">Entra desde tu celular con este código:</div>
+            <div class="flex items-center justify-center sm:justify-start gap-3 flex-wrap">
+              <span id="lobby-pin-display" class="font-display font-bold text-6xl md:text-7xl tracking-widest text-yellow-300 drop-shadow-lg">----</span>
+              <button onclick="app.copyRoomLink()" class="px-3.5 py-2 bg-white/15 hover:bg-white/25 rounded-xl text-xs font-extrabold text-white border border-white/30 flex items-center gap-1 transition" title="Copiar enlace directo">
                 📋 Copiar Link
               </button>
             </div>
-            <div class="text-xs text-slate-400 mt-1">
-              Escanea el código QR o ingresa a esta app y digita el PIN
+            <div class="text-xs text-indigo-100/90 mt-1 font-medium">
+              Escanea el código QR o abre la página en tu celular y escribe el PIN
             </div>
           </div>
         </div>
 
         <div class="flex flex-col items-center md:items-end gap-3 w-full md:w-auto">
-          <div class="text-sm font-semibold text-slate-300 flex items-center gap-2">
-            <span>👥</span> Jugadores conectados: <span id="lobby-player-count" class="text-xl font-bold text-cyan-400">0</span>
+          <div class="text-sm font-bold text-indigo-100 flex items-center gap-2 bg-white/15 px-4 py-1.5 rounded-full border border-white/25">
+            <span>👥</span> Jugadores conectados: <span id="lobby-player-count" class="text-xl font-black text-yellow-300">0</span>
           </div>
-          <div class="flex items-center gap-2 w-full md:w-auto">
-            <button onclick="app.openLaunchPollModal()" class="btn-3d px-4 py-3.5 bg-amber-600/30 hover:bg-amber-600/50 border border-amber-500/60 font-bold text-sm text-amber-200 rounded-2xl flex items-center justify-center gap-1.5 transition">
-              <span>🗳️</span> Votación Grupal
+          <div class="flex items-center gap-2.5 w-full md:w-auto">
+            <button onclick="app.openLaunchPollModal()" class="btn-3d px-4 py-3.5 bg-amber-400 hover:bg-amber-300 border-2 border-yellow-100 font-black text-sm text-slate-950 rounded-2xl flex items-center justify-center gap-1.5 transition">
+              <span>🗳️</span> Votación
             </button>
-            <button id="btn-start-game" onclick="app.startGameCountdown()" class="btn-3d flex-1 md:flex-none px-8 py-3.5 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 font-black text-lg rounded-2xl shadow-lg flex items-center justify-center gap-2 glow-gold">
+            <button id="btn-start-game" onclick="app.startGameCountdown()" class="btn-3d flex-1 md:flex-none px-8 py-3.5 bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 font-black text-lg rounded-2xl border-2 border-white shadow-xl flex items-center justify-center gap-2 glow-gold">
               <span>▶️</span> ¡INICIAR JUEGO!
             </button>
           </div>
@@ -642,12 +947,270 @@
       </div>
 
       <!-- Individual Players Container -->
-      <div id="lobby-indiv-container" class="hidden bg-slate-900/80 border border-slate-800 rounded-3xl p-6 flex-1 mb-6 flex flex-col">
-        <h4 class="text-sm uppercase tracking-wider font-bold text-slate-400 mb-4 flex items-center gap-2">
-          <span>👥</span> Jugadores en la sala
+      <div id="lobby-indiv-container" class="hidden glass-card rounded-3xl p-6 flex-1 mb-6 flex flex-col">
+        <h4 class="text-sm uppercase tracking-wider font-extrabold text-yellow-200 mb-4 flex items-center gap-2">
+          <span>👥</span> Jugadores conectados en la sala
         </h4>
         <div id="indiv-players-list" class="flex-1 flex flex-wrap gap-3 content-start">
           <!-- Player pills -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- VIEW 4B: HOST ¡STOP! (TUTTI FRUTTI EN VIVO — PANTALLA TV) -->
+    <!-- ============================================================= -->
+    <section id="view-host-stop" class="hidden flex-1 flex flex-col p-4 md:p-6 max-w-6xl mx-auto w-full gap-4">
+      <!-- Barra superior de ¡STOP! -->
+      <div class="glass-card rounded-3xl px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <span class="bg-gradient-to-r from-orange-500 to-rose-500 border border-yellow-300 px-3.5 py-1.5 rounded-2xl font-display font-bold text-sm sm:text-base text-white shadow">
+            🛑 ¡STOP! EN VIVO
+          </span>
+          <span id="host-stop-round-badge" class="bg-yellow-300 text-slate-950 px-3 py-1 rounded-xl font-black text-xs sm:text-sm">
+            Letra 1 de 5
+          </span>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="bg-white/15 border border-white/25 rounded-2xl px-3 py-1.5 text-xs font-bold text-indigo-100 flex items-center gap-1.5">
+            <span>📤 Listos:</span>
+            <span id="host-stop-submitted-count" class="font-black text-yellow-300 text-base">0</span>
+            <span>/</span>
+            <span id="host-stop-total-players" class="font-bold text-white text-base">0</span>
+          </div>
+          <div id="host-stop-timer-circle" class="w-14 h-14 rounded-full border-4 border-yellow-300 bg-indigo-950 flex items-center justify-center font-display font-bold text-xl text-white shadow-lg">
+            90
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra de tiempo colorida -->
+      <div class="w-full bg-white/15 h-3 rounded-full overflow-hidden border border-white/20">
+        <div id="host-stop-timer-bar" class="h-full bg-gradient-to-r from-emerald-400 via-yellow-300 to-rose-500 w-full transition-all duration-300 ease-linear"></div>
+      </div>
+
+      <!-- PANEL A: RULETA DE LETRA Y JUEGO ACTIVO -->
+      <div id="host-stop-play-panel" class="flex-1 flex flex-col gap-4">
+        <!-- Alerta dramática cuando alguien grita ¡STOP! -->
+        <div id="host-stop-alert-banner" class="hidden bg-gradient-to-r from-red-600 via-rose-500 to-orange-500 border-4 border-yellow-300 rounded-3xl p-4 text-center shadow-2xl animate-pulse">
+          <div id="host-stop-alert-text" class="font-display font-bold text-xl sm:text-3xl text-white drop-shadow">
+            🛑 ¡ALGUIEN GRITÓ ¡STOP!!
+          </div>
+        </div>
+
+        <!-- Medallón Gigante de la Letra + Categorías -->
+        <div class="glass-card rounded-3xl p-6 sm:p-8 flex flex-col lg:flex-row items-center justify-between gap-6">
+          <div class="flex flex-col items-center text-center shrink-0">
+            <span class="text-xs uppercase tracking-widest font-black text-yellow-200 mb-2">Letra de la Ronda</span>
+            <div class="stop-letter-orb w-36 h-36 sm:w-44 sm:h-44 rounded-[2.25rem] border-4 border-white flex items-center justify-center">
+              <span id="host-stop-letter-display" class="font-display font-bold text-7xl sm:text-8xl text-slate-950 drop-shadow">M</span>
+            </div>
+          </div>
+
+          <div class="flex-1 w-full text-center lg:text-left space-y-4">
+            <h3 id="host-stop-wheel-hint" class="font-display font-bold text-xl sm:text-2xl text-white">
+              ¡Escriban rápido en sus celulares y presionen 🛑 ¡STOP!!
+            </h3>
+            <div>
+              <div class="text-xs uppercase tracking-wider font-extrabold text-cyan-200 mb-2">Categorías de esta ronda:</div>
+              <div id="host-stop-categories-list" class="flex flex-wrap justify-center lg:justify-start gap-2.5">
+                <!-- Category badges -->
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-1">
+              <span class="text-xs bg-emerald-400/25 border border-emerald-300/60 text-emerald-100 font-bold px-3 py-1 rounded-full">🟢 Palabra Única: +100 pts</span>
+              <span class="text-xs bg-amber-400/25 border border-amber-300/60 text-amber-100 font-bold px-3 py-1 rounded-full">🟡 Repetida: +50 pts</span>
+              <span class="text-xs bg-rose-400/25 border border-rose-300/60 text-rose-100 font-bold px-3 py-1 rounded-full">🛑 Bono STOP perfecto: +50 pts</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Estado en vivo de jugadores + botón de cierre manual -->
+        <div class="glass-card rounded-3xl p-4 sm:p-5 flex-1 flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="text-xs uppercase tracking-wider font-extrabold text-yellow-200 flex items-center gap-1.5">
+              <span>👥</span> Jugadores escribiendo en sus celulares:
+            </h4>
+            <button id="btn-host-stop-force-end" type="button" onclick="app.stopGames.forceEndStopRound()" class="btn-3d px-4 py-2 bg-gradient-to-r from-rose-500 to-red-600 hover:from-rose-400 hover:to-red-500 text-white font-black text-xs rounded-xl border border-rose-200/70">
+              🛑 Cerrar Ronda y Revisar Ahora
+            </button>
+          </div>
+          <div id="host-stop-live-players" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 content-start">
+            <!-- Live status cards -->
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL B: REVISIÓN INTERACTIVA Y PUNTUACIÓN EN VIVO -->
+      <div id="host-stop-review-panel" class="hidden flex-1 flex flex-col gap-4">
+        <div class="glass-card rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div class="stop-letter-orb w-14 h-14 rounded-2xl border-2 border-white flex items-center justify-center shrink-0">
+              <span id="host-stop-review-letter" class="font-display font-bold text-3xl text-slate-950">M</span>
+            </div>
+            <div>
+              <h3 class="font-display font-bold text-xl sm:text-2xl text-white">🔍 Revisión de Palabras en Vivo</h3>
+              <p id="host-stop-review-subtitle" class="text-xs text-indigo-100">
+                Toca cualquier palabra para aprobar ✅ o anular ❌ antes de sumar los puntos.
+              </p>
+            </div>
+          </div>
+          <button id="btn-host-stop-commit" type="button" onclick="app.stopGames.commitStopRoundPoints()" class="btn-3d w-full sm:w-auto px-6 py-3.5 bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 font-black text-sm sm:text-base rounded-2xl border-2 border-white glow-gold shrink-0">
+            ✅ CONFIRMAR PUNTOS DE ESTA LETRA
+          </button>
+        </div>
+
+        <!-- Controles posteriores a confirmar puntos -->
+        <div id="host-stop-post-commit-controls" class="hidden bg-gradient-to-r from-emerald-500/30 via-teal-500/30 to-cyan-500/30 border-2 border-emerald-300 rounded-3xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-xl">
+          <div class="font-extrabold text-sm sm:text-base text-white flex items-center gap-2">
+            <span>🎉</span> ¡Puntos sumados y enviados a todos los celulares!
+          </div>
+          <div class="flex items-center gap-2.5 w-full sm:w-auto">
+            <button type="button" onclick="app.showLeaderboard()" class="btn-3d px-4 py-2.5 bg-white/20 hover:bg-white/30 border border-white/40 text-white font-extrabold text-xs sm:text-sm rounded-xl">
+              📊 Ver Posiciones
+            </button>
+            <button id="btn-host-stop-next" type="button" onclick="app.stopGames.nextRoundOrPodium()" class="btn-3d flex-1 sm:flex-none px-6 py-2.5 bg-gradient-to-r from-amber-300 to-orange-400 text-slate-950 font-black text-sm rounded-xl border-2 border-white flex items-center justify-center gap-2">
+              <span>🎲 Siguiente Letra</span> <span>➡️</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mini Ranking Provisional de la Ronda -->
+        <div class="glass-card rounded-3xl p-4">
+          <div class="text-xs uppercase tracking-wider font-extrabold text-yellow-200 mb-2.5">🏆 Puntaje de esta Letra (en vivo):</div>
+          <div id="host-stop-review-ranking" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <!-- Ranking pills -->
+          </div>
+        </div>
+
+        <!-- Filtro de categorías -->
+        <div id="host-stop-review-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <!-- Category filter tabs -->
+        </div>
+
+        <!-- Tablero interactivo de palabras por categoría -->
+        <div id="host-stop-review-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 flex-1">
+          <!-- Category cards with clickable player answers -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- VIEW 4C: HOST ⚡ ¡BASTA RELÁMPAGO! (PANTALLA TV) -->
+    <!-- ============================================================= -->
+    <section id="view-host-blitz" class="hidden flex-1 flex flex-col p-4 md:p-6 max-w-6xl mx-auto w-full gap-4">
+      <!-- Header -->
+      <div class="glass-card rounded-3xl px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <span class="bg-gradient-to-r from-amber-400 via-orange-500 to-fuchsia-600 border border-yellow-200 px-3.5 py-1.5 rounded-2xl font-display font-bold text-sm sm:text-base text-white shadow">
+            ⚡ ¡BASTA RELÁMPAGO!
+          </span>
+          <span id="host-blitz-round-badge" class="bg-yellow-300 text-slate-950 px-3 py-1 rounded-xl font-black text-xs sm:text-sm">
+            Reto 1 de 8
+          </span>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="bg-white/15 border border-white/25 rounded-2xl px-3 py-1.5 text-xs font-bold text-indigo-100 flex items-center gap-1.5">
+            <span>⚡ Palabras:</span>
+            <span id="host-blitz-submitted-count" class="font-black text-yellow-300 text-base">0</span>
+            <span>/</span>
+            <span id="host-blitz-total-players" class="font-bold text-white text-base">0</span>
+          </div>
+          <div id="host-blitz-timer-circle" class="w-14 h-14 rounded-full border-4 border-amber-300 bg-indigo-950 flex items-center justify-center font-display font-bold text-xl text-white shadow-lg">
+            20
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra de tiempo -->
+      <div class="w-full bg-white/15 h-3 rounded-full overflow-hidden border border-white/20">
+        <div id="host-blitz-timer-bar" class="h-full bg-gradient-to-r from-amber-300 via-fuchsia-400 to-cyan-400 w-full transition-all duration-300 ease-linear"></div>
+      </div>
+
+      <!-- PANEL A: RETO ACTIVO -->
+      <div id="host-blitz-play-panel" class="flex-1 flex flex-col gap-4">
+        <div class="glass-card rounded-3xl p-6 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6">
+          <div class="flex-1 text-center md:text-left">
+            <div class="text-5xl sm:text-6xl mb-3" id="host-blitz-prompt-icon">🏖️</div>
+            <span class="text-xs uppercase tracking-widest font-black text-amber-300 block mb-1">Escribe 1 palabra única que nadie repita:</span>
+            <h3 id="host-blitz-prompt-text" class="font-display font-bold text-3xl sm:text-4xl md:text-5xl text-white leading-tight">
+              Algo que llevas a la playa
+            </h3>
+          </div>
+          <div class="flex flex-col items-center shrink-0">
+            <span class="text-xs uppercase tracking-widest font-black text-yellow-200 mb-2">Empieza con:</span>
+            <div class="stop-letter-orb w-32 h-32 sm:w-40 sm:h-40 rounded-[2rem] border-4 border-white flex items-center justify-center">
+              <span id="host-blitz-letter-display" class="font-display font-bold text-7xl sm:text-8xl text-slate-950">C</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-3xl p-4 sm:p-5 flex-1 flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="text-xs uppercase tracking-wider font-extrabold text-amber-200 flex items-center gap-1.5">
+              <span>👥</span> Respuestas recibidas en vivo:
+            </h4>
+            <button type="button" onclick="app.stopGames.forceEndBlitzRound()" class="btn-3d px-4 py-2 bg-gradient-to-r from-fuchsia-500 to-purple-600 text-white font-black text-xs rounded-xl border border-fuchsia-200/60">
+              ⚡ Cerrar y Revelar Palabras
+            </button>
+          </div>
+          <div id="host-blitz-live-players" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 content-start"></div>
+        </div>
+      </div>
+
+      <!-- PANEL B: REVISIÓN DE ÚNICAS VS CHOQUES DE MENTES -->
+      <div id="host-blitz-review-panel" class="hidden flex-1 flex flex-col gap-4">
+        <div class="glass-card rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div class="stop-letter-orb w-14 h-14 rounded-2xl border-2 border-white flex items-center justify-center shrink-0">
+              <span id="host-blitz-review-letter" class="font-display font-bold text-3xl text-slate-950">C</span>
+            </div>
+            <div>
+              <h3 id="host-blitz-review-prompt" class="font-display font-bold text-lg sm:text-2xl text-white">🏖️ Algo que llevas a la playa</h3>
+              <p class="text-xs text-indigo-100">Toca cualquier tarjeta para aprobar ✅ o anular ❌ antes de sumar puntos.</p>
+            </div>
+          </div>
+          <button id="btn-host-blitz-commit" type="button" onclick="app.stopGames.commitBlitzRoundPoints()" class="btn-3d w-full sm:w-auto px-6 py-3.5 bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 text-slate-950 font-black text-sm sm:text-base rounded-2xl border-2 border-white glow-gold shrink-0">
+            ✅ CONFIRMAR PUNTOS DEL RETO
+          </button>
+        </div>
+
+        <div id="host-blitz-post-commit-controls" class="hidden bg-gradient-to-r from-emerald-500/30 via-teal-500/30 to-cyan-500/30 border-2 border-emerald-300 rounded-3xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-xl">
+          <div class="font-extrabold text-sm sm:text-base text-white">🎉 ¡Puntos confirmados y sincronizados!</div>
+          <div class="flex items-center gap-2.5 w-full sm:w-auto">
+            <button type="button" onclick="app.showLeaderboard()" class="btn-3d px-4 py-2.5 bg-white/20 hover:bg-white/30 border border-white/40 text-white font-extrabold text-xs sm:text-sm rounded-xl">
+              📊 Ver Posiciones
+            </button>
+            <button id="btn-host-blitz-next" type="button" onclick="app.stopGames.nextRoundOrPodium()" class="btn-3d flex-1 sm:flex-none px-6 py-2.5 bg-gradient-to-r from-amber-300 to-orange-400 text-slate-950 font-black text-sm rounded-xl border-2 border-white flex items-center justify-center gap-2">
+              <span>⚡ Siguiente Reto</span> <span>➡️</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 flex-1">
+          <!-- Únicas por velocidad -->
+          <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-3 border-emerald-300/40">
+            <div class="flex items-center justify-between border-b border-white/15 pb-2">
+              <h4 class="font-display font-bold text-lg text-emerald-300">✨ Palabras Únicas (Velocidad)</h4>
+              <span class="text-[11px] font-black bg-emerald-400 text-slate-950 px-2.5 py-0.5 rounded-full">500 – 1,000 pts</span>
+            </div>
+            <div id="host-blitz-unique-list" class="space-y-2.5"></div>
+          </div>
+
+          <!-- Choques de mentes (Repetidas) -->
+          <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-3 border-amber-300/40">
+            <div class="flex items-center justify-between border-b border-white/15 pb-2">
+              <h4 class="font-display font-bold text-lg text-amber-300">💥 ¡Choques de Mentes! (Repetidas)</h4>
+              <span class="text-[11px] font-black bg-amber-300 text-slate-950 px-2.5 py-0.5 rounded-full">+250 pts c/u</span>
+            </div>
+            <div id="host-blitz-clash-list" class="space-y-2.5"></div>
+          </div>
+        </div>
+
+        <!-- Inválidas / Sin respuesta -->
+        <div class="glass-card rounded-3xl p-4 space-y-2">
+          <div class="text-xs uppercase tracking-wider font-extrabold text-rose-200">❌ Inválidas o sin respuesta (0 pts — toca una palabra para aprobar):</div>
+          <div id="host-blitz-invalid-list" class="flex flex-wrap gap-2"></div>
         </div>
       </div>
     </section>
@@ -685,12 +1248,12 @@
       </div>
 
       <!-- Pregunta Gigante -->
-      <div class="bg-slate-900 border-2 border-slate-800 rounded-3xl p-6 md:p-10 shadow-2xl text-center mb-6 flex-1 flex flex-col items-center justify-center relative overflow-hidden">
-        <span id="game-q-category" class="text-xs uppercase tracking-widest text-slate-400 font-semibold mb-2">Historias Bíblicas</span>
-        <h3 id="game-q-text" class="text-2xl md:text-4xl font-extrabold text-white leading-tight max-w-3xl">
+      <div class="glass-card rounded-3xl p-6 md:p-10 text-center mb-6 flex-1 flex flex-col items-center justify-center relative overflow-hidden">
+        <span id="game-q-category" class="text-xs uppercase tracking-widest text-yellow-200 font-bold mb-2">Historias Bíblicas</span>
+        <h3 id="game-q-text" class="font-display text-2xl md:text-4xl font-bold text-white leading-tight max-w-3xl">
           ¿Pregunta Bíblica?
         </h3>
-        <div id="game-verse-ref-badge" class="hidden mt-3 inline-flex items-center gap-2 bg-emerald-500/20 border-2 border-emerald-400/60 text-emerald-200 px-4 py-1.5 rounded-2xl text-sm md:text-lg font-black tracking-wide shadow-lg">
+        <div id="game-verse-ref-badge" class="hidden mt-3 inline-flex items-center gap-2 bg-emerald-500/25 border-2 border-emerald-300/80 text-emerald-100 px-4 py-1.5 rounded-2xl text-sm md:text-lg font-black tracking-wide shadow-lg">
           📖 Filipenses 4:13
         </div>
       </div>
@@ -720,12 +1283,12 @@
       </div>
 
       <!-- Tablero de Fragmentos para ¡Ordena el Versículo! (Host TV) -->
-      <div id="host-verse-board" class="hidden bg-slate-900/95 border-2 border-emerald-500/40 rounded-3xl p-4 sm:p-6 mb-4 shadow-2xl">
+      <div id="host-verse-board" class="hidden glass-card border-emerald-300/60 rounded-3xl p-4 sm:p-6 mb-4">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <span id="host-verse-board-label" class="text-xs uppercase tracking-wider font-extrabold text-emerald-300 flex items-center gap-1.5">
+          <span id="host-verse-board-label" class="text-xs uppercase tracking-wider font-extrabold text-emerald-200 flex items-center gap-1.5">
             <span>🧩</span> Fragmentos desordenados — ¡Ármalo en tu teléfono!
           </span>
-          <span id="host-verse-pieces-count" class="text-[11px] bg-slate-800 border border-slate-700 text-slate-300 font-bold px-2.5 py-0.5 rounded-full">
+          <span id="host-verse-pieces-count" class="text-[11px] bg-white/15 border border-white/25 text-white font-bold px-2.5 py-0.5 rounded-full">
             5 piezas
           </span>
         </div>
@@ -735,15 +1298,15 @@
       </div>
 
       <!-- Caja de Explicación / Dato Curioso -->
-      <div id="host-explanation-box" class="hidden bg-gradient-to-r from-indigo-950 via-purple-950 to-slate-900 border-2 border-amber-400/60 rounded-2xl p-5 mb-4 shadow-xl">
+      <div id="host-explanation-box" class="hidden glass-card border-yellow-300/70 rounded-2xl p-5 mb-4">
         <div class="flex items-start gap-3">
           <span id="host-explanation-icon" class="text-3xl">📖</span>
           <div class="flex-1">
-            <div class="flex items-center gap-2 font-bold text-amber-300 text-base">
+            <div class="flex items-center gap-2 font-bold text-yellow-200 text-base">
               <span>Respuesta Correcta:</span>
-              <span id="host-explanation-verse" class="bg-amber-400 text-slate-950 px-2 py-0.5 rounded text-xs font-black">Cita Bíblica</span>
+              <span id="host-explanation-verse" class="bg-yellow-300 text-slate-950 px-2 py-0.5 rounded text-xs font-black">Cita Bíblica</span>
             </div>
-            <p id="host-explanation-text" class="text-slate-200 text-sm mt-1">
+            <p id="host-explanation-text" class="text-indigo-50 text-sm mt-1">
               Explicación bíblica...
             </p>
           </div>
@@ -751,12 +1314,12 @@
       </div>
 
       <!-- Podio de Velocidad de la Pregunta -->
-      <div id="host-fastest-box" class="hidden bg-slate-900/95 border border-cyan-500/40 rounded-2xl px-4 py-3 mb-4 shadow-lg">
+      <div id="host-fastest-box" class="hidden glass-card border-cyan-300/60 rounded-2xl px-4 py-3 mb-4">
         <div class="flex items-center justify-between gap-2 mb-2">
-          <div class="text-xs uppercase tracking-wider font-extrabold text-cyan-300 flex items-center gap-1.5">
+          <div class="text-xs uppercase tracking-wider font-extrabold text-cyan-200 flex items-center gap-1.5">
             <span>⚡</span> Más Rápidos en Acertar
           </div>
-          <span id="host-fastest-summary" class="text-[11px] text-slate-400 font-semibold"></span>
+          <span id="host-fastest-summary" class="text-[11px] text-indigo-100 font-semibold"></span>
         </div>
         <div id="host-fastest-list" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
           <!-- Dynamically populated top fastest correct players -->
@@ -764,15 +1327,15 @@
       </div>
 
       <!-- Barra Inferior de Acción del Host -->
-      <div id="host-game-controls" class="hidden flex flex-col sm:flex-row items-center justify-between bg-slate-900/90 border border-slate-800 px-5 py-3 rounded-2xl gap-3">
-        <div class="text-xs text-slate-400">
+      <div id="host-game-controls" class="hidden flex flex-col sm:flex-row items-center justify-between glass-card px-5 py-3 rounded-2xl gap-3">
+        <div class="text-xs text-indigo-100 font-semibold">
           ¿Deseas ver las posiciones ahora o pasar directo a la siguiente pregunta?
         </div>
         <div class="flex items-center gap-3 w-full sm:w-auto">
-          <button id="btn-show-optional-lb" onclick="app.showLeaderboard()" class="btn-3d px-4 py-2.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 font-bold text-xs rounded-xl text-slate-300 flex items-center gap-1.5 transition">
+          <button id="btn-show-optional-lb" onclick="app.showLeaderboard()" class="btn-3d px-4 py-2.5 bg-white/15 hover:bg-white/25 border border-white/30 font-extrabold text-xs rounded-xl text-white flex items-center gap-1.5 transition">
             <span>📊</span> Ver Posiciones
           </button>
-          <button id="btn-direct-next-q" onclick="app.nextQuestionOrPodium()" class="btn-3d flex-1 sm:flex-none px-6 py-2.5 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 font-extrabold text-sm rounded-xl text-white flex items-center justify-center gap-2 glow-gold">
+          <button id="btn-direct-next-q" onclick="app.nextQuestionOrPodium()" class="btn-3d flex-1 sm:flex-none px-6 py-2.5 bg-gradient-to-r from-emerald-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 font-black text-sm rounded-xl text-slate-950 border border-white flex items-center justify-center gap-2 glow-gold">
             <span>Siguiente Pregunta</span> <span>➡️</span>
           </button>
         </div>
@@ -782,19 +1345,19 @@
     <!-- ============================================================= -->
     <!-- VIEW 5: HOST LEADERBOARD (Tabla de Posiciones en Vivo) -->
     <!-- ============================================================= -->
-    <section id="view-host-leaderboard" class="hidden flex-1 flex flex-col p-6 max-w-4xl mx-auto w-full justify-between">
+    <section id="view-host-leaderboard" class="hidden flex-1 flex flex-col p-4 sm:p-6 max-w-4xl mx-auto w-full justify-between">
       <div class="text-center mb-6">
-        <h3 id="leaderboard-title" class="text-3xl md:text-4xl font-black text-amber-400 tracking-tight flex items-center justify-center gap-2">
+        <h3 id="leaderboard-title" class="font-display text-3xl md:text-4xl font-bold text-yellow-300 tracking-tight flex items-center justify-center gap-2 drop-shadow">
           <span>🏆</span> TABLA DE POSICIONES
         </h3>
-        <p id="leaderboard-subtitle" class="text-slate-400 text-sm">Puntajes acumulados tras la ronda</p>
+        <p id="leaderboard-subtitle" class="text-indigo-100 text-sm font-semibold">Puntajes acumulados tras la ronda</p>
       </div>
 
       <!-- Marcador Dinámico de Equipos (Hasta 7 Equipos) -->
-      <div id="leaderboard-teams-banner" class="bg-slate-900 border border-slate-800 rounded-3xl p-5 mb-6 shadow-xl">
-        <h4 class="text-xs uppercase tracking-widest text-slate-400 font-bold mb-3 flex items-center justify-between">
+      <div id="leaderboard-teams-banner" class="glass-card rounded-3xl p-5 mb-6">
+        <h4 class="text-xs uppercase tracking-widest text-indigo-100 font-extrabold mb-3 flex items-center justify-between">
           <span class="flex items-center gap-2"><span>⚔️</span> Tabla de Posiciones por Equipos</span>
-          <span id="lb-teams-round-note" class="text-amber-400 text-[11px] font-semibold">Puntajes Acumulados</span>
+          <span id="lb-teams-round-note" class="text-yellow-300 text-[11px] font-bold">Puntajes Acumulados</span>
         </h4>
         <div id="leaderboard-teams-list" class="space-y-2.5">
           <!-- Rendered dynamically for 2 to 7 teams -->
@@ -807,7 +1370,7 @@
       </div>
 
       <div class="flex justify-end">
-        <button id="btn-next-question" onclick="app.nextQuestionOrPodium()" class="btn-3d px-8 py-4 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 font-black text-lg rounded-2xl text-white shadow-xl flex items-center gap-2 glow-gold">
+        <button id="btn-next-question" onclick="app.nextQuestionOrPodium()" class="btn-3d px-8 py-4 bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 font-black text-lg rounded-2xl text-slate-950 border-2 border-white shadow-xl flex items-center gap-2 glow-gold">
           <span>Siguiente Pregunta</span> <span>➡️</span>
         </button>
       </div>
@@ -949,43 +1512,43 @@
     <!-- VIEW 8: PLAYER JOIN SCREEN (Pantalla en Celulares) -->
     <!-- ============================================================= -->
     <section id="view-player-join" class="hidden flex-1 py-6 px-4 sm:p-6 max-w-md mx-auto w-full flex flex-col">
-      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-2xl my-auto w-full">
-        <div class="text-center mb-6">
-          <img src="./logo.jpg" onerror="this.onerror=null; this.src='./public/logo.jpg';" alt="Logo" class="w-16 h-16 rounded-2xl border-2 border-amber-400 mx-auto mb-2 object-cover glow-gold bg-slate-800" />
-          <h3 class="font-black text-2xl text-white">Unirse a la Trivia</h3>
-          <p class="text-xs text-slate-400">Ingresa el PIN de la pantalla principal</p>
+      <div class="glass-card rounded-3xl p-5 sm:p-6 my-auto w-full">
+        <div class="text-center mb-5">
+          <img src="./logo.jpg" onerror="this.onerror=null; this.src='./public/logo.jpg';" alt="Logo" class="w-16 h-16 rounded-2xl border-2 border-yellow-300 mx-auto mb-2 object-cover glow-gold bg-indigo-900" />
+          <h3 class="font-display font-bold text-2xl sm:text-3xl text-white">¡Únete a la Sala! 🎉</h3>
+          <p class="text-xs text-indigo-200 mt-0.5">Ingresa el PIN de 4 dígitos de la pantalla principal</p>
         </div>
 
         <form onsubmit="event.preventDefault(); app.joinRoomAsPlayer();" class="space-y-4">
           <div>
-            <label class="block text-xs uppercase tracking-wider font-bold text-slate-400 mb-1">Código PIN:</label>
-            <input type="number" id="player-input-pin" required placeholder="Ej. 7429" class="w-full bg-slate-800 border-2 border-slate-700 focus:border-amber-400 rounded-2xl px-4 py-3 text-center text-2xl font-black tracking-widest text-white outline-none" />
+            <label class="block text-xs uppercase tracking-wider font-extrabold text-yellow-200 mb-1">Código PIN de la Sala:</label>
+            <input type="number" id="player-input-pin" required placeholder="Ej. 7429" class="w-full bg-white text-slate-900 placeholder:text-slate-400 border-2 border-white focus:border-yellow-300 rounded-2xl px-4 py-3 text-center text-2xl font-black tracking-widest outline-none shadow-inner" />
           </div>
 
           <div>
-            <label class="block text-xs uppercase tracking-wider font-bold text-slate-400 mb-1">Tu Nombre o Apodo:</label>
-            <input type="text" id="player-input-name" required maxlength="15" placeholder="Tu nombre" class="w-full bg-slate-800 border-2 border-slate-700 focus:border-cyan-400 rounded-2xl px-4 py-3 text-center text-lg font-bold text-white outline-none" />
+            <label class="block text-xs uppercase tracking-wider font-extrabold text-cyan-200 mb-1">Tu Nombre o Apodo:</label>
+            <input type="text" id="player-input-name" required maxlength="15" placeholder="Ej. Camila, Mateo..." class="w-full bg-white text-slate-900 placeholder:text-slate-400 border-2 border-white focus:border-cyan-300 rounded-2xl px-4 py-3 text-center text-lg font-extrabold outline-none shadow-inner" />
           </div>
 
           <div>
-            <label class="block text-xs uppercase tracking-wider font-bold text-slate-400 mb-1.5 text-center">Elige tu Avatar:</label>
-            <div class="flex justify-center gap-2" id="avatar-selector"></div>
+            <label class="block text-xs uppercase tracking-wider font-extrabold text-indigo-100 mb-1.5 text-center">Elige tu Avatar:</label>
+            <div class="flex justify-center flex-wrap gap-2" id="avatar-selector"></div>
           </div>
 
           <div id="player-team-selection-block">
-            <label class="block text-xs uppercase tracking-wider font-bold text-slate-400 mb-1.5 text-center">Elige tu Equipo:</label>
+            <label class="block text-xs uppercase tracking-wider font-extrabold text-indigo-100 mb-1.5 text-center">Elige tu Equipo:</label>
             <div id="player-teams-list" class="grid grid-cols-2 gap-2">
               <!-- Dynamically populated teams for 2 to 7 teams -->
             </div>
           </div>
 
-          <button type="submit" class="w-full btn-3d py-4 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-black text-lg rounded-2xl glow-blue">
+          <button type="submit" class="w-full btn-3d py-4 bg-gradient-to-r from-yellow-300 via-amber-400 to-orange-400 hover:from-yellow-200 hover:to-orange-300 text-slate-950 font-black text-lg rounded-2xl border-2 border-white glow-gold">
             ¡ENTRAR AHORA! 🚀
           </button>
         </form>
 
-        <button onclick="app.showHome()" class="w-full text-center text-xs text-slate-500 hover:text-slate-300 mt-4">
-          Volver al Inicio
+        <button onclick="app.showHome()" class="w-full text-center text-xs font-bold text-indigo-200 hover:text-white mt-4">
+          ← Volver al Inicio
         </button>
       </div>
     </section>
@@ -994,21 +1557,167 @@
     <!-- VIEW 9: PLAYER LOBBY SCREEN (Esperando Inicio) -->
     <!-- ============================================================= -->
     <section id="view-player-lobby" class="hidden flex-1 py-6 px-4 max-w-md mx-auto w-full flex flex-col items-center text-center">
-      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl w-full my-auto">
+      <div class="glass-card rounded-3xl p-6 sm:p-8 w-full my-auto">
         <div class="mb-3">
-          <span id="player-lobby-module-badge" class="inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-900/80 border border-indigo-500/50 text-indigo-200">
+          <span id="player-lobby-module-badge" class="inline-flex items-center gap-1 text-[11px] font-extrabold px-3 py-1 rounded-full bg-indigo-600/80 border border-indigo-300/60 text-white">
             📖 Módulo Bíblico
           </span>
         </div>
-        <div class="text-5xl mb-4 animate-bounce-slow" id="player-my-avatar">🐑</div>
-        <h3 class="text-2xl font-black text-white" id="player-my-name">Corderito</h3>
-        <p class="text-xs text-cyan-400 font-bold mt-1" id="player-my-team-badge">Equipo Hombres 🦁</p>
+        <div class="text-6xl mb-3 animate-bounce-slow" id="player-my-avatar">🐑</div>
+        <h3 class="font-display text-3xl font-bold text-white" id="player-my-name">Corderito</h3>
+        <p class="text-xs text-yellow-200 font-extrabold mt-1" id="player-my-team-badge">Equipo Hombres 🦁</p>
 
-        <div class="mt-8 p-4 bg-slate-800/80 rounded-2xl border border-slate-700/50">
+        <div class="mt-7 p-4 bg-white/15 rounded-2xl border-2 border-white/25">
           <div class="inline-block animate-spin text-2xl mb-2">⏳</div>
-          <p class="font-bold text-slate-200 text-sm">¡Estás conectado a la sala!</p>
-          <p class="text-xs text-slate-400 mt-1">Mira el monitor principal mientras el anfitrión inicia la partida...</p>
+          <p class="font-extrabold text-white text-sm">¡Estás conectado a la sala!</p>
+          <p class="text-xs text-indigo-100 mt-1">Mira la pantalla principal mientras el anfitrión inicia el juego...</p>
         </div>
+      </div>
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- VIEW 10B: PLAYER 🛑 ¡STOP! CONTROLLER (Celular) -->
+    <!-- ============================================================= -->
+    <section id="view-player-stop" class="hidden flex-1 p-3 sm:p-4 max-w-md mx-auto w-full flex flex-col gap-3">
+      <!-- Top Bar del jugador en ¡STOP! -->
+      <div class="glass-card rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="player-stop-avatar" class="text-2xl shrink-0">🐑</span>
+          <div class="min-w-0">
+            <div id="player-stop-name" class="font-extrabold text-xs sm:text-sm text-white truncate max-w-[110px]">Jugador</div>
+            <div id="player-stop-round-badge" class="text-[10px] font-bold text-yellow-200">Letra 1/5</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5 shrink-0">
+          <div class="text-right">
+            <div class="text-[10px] text-indigo-200 font-bold">Puntos</div>
+            <div id="player-stop-score" class="font-black text-cyan-300 text-sm sm:text-base leading-none">0</div>
+          </div>
+          <div class="stop-letter-orb w-12 h-12 rounded-2xl border-2 border-white flex items-center justify-center shrink-0">
+            <span id="player-stop-letter-badge" class="font-display font-bold text-2xl text-slate-950">M</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Estado 1: Ruleta Girando -->
+      <div id="player-stop-spinning-box" class="hidden flex-1 glass-card rounded-3xl p-8 flex flex-col items-center justify-center text-center gap-3">
+        <div class="text-6xl animate-spin">🎲</div>
+        <h4 class="font-display font-bold text-2xl text-yellow-300">¡Girando la Ruleta!</h4>
+        <p class="text-xs sm:text-sm text-indigo-100">Mira la pantalla principal para descubrir la letra de esta ronda...</p>
+      </div>
+
+      <!-- Estado 2: Formulario de Categorías + Botón ¡STOP! -->
+      <div id="player-stop-form-box" class="hidden flex-1 flex flex-col gap-3 min-h-0">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-xs font-extrabold text-yellow-200">✍️ Escribe tus palabras:</span>
+          <span id="player-stop-progress" class="text-xs font-black bg-white/20 border border-white/30 text-white px-2.5 py-0.5 rounded-full">0 / 6 válidas</span>
+        </div>
+
+        <div id="player-stop-inputs-list" class="space-y-2.5 flex-1 overflow-y-auto pr-0.5">
+          <!-- Inputs de categorías renderizados dinámicamente -->
+        </div>
+
+        <!-- Botones de acción pegados abajo -->
+        <div class="pt-1 space-y-2 shrink-0">
+          <button type="button" id="btn-player-call-stop" onclick="app.stopGames.submitPlayerStopAnswers(true, false)" disabled class="w-full py-3.5 rounded-2xl font-black text-sm text-indigo-200/70 bg-white/10 border-2 border-white/15 cursor-not-allowed flex items-center justify-center gap-2">
+            <span id="btn-player-call-stop-label">Completa las categorías para ¡STOP!</span>
+          </button>
+          <button type="button" id="btn-player-stop-send-early" onclick="app.stopGames.submitPlayerStopAnswers(false, false)" disabled class="w-full py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white font-bold text-xs opacity-40 transition">
+            📤 Enviar mis palabras sin gritar STOP
+          </button>
+        </div>
+      </div>
+
+      <!-- Estado 3: Esperando / Revisando -->
+      <div id="player-stop-wait-box" class="hidden flex-1 glass-card rounded-3xl p-6 flex flex-col items-center justify-center text-center gap-2">
+        <div class="text-5xl animate-bounce-slow">🛑</div>
+        <h4 id="player-stop-wait-title" class="font-display font-bold text-2xl text-yellow-300">¡Palabras Enviadas!</h4>
+        <p id="player-stop-wait-desc" class="text-xs sm:text-sm text-indigo-100">Mira la pantalla principal mientras el anfitrión valida las palabras...</p>
+      </div>
+
+      <!-- Estado 4: Resultado de la Letra -->
+      <div id="player-stop-result-box" class="hidden flex-1 glass-card rounded-3xl p-5 flex flex-col gap-3 text-center">
+        <div>
+          <div class="text-4xl mb-1">🎉</div>
+          <div class="text-xs uppercase tracking-widest font-black text-yellow-200">Puntaje de esta Letra</div>
+          <div id="player-stop-result-points" class="font-display font-bold text-3xl text-emerald-300 mt-0.5">+500 puntos</div>
+          <div id="player-stop-result-meta" class="text-xs font-bold text-indigo-100 mt-1">🟢 4 únicas • 🟡 2 repetidas</div>
+        </div>
+        <div id="player-stop-result-items" class="space-y-2 flex-1 overflow-y-auto">
+          <!-- Per-category badges -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- VIEW 10C: PLAYER ⚡ ¡BASTA RELÁMPAGO! CONTROLLER (Celular) -->
+    <!-- ============================================================= -->
+    <section id="view-player-blitz" class="hidden flex-1 p-3 sm:p-4 max-w-md mx-auto w-full flex flex-col gap-3">
+      <!-- Top Bar -->
+      <div class="glass-card rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="player-blitz-avatar" class="text-2xl shrink-0">🐑</span>
+          <div class="min-w-0">
+            <div id="player-blitz-name" class="font-extrabold text-xs sm:text-sm text-white truncate max-w-[110px]">Jugador</div>
+            <div id="player-blitz-round-badge" class="text-[10px] font-bold text-amber-200">Reto 1/8</div>
+          </div>
+        </div>
+        <div class="text-right shrink-0">
+          <div class="text-[10px] text-indigo-200 font-bold">Puntos</div>
+          <div id="player-blitz-score" class="font-black text-cyan-300 text-base leading-none">0</div>
+        </div>
+      </div>
+
+      <!-- Formulario de 1 palabra rápida -->
+      <form id="player-blitz-form-box" onsubmit="event.preventDefault(); app.stopGames.submitPlayerBlitzWord(false);" class="hidden flex-1 glass-card rounded-3xl p-5 flex flex-col justify-between gap-4">
+        <div class="text-center space-y-3">
+          <div id="player-blitz-prompt-icon" class="text-5xl">🏖️</div>
+          <h4 id="player-blitz-prompt-text" class="font-display font-bold text-2xl text-white leading-snug">
+            Algo que llevas a la playa
+          </h4>
+          <div class="flex flex-col items-center pt-1">
+            <span class="text-[11px] uppercase tracking-widest font-black text-yellow-200 mb-1.5">Empieza con la letra:</span>
+            <div class="stop-letter-orb w-20 h-20 rounded-3xl border-4 border-white flex items-center justify-center">
+              <span id="player-blitz-letter-badge" class="font-display font-bold text-5xl text-slate-950">C</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <input
+            type="text"
+            id="player-blitz-input"
+            autocomplete="off"
+            autocapitalize="words"
+            maxlength="40"
+            oninput="app.stopGames.onPlayerBlitzInput()"
+            placeholder='Escribe tu palabra única...'
+            class="w-full bg-white text-slate-900 placeholder:text-slate-400 font-black text-center text-xl px-4 py-4 rounded-2xl border-4 border-white focus:border-yellow-300 outline-none shadow-xl"
+          />
+          <div id="player-blitz-input-hint" class="text-xs font-bold text-indigo-100/80 text-center">
+            Tu palabra debe empezar con la letra activa
+          </div>
+          <button type="submit" id="btn-player-blitz-submit" disabled class="w-full py-4 rounded-2xl font-black text-base text-indigo-200/70 bg-white/10 border-2 border-white/15 cursor-not-allowed">
+            ⚡ ¡ENVIAR PALABRA!
+          </button>
+        </div>
+      </form>
+
+      <!-- Esperando / Revisando -->
+      <div id="player-blitz-wait-box" class="hidden flex-1 glass-card rounded-3xl p-6 flex flex-col items-center justify-center text-center gap-2">
+        <div class="text-5xl animate-pulse">⚡</div>
+        <h4 id="player-blitz-wait-title" class="font-display font-bold text-2xl text-yellow-300">¡Palabra Enviada!</h4>
+        <p id="player-blitz-wait-desc" class="text-xs sm:text-sm text-indigo-100">¡Ojalá nadie más haya pensado la misma palabra!</p>
+      </div>
+
+      <!-- Resultado del Reto -->
+      <div id="player-blitz-result-box" class="hidden flex-1 flex flex-col items-center justify-center text-center p-6 rounded-3xl border-2 border-emerald-300 bg-emerald-600/35 text-white shadow-2xl">
+        <div id="player-blitz-res-icon" class="text-6xl mb-2 animate-bounce-slow">✨</div>
+        <h4 id="player-blitz-res-title" class="font-display font-bold text-2xl text-white">¡PALABRA ÚNICA!</h4>
+        <div id="player-blitz-res-word" class="text-xl font-black text-yellow-200 mt-1">"Camiseta"</div>
+        <div id="player-blitz-res-points" class="font-display font-bold text-3xl text-emerald-300 mt-2">+950 puntos</div>
+        <div id="player-blitz-res-meta" class="text-xs font-bold text-white/90 mt-2"></div>
       </div>
     </section>
 
@@ -1016,19 +1725,19 @@
     <!-- VIEW 10: PLAYER GAME CONTROLLER (Trivia) -->
     <!-- ============================================================= -->
     <section id="view-player-game" class="hidden flex-1 p-3 md:p-6 max-w-md mx-auto w-full flex flex-col justify-between">
-      <div class="flex items-center justify-between bg-slate-900 border border-slate-800 px-3.5 py-2 rounded-2xl mb-3">
+      <div class="flex items-center justify-between glass-card px-3.5 py-2.5 rounded-2xl mb-3">
         <div class="flex items-center gap-1.5 min-w-0">
           <span id="player-game-avatar" class="text-xl shrink-0">🐑</span>
-          <span id="player-game-name" class="font-bold text-xs sm:text-sm text-slate-200 truncate max-w-[85px] sm:max-w-[110px]">Jugador</span>
+          <span id="player-game-name" class="font-extrabold text-xs sm:text-sm text-white truncate max-w-[85px] sm:max-w-[110px]">Jugador</span>
         </div>
-        <span id="player-game-round-badge" class="text-[10px] sm:text-xs font-bold text-amber-300 bg-amber-950/70 border border-amber-800/80 px-2 py-0.5 rounded-lg shrink-0">Ronda 1/3</span>
+        <span id="player-game-round-badge" class="text-[10px] sm:text-xs font-black text-slate-950 bg-yellow-300 px-2.5 py-0.5 rounded-lg shrink-0">Ronda 1/3</span>
         <div class="flex items-center gap-1 shrink-0">
-          <span class="text-[10px] text-slate-400">Pts:</span>
-          <span id="player-game-score" class="font-black text-cyan-400 text-sm sm:text-base">0</span>
+          <span class="text-[10px] text-indigo-200 font-bold">Pts:</span>
+          <span id="player-game-score" class="font-black text-cyan-300 text-sm sm:text-base">0</span>
         </div>
       </div>
 
-      <div id="player-waiting-state" class="hidden flex-1 flex flex-col items-center justify-center text-center p-6 bg-slate-900/60 rounded-3xl border border-slate-800 mb-3">
+      <div id="player-waiting-state" class="hidden flex-1 flex flex-col items-center justify-center text-center p-6 glass-card rounded-3xl mb-3">
         <div class="text-4xl mb-3 animate-pulse" id="player-state-icon">✅</div>
         <h4 class="text-xl font-bold text-white mb-1" id="player-state-title">¡Respuesta Enviada!</h4>
         <p class="text-xs text-slate-400" id="player-state-desc">Esperando a los demás o que termine el tiempo...</p>
@@ -1139,7 +1848,7 @@
     <!-- VIEW 12: PLAYER FINAL PODIUM (En el Celular del Jugador) -->
     <!-- ============================================================= -->
     <section id="view-player-podium" class="hidden flex-1 py-6 px-4 max-w-md mx-auto w-full flex flex-col items-center text-center">
-      <div class="bg-slate-900 border-2 border-amber-400/80 rounded-3xl p-6 sm:p-8 shadow-2xl w-full relative overflow-hidden glow-gold my-auto">
+      <div class="glass-card border-yellow-300/90 rounded-3xl p-6 sm:p-8 w-full relative overflow-hidden glow-gold my-auto">
         <div class="text-6xl mb-3 animate-bounce-slow" id="player-final-icon">👑</div>
         <h3 class="text-3xl font-black text-white mb-1">¡Partida Finalizada!</h3>
         <p id="player-podium-subtitle" class="text-xs text-slate-400 mb-6">Gracias por jugar y aprender de las Escrituras</p>
@@ -1984,6 +2693,6 @@
     </div>
   </div>
 
-  <script type="module" src="./src/app.js?v=7.0"></script>
+  <script type="module" src="./src/app.js?v=8.0"></script>
 </body>
 </html>
