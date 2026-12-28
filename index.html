@@ -246,7 +246,7 @@
                 Únete a una Sala con Código PIN
               </h3>
               <p class="text-xs text-sky-50 font-medium">
-                Sirve para ¡STOP!, ¡Basta Relámpago!, ¡Ordena el Versículo! y todas las Trivias
+                Sirve para ¡MEZCLA!, ¡STOP!, ¡Basta Relámpago!, ¡Ordena el Versículo! y todas las Trivias
               </p>
             </div>
           </div>
@@ -276,8 +276,27 @@
           </button>
         </div>
 
-        <!-- FILA PRINCIPAL: JUEGOS DE PALABRAS Y VERSÍCULOS EN VIVO -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+        <!-- FILA PRINCIPAL: JUEGOS DE MESA, PALABRAS Y VERSÍCULOS EN VIVO (2x2) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+          <!-- 0. 🎨 ¡MEZCLA! (Tablero Compartido en Celulares estilo mescla.com) -->
+          <button onclick="app.startHostSetup('MEZCLA')" class="game-tile text-left rounded-3xl p-5 bg-gradient-to-br from-cyan-500 via-fuchsia-500 to-amber-500 border-2 border-yellow-200 text-white flex flex-col justify-between group relative overflow-hidden">
+            <div class="absolute -right-5 -top-5 w-28 h-28 rounded-full bg-white/25 blur-md pointer-events-none"></div>
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="w-14 h-14 rounded-2xl bg-white/25 border-2 border-white/60 flex items-center justify-center text-3xl group-hover:scale-110 transition-transform shadow-md">🎨</span>
+                <span class="text-[10px] font-black uppercase tracking-wider bg-yellow-300 text-slate-950 px-2.5 py-1 rounded-full shadow">✨ Nuevo • Estilo Mescla</span>
+              </div>
+              <h4 class="font-display font-bold text-2xl leading-tight mb-1">¡MEZCLA! (Tablero en Celulares)</h4>
+              <p class="text-xs sm:text-sm text-white/95 leading-snug">
+                Coloquen todos los teléfonos sobre la mesa y conviértanlos en un tablero gigante de colores. <strong>5 modos</strong>: Rush, Last, Bomba, Hold y Duelo 1v1.
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-white/25 flex items-center justify-between text-xs font-black">
+              <span class="text-yellow-200">⚡ Rush • 🔥 Last • 💣 Bomba • 🤝 Hold • ⚔️ Duel</span>
+              <span class="bg-white text-fuchsia-700 px-3 py-1 rounded-full shadow shrink-0">Crear Sala ➡️</span>
+            </div>
+          </button>
+
           <!-- 1. 🛑 ¡STOP! (Tutti Frutti estilo StopotS) -->
           <button onclick="app.startHostSetup('STOP')" class="game-tile text-left rounded-3xl p-5 bg-gradient-to-br from-orange-500 via-rose-500 to-pink-600 border-2 border-yellow-200/90 text-white flex flex-col justify-between group relative overflow-hidden">
             <div class="absolute -right-5 -top-5 w-24 h-24 rounded-full bg-yellow-300/20 blur-md pointer-events-none"></div>
@@ -414,6 +433,9 @@
       <!-- Chips informativos alegres -->
       <div class="mt-6 flex flex-wrap items-center justify-center gap-2 text-xs text-white/90 font-bold">
         <span class="flex items-center gap-1.5 bg-white/15 backdrop-blur px-3 py-1.5 rounded-full border border-white/25">
+          <span>🎨</span> ¡MEZCLA! (5 Modos)
+        </span>
+        <span class="flex items-center gap-1.5 bg-white/15 backdrop-blur px-3 py-1.5 rounded-full border border-white/25">
           <span>🛑</span> ¡STOP! en Vivo
         </span>
         <span class="flex items-center gap-1.5 bg-white/15 backdrop-blur px-3 py-1.5 rounded-full border border-white/25">
@@ -451,6 +473,17 @@
           <div>
             <label class="block text-sm font-extrabold text-yellow-200 mb-2.5">1. Elige el Juego Multijugador:</label>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              <button type="button" id="module-btn-MEZCLA" onclick="app.selectGameModule('MEZCLA')" class="cursor-pointer border-2 border-white/15 bg-white/10 hover:bg-white/15 rounded-2xl p-3.5 flex items-center gap-3 text-left transition">
+                <span class="text-3xl shrink-0">🎨</span>
+                <div class="min-w-0">
+                  <div class="font-extrabold text-white text-sm flex items-center gap-1.5 flex-wrap">
+                    <span>¡MEZCLA!</span>
+                    <span class="text-[9px] bg-yellow-300 text-slate-950 font-black px-1.5 py-0.5 rounded uppercase">5 Modos</span>
+                  </div>
+                  <div class="text-[11px] text-cyan-100">Tablero en celulares</div>
+                </div>
+              </button>
+
               <button type="button" id="module-btn-STOP" onclick="app.selectGameModule('STOP')" class="cursor-pointer border-2 border-yellow-300 bg-gradient-to-r from-orange-500 via-rose-500 to-pink-600 rounded-2xl p-3.5 flex items-center gap-3 text-left transition shadow-xl">
                 <span class="text-3xl shrink-0">🛑</span>
                 <div class="min-w-0">
@@ -575,6 +608,109 @@
             <div id="setup-teams-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <!-- Dynamically populated team editors -->
             </div>
+          </div>
+
+          <!-- ============================================================= -->
+          <!-- CONFIGURACIÓN EXCLUSIVA DE 🎨 ¡MEZCLA! (TABLERO EN CELULARES) -->
+          <!-- ============================================================= -->
+          <div id="setup-mezcla-options" class="hidden space-y-4 bg-gradient-to-br from-cyan-500/20 via-fuchsia-500/20 to-amber-500/20 border-2 border-cyan-300/70 rounded-3xl p-4 sm:p-5">
+            <div class="border-b border-white/15 pb-3">
+              <h4 class="font-display font-bold text-lg text-white flex items-center gap-2">
+                <span>🎨</span> Modo y Velocidad de ¡MEZCLA!
+              </h4>
+              <p class="text-xs text-cyan-100">Todos ponen sus celulares boca arriba en la mesa. Cada jugador recibe un color e ícono único.</p>
+            </div>
+
+            <!-- 5 Modos de Mezcla -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              <button type="button" id="mezcla-mode-btn-RUSH" onclick="app.mezcla.selectMode('RUSH')" class="p-3 rounded-2xl border-2 border-yellow-300 bg-gradient-to-br from-fuchsia-500/50 via-cyan-500/40 to-amber-500/40 text-white font-bold text-xs text-left shadow-xl transition">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-2xl">⚡</span>
+                  <span class="text-[9px] font-black uppercase bg-yellow-300 text-slate-950 px-2 py-0.5 rounded-full">Clásico</span>
+                </div>
+                <div class="font-extrabold text-sm">Rush (Velocidad)</div>
+                <div class="text-[10px] text-white/90 mt-0.5">Toca tu color donde aparezca. ¡Acelera cada segundo!</div>
+              </button>
+
+              <button type="button" id="mezcla-mode-btn-LAST" onclick="app.mezcla.selectMode('LAST')" class="p-3 rounded-2xl border-2 border-white/15 bg-white/10 hover:bg-white/15 text-indigo-100 font-bold text-xs text-left transition">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-2xl">🔥</span>
+                  <span class="text-[9px] font-black uppercase bg-rose-400 text-slate-950 px-2 py-0.5 rounded-full">Eliminación</span>
+                </div>
+                <div class="font-extrabold text-sm">Last (Sillas Musicales)</div>
+                <div class="text-[10px] text-indigo-200 mt-0.5">¡Destello sorpresa! El último en tocar su color sale.</div>
+              </button>
+
+              <button type="button" id="mezcla-mode-btn-BOMB" onclick="app.mezcla.selectMode('BOMB')" class="p-3 rounded-2xl border-2 border-white/15 bg-white/10 hover:bg-white/15 text-indigo-100 font-bold text-xs text-left transition">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-2xl">💣</span>
+                  <span class="text-[9px] font-black uppercase bg-orange-400 text-slate-950 px-2 py-0.5 rounded-full">Papa Caliente</span>
+                </div>
+                <div class="font-extrabold text-sm">Bomba en la Mesa</div>
+                <div class="text-[10px] text-indigo-200 mt-0.5">Toca la bomba con tu color para pasarla antes del BOOM.</div>
+              </button>
+
+              <button type="button" id="mezcla-mode-btn-HOLD" onclick="app.mezcla.selectMode('HOLD')" class="p-3 rounded-2xl border-2 border-white/15 bg-white/10 hover:bg-white/15 text-indigo-100 font-bold text-xs text-left transition">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-2xl">🤝</span>
+                  <span class="text-[9px] font-black uppercase bg-emerald-300 text-slate-950 px-2 py-0.5 rounded-full">Dos Manos</span>
+                </div>
+                <div class="font-extrabold text-sm">Hold (Mantener)</div>
+                <div class="text-[10px] text-indigo-200 mt-0.5">Mantén presionado el anillo hasta llenarlo al 100%.</div>
+              </button>
+
+              <button type="button" id="mezcla-mode-btn-DUEL" onclick="app.mezcla.selectMode('DUEL')" class="p-3 rounded-2xl border-2 border-white/15 bg-white/10 hover:bg-white/15 text-indigo-100 font-bold text-xs text-left transition sm:col-span-2 lg:col-span-1">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-2xl">⚔️</span>
+                  <span class="text-[9px] font-black uppercase bg-cyan-300 text-slate-950 px-2 py-0.5 rounded-full">1 vs 1</span>
+                </div>
+                <div class="font-extrabold text-sm">Duel (Cara a Cara)</div>
+                <div class="text-[10px] text-indigo-200 mt-0.5">Dos jugadores frente a la mesa: ¡gana el más rápido!</div>
+              </button>
+            </div>
+
+            <!-- Vista previa de regla -->
+            <div id="setup-mezcla-rule-preview" class="text-xs text-white bg-indigo-950/60 border border-cyan-300/40 rounded-2xl px-3.5 py-2.5 flex items-center gap-2.5"></div>
+
+            <!-- Ritmo y Duración / Rondas -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-extrabold text-cyan-200 mb-1.5">⚡ Ritmo / Velocidad:</label>
+                <div class="grid grid-cols-3 gap-1.5">
+                  <button type="button" id="mezcla-pace-btn-CALM" onclick="app.mezcla.selectPace('CALM')" class="px-3 py-2 rounded-xl border-2 border-white/15 bg-white/10 text-indigo-100 font-bold text-xs">🐢 Tranquilo</button>
+                  <button type="button" id="mezcla-pace-btn-NORMAL" onclick="app.mezcla.selectPace('NORMAL')" class="px-3 py-2 rounded-xl border-2 border-cyan-300 bg-cyan-400/35 text-white font-black text-xs">⚡ Normal</button>
+                  <button type="button" id="mezcla-pace-btn-CHAOS" onclick="app.mezcla.selectPace('CHAOS')" class="px-3 py-2 rounded-xl border-2 border-white/15 bg-white/10 text-indigo-100 font-bold text-xs">🔥 Caos</button>
+                </div>
+              </div>
+
+              <div id="setup-mezcla-duration-box">
+                <label class="block text-xs font-extrabold text-cyan-200 mb-1.5">⏱️ Duración de la Partida:</label>
+                <select id="setup-mezcla-duration" class="w-full bg-indigo-950 border-2 border-white/25 rounded-xl px-3 py-2 text-white font-bold text-sm outline-none focus:border-cyan-300">
+                  <option value="45">45 Segundos (Relámpago)</option>
+                  <option value="60" selected>60 Segundos (Recomendado)</option>
+                  <option value="90">90 Segundos (Estilo Mescla Pro)</option>
+                  <option value="120">120 Segundos (Maratón)</option>
+                </select>
+              </div>
+
+              <div id="setup-mezcla-rounds-box" class="hidden">
+                <label class="block text-xs font-extrabold text-cyan-200 mb-1.5">🎯 Cantidad de Rondas / Duelos:</label>
+                <select id="setup-mezcla-rounds" class="w-full bg-indigo-950 border-2 border-white/25 rounded-xl px-3 py-2 text-white font-bold text-sm outline-none focus:border-cyan-300">
+                  <option value="4">4 Rondas (Rápido)</option>
+                  <option value="6" selected>6 Rondas (Recomendado)</option>
+                  <option value="8">8 Rondas (Fiesta)</option>
+                  <option value="10">10 Rondas (Largo)</option>
+                </select>
+              </div>
+            </div>
+
+            <label id="setup-mezcla-traps-box" class="flex items-center justify-between gap-3 bg-white/10 border border-white/20 rounded-2xl p-3 cursor-pointer">
+              <div>
+                <div class="font-bold text-xs sm:text-sm text-white">☠️ Incluir pantallas trampa en Rush (-50 pts si la tocan)</div>
+                <div class="text-[11px] text-cyan-100/80">Evita que alguien toque pantallas a ciegas sin mirar su color.</div>
+              </div>
+              <input type="checkbox" id="setup-mezcla-traps" checked class="w-5 h-5 accent-fuchsia-400 rounded cursor-pointer shrink-0" />
+            </label>
           </div>
 
           <!-- ============================================================= -->
@@ -1216,6 +1352,100 @@
     </section>
 
     <!-- ============================================================= -->
+    <!-- VIEW 4D: HOST 🎨 ¡MEZCLA! (TABLERO EN VIVO EN TV) -->
+    <!-- ============================================================= -->
+    <section id="view-host-mezcla" class="hidden flex-1 flex flex-col p-4 md:p-6 max-w-6xl mx-auto w-full gap-4">
+      <!-- Top Bar -->
+      <div class="glass-card rounded-3xl px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <span id="host-mezcla-mode-badge" class="bg-gradient-to-r from-cyan-500 via-fuchsia-500 to-amber-500 border border-yellow-200 px-3.5 py-1.5 rounded-2xl font-display font-bold text-sm sm:text-base text-white shadow">
+            🎨 MEZCLA • RUSH
+          </span>
+          <span id="host-mezcla-status-badge" class="bg-yellow-300 text-slate-950 px-3 py-1 rounded-xl font-black text-xs sm:text-sm">
+            📱 Prepara la Mesa
+          </span>
+        </div>
+        <div id="host-mezcla-timer-circle" class="w-16 h-16 rounded-full border-4 border-cyan-300 bg-indigo-950 flex items-center justify-center font-display font-bold text-xl text-white shadow-lg">
+          60s
+        </div>
+      </div>
+
+      <!-- Barra de tiempo -->
+      <div class="w-full bg-white/15 h-3 rounded-full overflow-hidden border border-white/20">
+        <div id="host-mezcla-timer-bar" class="h-full bg-gradient-to-r from-cyan-400 via-fuchsia-400 to-amber-300 w-full transition-all duration-300 ease-linear"></div>
+      </div>
+
+      <!-- PANEL A: PREPARACIÓN DE LA MESA Y ASIGNACIÓN DE COLORES -->
+      <div id="host-mezcla-prep-panel" class="flex-1 flex flex-col gap-4">
+        <div class="glass-card rounded-3xl p-6 text-center space-y-2">
+          <h3 id="host-mezcla-prep-title" class="font-display font-bold text-2xl sm:text-4xl text-yellow-300">
+            🎨 ¡Coloquen los celulares sobre la mesa!
+          </h3>
+          <p id="host-mezcla-prep-rules" class="text-sm sm:text-base text-indigo-100 max-w-3xl mx-auto">
+            Cada jugador ya tiene un color e ícono asignado en su pantalla. Pon tu teléfono boca arriba junto a los demás.
+          </p>
+        </div>
+
+        <div class="glass-card rounded-3xl p-5 flex-1 flex flex-col gap-4">
+          <div class="text-xs uppercase tracking-widest font-black text-cyan-200">
+            🎨 Colores e íconos asignados a cada jugador:
+          </div>
+          <div id="host-mezcla-prep-colors" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 flex-1 content-start">
+            <!-- Rendered by mezcla.renderHostPrepColors() -->
+          </div>
+          <button type="button" onclick="app.mezcla.launchActiveModeFromPrep()" class="btn-3d w-full py-4 bg-gradient-to-r from-emerald-400 via-cyan-400 to-amber-300 hover:brightness-105 text-slate-950 font-black text-lg sm:text-xl rounded-2xl border-2 border-white glow-gold flex items-center justify-center gap-2">
+            <span>🚀</span> ¡CELULARES EN LA MESA — COMENZAR YA!
+          </button>
+        </div>
+      </div>
+
+      <!-- PANEL B: TABLERO VIRTUAL EN VIVO + MARCADOR -->
+      <div id="host-mezcla-live-panel" class="hidden flex-1 flex flex-col gap-4">
+        <!-- Banner de partida finalizada -->
+        <div id="host-mezcla-finished-banner" class="hidden bg-gradient-to-r from-emerald-500/35 via-cyan-500/35 to-amber-400/35 border-2 border-yellow-300 rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-2xl">
+          <div id="host-mezcla-finished-title" class="font-display font-bold text-xl sm:text-2xl text-white">
+            🏆 ¡PARTIDA DE MEZCLA COMPLETADA!
+          </div>
+          <div class="flex items-center gap-2.5 w-full sm:w-auto flex-wrap">
+            <button type="button" onclick="app.mezcla.startMezclaMatch()" class="btn-3d px-4 py-2.5 bg-white/20 hover:bg-white/30 border border-white/40 text-white font-extrabold text-xs sm:text-sm rounded-xl">
+              🔄 Jugar Otra Ronda
+            </button>
+            <button type="button" onclick="app.showFinalPodium()" class="btn-3d flex-1 sm:flex-none px-6 py-2.5 bg-gradient-to-r from-yellow-300 to-amber-400 text-slate-950 font-black text-sm rounded-xl border-2 border-white glow-gold">
+              🏆 Ver Gran Podio Final 👑
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 flex-1">
+          <!-- Mesa virtual con celulares iluminándose en vivo -->
+          <div class="lg:col-span-2 glass-card rounded-3xl p-4 sm:p-5 flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="text-xs uppercase tracking-wider font-black text-cyan-200">📱 Mesa en Vivo (estado de cada celular):</h4>
+              <button type="button" onclick="app.mezcla.stopMatchEarly()" class="px-3 py-1 rounded-xl bg-rose-500/80 hover:bg-rose-500 text-white font-bold text-xs border border-rose-200/50">
+                ⏹️ Terminar
+              </button>
+            </div>
+            <div id="host-mezcla-virtual-table" class="grid grid-cols-2 sm:grid-cols-3 gap-3 flex-1 content-start">
+              <!-- Live phone tiles -->
+            </div>
+          </div>
+
+          <!-- Marcador + Feed en vivo -->
+          <div class="glass-card rounded-3xl p-4 sm:p-5 flex flex-col gap-4">
+            <div>
+              <h4 class="text-xs uppercase tracking-wider font-black text-yellow-200 mb-2">🏆 Marcador en Vivo:</h4>
+              <div id="host-mezcla-live-scores" class="space-y-2 max-h-60 overflow-y-auto"></div>
+            </div>
+            <div class="border-t border-white/15 pt-3 flex-1 flex flex-col">
+              <h4 class="text-xs uppercase tracking-wider font-black text-cyan-200 mb-2">⚡ Jugadas Recientes:</h4>
+              <div id="host-mezcla-event-feed" class="space-y-1.5 flex-1 overflow-y-auto"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================= -->
     <!-- VIEW 4: HOST GAME SCREEN (Pantalla de Pregunta y Resultados) -->
     <!-- ============================================================= -->
     <section id="view-host-game" class="hidden flex-1 flex flex-col p-4 md:p-8 max-w-5xl mx-auto w-full justify-between">
@@ -1718,6 +1948,36 @@
         <div id="player-blitz-res-word" class="text-xl font-black text-yellow-200 mt-1">"Camiseta"</div>
         <div id="player-blitz-res-points" class="font-display font-bold text-3xl text-emerald-300 mt-2">+950 puntos</div>
         <div id="player-blitz-res-meta" class="text-xs font-bold text-white/90 mt-2"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- VIEW 10D: PLAYER 🎨 ¡MEZCLA! PAD TÁCTIL (Celular en la Mesa) -->
+    <!-- ============================================================= -->
+    <section id="view-player-mezcla" class="hidden flex-1 p-3 max-w-md mx-auto w-full flex flex-col gap-2.5 min-h-[calc(100dvh-76px)]">
+      <!-- Barra compacta superior con recordatorio de TU color -->
+      <div class="glass-card rounded-2xl px-3.5 py-2 flex items-center justify-between gap-2 shrink-0">
+        <span id="player-mezcla-my-color-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border-2 bg-red-500 text-white border-red-200 font-black text-xs shadow">
+          Tu color: ▲ Rojo
+        </span>
+        <div class="flex items-center gap-1.5">
+          <span class="text-[10px] uppercase font-bold text-indigo-200">Pts:</span>
+          <span id="player-mezcla-score" class="font-black text-cyan-300 text-base">0</span>
+        </div>
+      </div>
+
+      <!-- Superficie táctil de pantalla completa (touch-action: none para cero zoom/scroll) -->
+      <div
+        id="player-mezcla-pad"
+        style="touch-action: none; -webkit-user-select: none; user-select: none;"
+        onpointerdown="app.mezcla.onPlayerPadPointerDown(event)"
+        onpointerup="app.mezcla.onPlayerPadPointerUp()"
+        onpointercancel="app.mezcla.onPlayerPadPointerUp()"
+        onpointerleave="app.mezcla.onPlayerPadPointerUp()"
+        class="flex-1 rounded-[2rem] border-4 border-white/25 bg-indigo-950/85 text-white flex flex-col items-center justify-center text-center p-6 shadow-2xl select-none min-h-[380px]"
+      >
+        <div class="text-6xl mb-3">🎨</div>
+        <div class="font-display font-bold text-2xl">Preparando tablero de ¡MEZCLA!...</div>
       </div>
     </section>
 
@@ -2693,6 +2953,6 @@
     </div>
   </div>
 
-  <script type="module" src="./src/app.js?v=8.1"></script>
+  <script type="module" src="./src/app.js?v=8.2"></script>
 </body>
 </html>
