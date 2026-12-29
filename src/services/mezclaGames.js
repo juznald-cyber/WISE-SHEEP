@@ -1,5 +1,6 @@
 // WISE SHEEP - Controlador Multijugador en Vivo de 🎨 ¡MEZCLA!
 // Convierte los celulares en la mesa en un tablero interactivo compartido (inspirado en mescla.com)
+// Sincronización simultánea por reloj calibrado contra Firestore + distribución estrictamente equitativa.
 
 import {
   MEZCLA_COLORS,
@@ -33,28 +34,43 @@ export class MezclaGameController {
     this.matchToken = null;
     this.playerColors = {};
     this.board = {};
+    this.spawnCounts = {}; // Equidad estricta de apariciones por jugador
     this.processedSpawnIds = new Set();
+    this.recentlyExpiredTiles = new Map(); // spawnId -> { tile, expiredAtMs } para aceptar toques en tránsito
     this.seqRef = { value: 0 };
+    this.boardSeq = 0;
     this.timeLeft = 60;
     this.matchStartTime = 0;
     this.eventFeed = []; // últimos eventos para mostrar en TV
+
+    // Cola de envío serializado a Firestore (evita saturación y desorden entre teléfonos)
+    this.broadcastInFlight = false;
+    this.pendingBroadcast = null;
+    this.broadcastCoalesceTimer = null;
+    this.hostUiRefreshTimer = null;
+    this.scoreFlushTimer = null;
 
     // Estado específico de sub-modos
     this.lastAliveIds = [];
     this.lastRoundNum = 0;
     this.lastSafeOrder = [];
+    this.lastReactionMap = {};
     this.lastPhase = 'WAIT';
+    this.lastGraceTimeout = null;
 
     this.bombRoundNum = 0;
     this.bombHolderId = null;
     this.bombDeviceId = null;
     this.bombSpawnId = null;
     this.bombPasses = 0;
+    this.lastBombVictimId = null;
 
     this.duelMatchups = [];
     this.duelRoundNum = 0;
     this.duelPair = [];
     this.duelResolved = false;
+    this.duelTaps = {};
+    this.duelGraceTimeout = null;
 
     // Timers del Host
     this.mainTimer = null;
@@ -64,12 +80,22 @@ export class MezclaGameController {
 
     // Estado del Jugador (Celular)
     this.playerMatchToken = null;
+    this.playerLastBoardSeq = -1;
+    this.playerColorsCache = {};
     this.playerMyColor = null;
     this.playerActiveTile = null;
+    this.playerTileRevealed = false;
+    this.playerTileRevealedAtPerf = 0;
+    this.playerRenderedKey = null;
+    this.playerRevealTimeout = null;
+    this.playerRevealScheduledForKey = null;
+    this.playerLocalFlashUntil = 0;
+    this.playerLocalFlashTimeout = null;
     this.playerTappedSpawnIds = new Set();
     this.playerHoldRaf = null;
     this.playerHoldStart = 0;
     this.playerHoldSpawnId = null;
+    this.playerHoldPointerId = null;
     this.playerLastTileCueSpawnId = null;
   }
 
@@ -78,8 +104,20 @@ export class MezclaGameController {
     if (this.waveTimer) { clearInterval(this.waveTimer); this.waveTimer = null; }
     if (this.phaseTimeout) { clearTimeout(this.phaseTimeout); this.phaseTimeout = null; }
     if (this.bombTickTimer) { clearInterval(this.bombTickTimer); this.bombTickTimer = null; }
+    if (this.lastGraceTimeout) { clearTimeout(this.lastGraceTimeout); this.lastGraceTimeout = null; }
+    if (this.duelGraceTimeout) { clearTimeout(this.duelGraceTimeout); this.duelGraceTimeout = null; }
+    if (this.broadcastCoalesceTimer) { clearTimeout(this.broadcastCoalesceTimer); this.broadcastCoalesceTimer = null; }
+    if (this.hostUiRefreshTimer) { clearTimeout(this.hostUiRefreshTimer); this.hostUiRefreshTimer = null; }
+    if (this.scoreFlushTimer) { clearInterval(this.scoreFlushTimer); this.scoreFlushTimer = null; }
+    this.clearPlayerTimers();
     this.cancelPlayerHold();
     sounds.stopTensionMusic();
+  }
+
+  clearPlayerTimers() {
+    if (this.playerRevealTimeout) { clearTimeout(this.playerRevealTimeout); this.playerRevealTimeout = null; }
+    if (this.playerLocalFlashTimeout) { clearTimeout(this.playerLocalFlashTimeout); this.playerLocalFlashTimeout = null; }
+    this.playerRevealScheduledForKey = null;
   }
 
   // =========================================================================
@@ -156,12 +194,21 @@ export class MezclaGameController {
     this.matchToken = `mezcla_${this.app.matchId || this.app.roomPin}_${Date.now()}`;
     this.playerColors = assignPlayerColors(playerIds);
     this.board = {};
+    this.spawnCounts = {};
+    playerIds.forEach(pid => { this.spawnCounts[pid] = 0; });
     this.processedSpawnIds = new Set();
+    this.recentlyExpiredTiles = new Map();
     this.seqRef = { value: 0 };
+    this.boardSeq = 0;
+    this.pendingBroadcast = null;
+    this.broadcastInFlight = false;
     this.eventFeed = [];
 
     this.app.roomStatus = 'MEZCLA_PREP';
     this.app.switchView('view-host-mezcla');
+
+    // Calibrar reloj del anfitrión contra Firestore mientras los jugadores ponen los celulares en la mesa
+    roomSync.syncServerClockOffset(this.app.roomPin, 'host');
 
     const modeInfo = MEZCLA_MODES[this.selectedMode] || MEZCLA_MODES.RUSH;
     const setEl = (id, val) => {
@@ -180,16 +227,41 @@ export class MezclaGameController {
 
     this.renderHostPrepColors();
 
-    roomSync.createOrUpdateRoom(this.app.roomPin, {
+    const sorted = this.app.getSortedLeaderboard();
+    roomSync.updateRoomFields(this.app.roomPin, {
       status: 'MEZCLA_PREP',
       module: 'MEZCLA',
       mezclaMatchToken: this.matchToken,
+      mezclaBoardSeq: 0,
       mezclaMode: this.selectedMode,
       mezclaModeName: modeInfo.name,
       mezclaModeIcon: modeInfo.icon,
       mezclaPlayerColors: this.playerColors,
       mezclaBoard: {},
-      mezclaBanner: '📱 Pon tu celular boca arriba sobre la mesa y memoriza tu color'
+      mezclaScores: this.buildCompactScores(),
+      mezclaBanner: '📱 Pon tu celular boca arriba sobre la mesa y memoriza tu color',
+      leaderboard: sorted
+    });
+  }
+
+  /**
+   * Si algún jugador se une durante MEZCLA_PREP, asignarle color al instante.
+   */
+  handlePlayersUpdatedInPrep() {
+    if (!this.app.isHost || this.app.roomStatus !== 'MEZCLA_PREP') return;
+    const playerIds = Object.keys(this.app.players || {});
+    const missing = playerIds.some(pid => !this.playerColors[pid]);
+    const extra = Object.keys(this.playerColors).some(pid => !this.app.players[pid]);
+    if (!missing && !extra) return;
+
+    this.playerColors = assignPlayerColors(playerIds);
+    playerIds.forEach(pid => {
+      if (typeof this.spawnCounts[pid] !== 'number') this.spawnCounts[pid] = 0;
+    });
+    this.renderHostPrepColors();
+    roomSync.updateRoomFields(this.app.roomPin, {
+      mezclaPlayerColors: this.playerColors,
+      mezclaScores: this.buildCompactScores()
     });
   }
 
@@ -228,6 +300,12 @@ export class MezclaGameController {
       return;
     }
     this.playerColors = assignPlayerColors(playerIds);
+    this.spawnCounts = {};
+    playerIds.forEach(pid => { this.spawnCounts[pid] = 0; });
+    this.processedSpawnIds = new Set();
+    this.recentlyExpiredTiles = new Map();
+    this.boardSeq = 0;
+    this.lastBombVictimId = null;
 
     sounds.playGo();
     document.getElementById('host-mezcla-prep-panel')?.classList.add('hidden');
@@ -237,7 +315,7 @@ export class MezclaGameController {
     this.app.roomStatus = 'MEZCLA_PLAYING';
     this.matchStartTime = Date.now();
     this.eventFeed = [];
-    this.pushFeed('🚀 ¡Partida iniciada! ¡Ojos en la mesa!');
+    this.pushFeed('🚀 ¡Partida iniciada! ¡Todos sincronizados en la mesa!');
 
     if (this.selectedMode === 'RUSH') {
       this.startRushMode();
@@ -253,7 +331,7 @@ export class MezclaGameController {
   }
 
   // =========================================================================
-  // MODO 1: ⚡ RUSH (VELOCIDAD TOTAL)
+  // MODO 1: ⚡ RUSH (VELOCIDAD TOTAL — EQUITATIVO Y SINCRONIZADO)
   // =========================================================================
 
   startRushMode() {
@@ -262,7 +340,7 @@ export class MezclaGameController {
     this.syncHostTimerDisplay(`${this.timeLeft}s`, 100);
     this.setHostStatusBadge('⚡ ¡TOCA TU COLOR EN LA MESA!');
 
-    this.stepRushWave(true);
+    this.stepRushWave(true, true);
     sounds.startTensionMusic();
 
     this.mainTimer = setInterval(() => {
@@ -277,14 +355,24 @@ export class MezclaGameController {
 
     this.waveTimer = setInterval(() => {
       if (this.app.roomStatus !== 'MEZCLA_PLAYING') return;
-      this.stepRushWave(false);
-    }, 450);
+      this.stepRushWave(false, false);
+    }, 550);
+
+    // Sincronizar documentos de jugadores cada 5s en lugar de saturar en cada toque
+    this.scoreFlushTimer = setInterval(() => this.flushAllPlayersToFirestore(), 5000);
   }
 
-  stepRushWave(forceSync = false) {
+  stepRushWave(forceSync = false, includeColors = false) {
     const deviceIds = Object.keys(this.app.players || {});
+    const nowServer = roomSync.getServerNowMs();
     const progress = Math.max(0, Math.min(1, (this.durationSec - this.timeLeft) / Math.max(1, this.durationSec)));
-    const prevKey = JSON.stringify(Object.values(this.board).map(t => t?.spawnId || 'IDLE'));
+    const prevKey = this.computeBoardSignature(deviceIds, this.board);
+
+    // Guardar en buffer de gracia los objetivos que acaban de expirar (por si un toque iba en tránsito)
+    this.recordExpiringTiles(deviceIds, nowServer, 1600);
+
+    // 260ms de buffer sincronizado para que los teléfonos nuevos de la oleada se enciendan juntos
+    const revealDelayMs = deviceIds.length >= 2 ? 260 : 80;
 
     this.board = buildRushWave({
       deviceIds,
@@ -293,18 +381,24 @@ export class MezclaGameController {
       pace: this.selectedPace,
       includeTraps: this.includeTraps,
       existingBoard: this.board,
-      nowMs: Date.now(),
+      nowMs: nowServer,
+      revealDelayMs,
+      spawnCounts: this.spawnCounts,
       seqRef: this.seqRef
     });
 
-    const nextKey = JSON.stringify(Object.values(this.board).map(t => t?.spawnId || 'IDLE'));
+    const nextKey = this.computeBoardSignature(deviceIds, this.board);
     if (forceSync || prevKey !== nextKey) {
-      this.broadcastBoardState('⚡ ¡Toca tu color en cualquier celular!');
+      this.broadcastBoardState('⚡ ¡Toca tu color en cualquier celular!', {
+        includeColors,
+        immediate: includeColors
+      });
+      this.scheduleHostUiRefresh(revealDelayMs + 40);
     }
   }
 
   // =========================================================================
-  // MODO 2: 🔥 LAST (EL ÚLTIMO QUEDA ELIMINADO — SILLAS MUSICALES)
+  // MODO 2: 🔥 LAST (EL ÚLTIMO QUEDA ELIMINADO — REVELACIÓN SIMULTÁNEA)
   // =========================================================================
 
   startLastMode() {
@@ -318,51 +412,60 @@ export class MezclaGameController {
     if (this.lastAliveIds.length <= 1 && Object.keys(this.app.players).length > 1) {
       const champId = this.lastAliveIds[0];
       if (champId && this.app.players[champId]) {
-        this.awardPlayerPoints(champId, 500, true);
+        this.awardPlayerPoints(champId, 500, true, false);
         this.pushFeed(`👑 ¡${this.app.players[champId].name} es el ÚLTIMO SOBREVIVIENTE (+500 pts)!`);
       }
+      this.flushAllPlayersToFirestore();
       this.finishMezclaMatch('👑 ¡TENEMOS ÚLTIMO SOBREVIVIENTE!');
       return;
     }
 
     this.lastRoundNum += 1;
     this.lastSafeOrder = [];
+    this.lastReactionMap = {};
     this.lastPhase = 'WAIT';
-    this.board = {};
-    Object.keys(this.app.players).forEach(pid => {
-      this.board[pid] = { kind: 'WAIT', deviceId: pid, message: '🤫 ¡Espera la señal!' };
-    });
 
-    this.setHostStatusBadge(`🔥 Ronda ${this.lastRoundNum} • ${this.lastAliveIds.length} en juego`);
-    this.syncHostTimerDisplay('🤫', 100);
-    this.pushFeed(`🔥 Ronda ${this.lastRoundNum}: ¡Manos listas! Esperando señal sorpresa...`);
-    this.broadcastBoardState(`🤫 Ronda ${this.lastRoundNum}: ¡Espera en silencio el destello!`);
-    sounds.startTensionMusic();
-
-    const waitMs = 2000 + Math.floor(Math.random() * 2600);
-    this.phaseTimeout = setTimeout(() => {
-      if (this.app.roomStatus !== 'MEZCLA_PLAYING') return;
-      this.triggerLastFlash();
-    }, waitMs);
-  }
-
-  triggerLastFlash() {
-    sounds.stopTensionMusic();
-    sounds.playGo();
-    this.lastPhase = 'FLASH';
     const deviceIds = Object.keys(this.app.players || {});
+    const nowServer = roomSync.getServerNowMs();
+    const waitMs = 2400 + Math.floor(Math.random() * 2100); // 2.4s .. 4.5s
+    const revealAtServerMs = nowServer + waitMs;
+
+    // Pre-enviar el tablero ARMADO con marca de tiempo sincronizada: todos los teléfonos se iluminarán al mismo milisegundo
     this.board = buildLastRoundBoard({
       deviceIds,
       aliveIds: this.lastAliveIds,
       playerColors: this.playerColors,
       roundNumber: this.lastRoundNum,
-      nowMs: Date.now()
+      nowMs: nowServer,
+      revealAtServerMs,
+      waitMessage: `🤫 Ronda ${this.lastRoundNum}: ¡Espera la señal!`
     });
 
-    this.setHostStatusBadge(`⚡ ¡AHORA! ¡TOCA TU COLOR!`);
+    this.setHostStatusBadge(`🔥 Ronda ${this.lastRoundNum} • ${this.lastAliveIds.length} en juego`);
+    this.syncHostTimerDisplay('🤫', 100);
+    this.pushFeed(`🔥 Ronda ${this.lastRoundNum}: ¡Manos listas! Señal sincronizada en camino...`);
+    this.broadcastBoardState(`🤫 Ronda ${this.lastRoundNum}: ¡Espera en silencio el destello simultáneo!`, {
+      includeColors: this.lastRoundNum === 1,
+      immediate: true
+    });
+    sounds.startTensionMusic();
+
+    this.phaseTimeout = setTimeout(() => {
+      if (this.app.roomStatus !== 'MEZCLA_PLAYING') return;
+      this.onLastRevealInstant();
+    }, waitMs);
+  }
+
+  onLastRevealInstant() {
+    sounds.stopTensionMusic();
+    sounds.playGo();
+    this.lastPhase = 'FLASH';
+
+    this.setHostStatusBadge('⚡ ¡AHORA! ¡TOCA TU COLOR!');
     this.timeLeft = 10;
     this.syncHostTimerDisplay('10s', 100);
-    this.broadcastBoardState('⚡ ¡AHORA! ¡Encuentra y toca TU color en la mesa!');
+    // Refrescar la TV del anfitrión en el instante exacto de revelación (los teléfonos ya revelan solos a la vez)
+    this.renderHostTableAndScores();
 
     this.mainTimer = setInterval(() => {
       this.timeLeft--;
@@ -380,17 +483,20 @@ export class MezclaGameController {
 
     const res = resolveLastRound({
       aliveIds: this.lastAliveIds,
-      safeOrder: this.lastSafeOrder
+      safeOrder: this.lastSafeOrder,
+      reactionMap: this.lastReactionMap
     });
 
     Object.entries(res.pointsByPlayer).forEach(([pid, pts]) => {
-      if (pts > 0) this.awardPlayerPoints(pid, pts, true);
+      if (pts > 0) this.awardPlayerPoints(pid, pts, true, false);
     });
     res.eliminatedIds.forEach(pid => {
       if (this.app.players[pid]) {
         this.app.players[pid].incorrectCount = (this.app.players[pid].incorrectCount || 0) + 1;
+        this.app.players[pid].statsVersion = (this.app.players[pid].statsVersion || 0) + 1;
       }
     });
+    this.flushAllPlayersToFirestore();
 
     this.lastAliveIds = res.survivors;
 
@@ -404,7 +510,7 @@ export class MezclaGameController {
       this.setHostStatusBadge(`💥 Eliminado: ${elimNames}`);
     } else {
       sounds.playCorrect();
-      this.pushFeed(`⚡ ¡Ronda completada!`);
+      this.pushFeed('⚡ ¡Ronda completada!');
     }
 
     this.board = {};
@@ -414,10 +520,16 @@ export class MezclaGameController {
       this.board[pid] = {
         kind: wasElim ? 'ELIMINATED' : 'IDLE',
         deviceId: pid,
-        message: wasElim ? '💥 ¡ELIMINADO! Deja tu celular en la mesa' : (isOut ? '👀 Tu celular sigue como tablero' : '✅ ¡A SALVO! Prepárate...')
+        spawnId: null,
+        message: wasElim
+          ? '💥 ¡ELIMINADO! Deja tu celular en la mesa'
+          : (isOut ? '👀 Tu celular sigue como tablero' : '✅ ¡A SALVO! Prepárate...')
       };
     });
-    this.broadcastBoardState(elimNames ? `💥 ¡${elimNames} fue el último y queda eliminado!` : '✅ ¡Ronda completada!');
+    this.broadcastBoardState(
+      elimNames ? `💥 ¡${elimNames} fue el último y queda eliminado!` : '✅ ¡Ronda completada!',
+      { immediate: true, includeLeaderboard: true }
+    );
 
     // Si era solo 1 jugador en modo prueba, terminar después de 3 rondas
     if (Object.keys(this.app.players).length === 1 && this.lastRoundNum >= 3) {
@@ -432,7 +544,7 @@ export class MezclaGameController {
   }
 
   // =========================================================================
-  // MODO 3: 💣 BOMBA (PAPA CALIENTE EN LA MESA)
+  // MODO 3: 💣 BOMBA (PAPA CALIENTE EN LA MESA — EQUITATIVO)
   // =========================================================================
 
   startBombMode() {
@@ -448,7 +560,8 @@ export class MezclaGameController {
     }
 
     this.bombRoundNum += 1;
-    this.bombHolderId = null;
+    // Evitar empezar la nueva ronda con la misma víctima de la ronda anterior
+    this.bombHolderId = this.lastBombVictimId;
     this.bombDeviceId = null;
     this.bombPasses = 0;
 
@@ -460,7 +573,7 @@ export class MezclaGameController {
     this.syncHostTimerDisplay('💣', 100);
     this.pushFeed(`💣 ¡Bomba #${this.bombRoundNum} encendida! ¡Pásala antes del KABOOM!`);
 
-    this.passBombToNext();
+    this.passBombToNext(this.bombRoundNum === 1);
 
     this.bombTickTimer = setInterval(() => {
       this.timeLeft--;
@@ -471,14 +584,16 @@ export class MezclaGameController {
     }, 1000);
   }
 
-  passBombToNext() {
+  passBombToNext(includeColors = false) {
     const playerIds = Object.keys(this.app.players || {});
+    const nowServer = roomSync.getServerNowMs();
     const pick = pickNextBombTarget({
       playerIds,
       deviceIds: playerIds,
       currentHolderId: this.bombHolderId,
       currentDeviceId: this.bombDeviceId,
-      nowMs: Date.now(),
+      targetCounts: this.spawnCounts,
+      nowMs: nowServer,
       seqRef: this.seqRef
     });
     if (!pick) return;
@@ -489,7 +604,7 @@ export class MezclaGameController {
 
     this.board = {};
     playerIds.forEach(pid => {
-      this.board[pid] = { kind: 'IDLE', deviceId: pid };
+      this.board[pid] = { kind: 'IDLE', deviceId: pid, spawnId: null };
     });
 
     const holderColor = this.playerColors[pick.holderId] || MEZCLA_COLORS[0];
@@ -500,11 +615,15 @@ export class MezclaGameController {
       targetPlayerId: pick.holderId,
       color: holderColor,
       passes: this.bombPasses,
-      spawnedAt: Date.now()
+      revealAtServerMs: null, // En Bomba aparece instantáneamente en el siguiente teléfono
+      spawnedAt: nowServer
     };
 
     const holderName = this.app.players[pick.holderId]?.name || 'Jugador';
-    this.broadcastBoardState(`💣 ¡La bomba tiene el color de ${holderName} (${holderColor.name} ${holderColor.symbol})! ¡Tócala!`);
+    this.broadcastBoardState(
+      `💣 ¡La bomba tiene el color de ${holderName} (${holderColor.name} ${holderColor.symbol})! ¡Tócala!`,
+      { includeColors, immediate: true }
+    );
   }
 
   explodeCurrentBomb() {
@@ -512,15 +631,17 @@ export class MezclaGameController {
     sounds.playBombExplosion();
 
     const victimId = this.bombHolderId;
+    this.lastBombVictimId = victimId;
     const victimName = this.app.players[victimId]?.name || 'Jugador';
 
     Object.keys(this.app.players).forEach(pid => {
       if (pid === victimId) {
-        this.awardPlayerPoints(pid, MEZCLA_SCORING.BOMB_EXPLODE_PENALTY, false);
+        this.awardPlayerPoints(pid, MEZCLA_SCORING.BOMB_EXPLODE_PENALTY, false, false);
       } else {
-        this.awardPlayerPoints(pid, MEZCLA_SCORING.BOMB_SURVIVOR_POINTS, true);
+        this.awardPlayerPoints(pid, MEZCLA_SCORING.BOMB_SURVIVOR_POINTS, true, false);
       }
     });
+    this.flushAllPlayersToFirestore();
 
     this.pushFeed(`💥 ¡KABOOM! Explotó a ${victimName} (${MEZCLA_SCORING.BOMB_EXPLODE_PENALTY} pts) • Demás +${MEZCLA_SCORING.BOMB_SURVIVOR_POINTS}`);
     this.setHostStatusBadge(`💥 ¡KABOOM! (${victimName})`);
@@ -531,10 +652,16 @@ export class MezclaGameController {
       this.board[pid] = {
         kind: pid === this.bombDeviceId ? 'EXPLODED' : 'IDLE',
         deviceId: pid,
-        message: pid === this.bombDeviceId ? `💥 ¡KABOOM! (${victimName})` : `✅ ¡Sobreviviste! +${MEZCLA_SCORING.BOMB_SURVIVOR_POINTS} pts`
+        spawnId: null,
+        message: pid === this.bombDeviceId
+          ? `💥 ¡KABOOM! (${victimName})`
+          : `✅ ¡Sobreviviste! +${MEZCLA_SCORING.BOMB_SURVIVOR_POINTS} pts`
       };
     });
-    this.broadcastBoardState(`💥 ¡KABOOM! La bomba explotó en el color de ${victimName}`);
+    this.broadcastBoardState(`💥 ¡KABOOM! La bomba explotó en el color de ${victimName}`, {
+      immediate: true,
+      includeLeaderboard: true
+    });
 
     this.phaseTimeout = setTimeout(() => {
       if (this.app.roomStatus !== 'MEZCLA_PLAYING') return;
@@ -543,7 +670,7 @@ export class MezclaGameController {
   }
 
   // =========================================================================
-  // MODO 4: 🤝 HOLD (MANTÉN PRESIONADO EL ANILLO)
+  // MODO 4: 🤝 HOLD (MANTÉN PRESIONADO EL ANILLO — EQUIDAD ESTRICTA)
   // =========================================================================
 
   startHoldMode() {
@@ -552,7 +679,7 @@ export class MezclaGameController {
     this.syncHostTimerDisplay(`${this.timeLeft}s`, 100);
     this.setHostStatusBadge('🤝 ¡MANTÉN PRESIONADO TU COLOR!');
 
-    this.stepHoldWave(true);
+    this.stepHoldWave(true, true);
     sounds.startTensionMusic();
 
     this.mainTimer = setInterval(() => {
@@ -567,14 +694,22 @@ export class MezclaGameController {
 
     this.waveTimer = setInterval(() => {
       if (this.app.roomStatus !== 'MEZCLA_PLAYING') return;
-      this.stepHoldWave(false);
+      this.stepHoldWave(false, false);
     }, 900);
+
+    this.scoreFlushTimer = setInterval(() => this.flushAllPlayersToFirestore(), 5000);
   }
 
-  stepHoldWave(forceSync = false) {
+  stepHoldWave(forceSync = false, includeColors = false) {
     const deviceIds = Object.keys(this.app.players || {});
+    const nowServer = roomSync.getServerNowMs();
     const progress = Math.max(0, Math.min(1, (this.durationSec - this.timeLeft) / Math.max(1, this.durationSec)));
-    const prevKey = JSON.stringify(Object.values(this.board).map(t => t?.spawnId || 'IDLE'));
+    const prevKey = this.computeBoardSignature(deviceIds, this.board);
+
+    // 2500ms de gracia para holds completados justo al borde de expiración
+    this.recordExpiringTiles(deviceIds, nowServer, 2500);
+
+    const revealDelayMs = deviceIds.length >= 2 ? 240 : 60;
 
     this.board = buildHoldWave({
       deviceIds,
@@ -582,18 +717,24 @@ export class MezclaGameController {
       progressRatio: progress,
       pace: this.selectedPace,
       existingBoard: this.board,
-      nowMs: Date.now(),
+      nowMs: nowServer,
+      revealDelayMs,
+      spawnCounts: this.spawnCounts,
       seqRef: this.seqRef
     });
 
-    const nextKey = JSON.stringify(Object.values(this.board).map(t => t?.spawnId || 'IDLE'));
+    const nextKey = this.computeBoardSignature(deviceIds, this.board);
     if (forceSync || prevKey !== nextKey) {
-      this.broadcastBoardState('🤝 ¡Mantén presionado tu color hasta llenar el anillo! (+150 pts)');
+      this.broadcastBoardState('🤝 ¡Mantén presionado tu color hasta llenar el anillo! (+150 pts)', {
+        includeColors,
+        immediate: includeColors
+      });
+      this.scheduleHostUiRefresh(revealDelayMs + 40);
     }
   }
 
   // =========================================================================
-  // MODO 5: ⚔️ DUEL (DUELO 1 VS 1 RELÁMPAGO)
+  // MODO 5: ⚔️ DUEL (DUELO 1 VS 1 RELÁMPAGO — SIMULTÁNEO Y EQUILIBRADO)
   // =========================================================================
 
   startDuelMode() {
@@ -613,6 +754,7 @@ export class MezclaGameController {
     this.duelPair = this.duelMatchups[this.duelRoundNum];
     this.duelRoundNum += 1;
     this.duelResolved = false;
+    this.duelTaps = {};
 
     const pA = this.app.players[this.duelPair[0]];
     const pB = this.duelPair[1] ? this.app.players[this.duelPair[1]] : null;
@@ -623,40 +765,44 @@ export class MezclaGameController {
       ? `${cA?.symbol || ''} ${pA?.name} vs ${cB?.symbol || ''} ${pB?.name}`
       : `${cA?.symbol || ''} ${pA?.name} vs Reloj`;
 
-    this.board = {};
-    Object.keys(this.app.players).forEach(pid => {
-      this.board[pid] = { kind: 'WAIT', deviceId: pid, message: `⚔️ DUELO: ${vsLabel}` };
-    });
-
-    this.setHostStatusBadge(`⚔️ Duelo ${this.duelRoundNum}/${this.duelMatchups.length}: ${vsLabel}`);
-    this.syncHostTimerDisplay('⚔️', 100);
-    this.pushFeed(`⚔️ Duelo ${this.duelRoundNum}: ${vsLabel} — ¡Manos listas!`);
-    this.broadcastBoardState(`⚔️ DUELO ${this.duelRoundNum}: ${vsLabel} — ¡Espera el destello!`);
-    sounds.startTensionMusic();
-
-    const waitMs = 2000 + Math.floor(Math.random() * 2500);
-    this.phaseTimeout = setTimeout(() => {
-      if (this.app.roomStatus !== 'MEZCLA_PLAYING') return;
-      this.triggerDuelFlash(vsLabel);
-    }, waitMs);
-  }
-
-  triggerDuelFlash(vsLabel) {
-    sounds.stopTensionMusic();
-    sounds.playGo();
-
     const deviceIds = Object.keys(this.app.players || {});
+    const nowServer = roomSync.getServerNowMs();
+    const waitMs = 2200 + Math.floor(Math.random() * 2100); // 2.2s .. 4.3s
+    const revealAtServerMs = nowServer + waitMs;
+
+    // Pre-enviar el tablero armado con revelación simultánea exacta para ambos duelistas
     this.board = buildLastRoundBoard({
       deviceIds,
       aliveIds: this.duelPair,
       playerColors: this.playerColors,
       roundNumber: this.duelRoundNum,
-      nowMs: Date.now()
+      nowMs: nowServer,
+      revealAtServerMs,
+      waitMessage: `⚔️ DUELO: ${vsLabel} — ¡Espera!`
     });
+
+    this.setHostStatusBadge(`⚔️ Duelo ${this.duelRoundNum}/${this.duelMatchups.length}: ${vsLabel}`);
+    this.syncHostTimerDisplay('⚔️', 100);
+    this.pushFeed(`⚔️ Duelo ${this.duelRoundNum}: ${vsLabel} — ¡Manos listas!`);
+    this.broadcastBoardState(`⚔️ DUELO ${this.duelRoundNum}: ${vsLabel} — ¡Espera el destello simultáneo!`, {
+      includeColors: this.duelRoundNum === 1,
+      immediate: true
+    });
+    sounds.startTensionMusic();
+
+    this.phaseTimeout = setTimeout(() => {
+      if (this.app.roomStatus !== 'MEZCLA_PLAYING') return;
+      this.onDuelRevealInstant();
+    }, waitMs);
+  }
+
+  onDuelRevealInstant() {
+    sounds.stopTensionMusic();
+    sounds.playGo();
 
     this.timeLeft = 8;
     this.syncHostTimerDisplay('⚡', 100);
-    this.broadcastBoardState(`⚡ ¡YA! ${vsLabel} — ¡El primero en tocar su color gana!`);
+    this.renderHostTableAndScores();
 
     this.mainTimer = setInterval(() => {
       this.timeLeft--;
@@ -664,9 +810,68 @@ export class MezclaGameController {
         this.duelResolved = true;
         this.stopAllTimers();
         this.pushFeed(`⏱️ Duelo ${this.duelRoundNum}: nadie tocó a tiempo.`);
-        this.phaseTimeout = setTimeout(() => this.startNextDuelRound(), 2000);
+        this.board = {};
+        Object.keys(this.app.players).forEach(pid => {
+          this.board[pid] = {
+            kind: 'IDLE',
+            deviceId: pid,
+            spawnId: null,
+            message: '⏱️ ¡Tiempo agotado! Preparando siguiente duelo...'
+          };
+        });
+        this.broadcastBoardState(`⏱️ Duelo ${this.duelRoundNum}: nadie tocó a tiempo.`, { immediate: true });
+        this.phaseTimeout = setTimeout(() => {
+          if (this.app.roomStatus !== 'MEZCLA_PLAYING') return;
+          this.startNextDuelRound();
+        }, 2200);
       }
     }, 1000);
+  }
+
+  resolveCurrentDuel() {
+    if (this.duelResolved) return;
+    const entries = Object.values(this.duelTaps);
+    if (entries.length === 0) return;
+
+    this.duelResolved = true;
+    this.stopAllTimers();
+
+    // Elegir el ganador por menor tiempo de reacción real (verificado tras revelación simultánea)
+    entries.sort((a, b) => {
+      if (a.reactionMs !== b.reactionMs) return a.reactionMs - b.reactionMs;
+      return a.arrivedAt - b.arrivedAt;
+    });
+    const best = entries[0];
+    const winnerId = best.winnerId;
+    const reactionMs = best.reactionMs;
+
+    this.awardPlayerPoints(winnerId, MEZCLA_SCORING.DUEL_WIN_POINTS, true, false);
+    this.flushAllPlayersToFirestore();
+
+    sounds.playFanfare();
+    const wName = this.app.players[winnerId]?.name || 'Jugador';
+    const wColor = this.playerColors[winnerId];
+    this.pushFeed(`🏆 ¡${wName} ganó el Duelo ${this.duelRoundNum} en ${(reactionMs / 1000).toFixed(2)}s (+${MEZCLA_SCORING.DUEL_WIN_POINTS} pts)!`);
+    this.setHostStatusBadge(`🏆 Ganador: ${wName}`);
+
+    this.board = {};
+    Object.keys(this.app.players).forEach(pid => {
+      this.board[pid] = {
+        kind: 'SAFE',
+        deviceId: pid,
+        spawnId: null,
+        message: `🏆 ¡${wColor?.symbol || ''} ${wName} ganó el duelo!`
+      };
+    });
+    this.broadcastBoardState(
+      `🏆 ¡${wName} ganó el Duelo ${this.duelRoundNum} (+${MEZCLA_SCORING.DUEL_WIN_POINTS} pts)!`,
+      { immediate: true, includeLeaderboard: true }
+    );
+
+    this.phaseTimeout = setTimeout(() => {
+      if (this.app.roomStatus !== 'MEZCLA_PLAYING') return;
+      this.startNextDuelRound();
+    }, 2800);
   }
 
   // =========================================================================
@@ -679,46 +884,94 @@ export class MezclaGameController {
     const spawnId = data.spawnId;
     if (!spawnId || this.processedSpawnIds.has(spawnId)) return;
 
-    const tile = this.board[deviceId];
-    if (!tile || tile.spawnId !== spawnId) return;
+    const nowServer = roomSync.getServerNowMs();
+
+    // Buscar tile activo o en buffer de gracia reciente (por latencia de red)
+    let tile = this.board[deviceId];
+    let matchedFromGrace = false;
+    if (!tile || tile.spawnId !== spawnId) {
+      const grace = this.recentlyExpiredTiles.get(spawnId);
+      if (grace && grace.tile && grace.tile.deviceId === deviceId && nowServer <= grace.graceUntilMs) {
+        tile = grace.tile;
+        matchedFromGrace = true;
+      } else {
+        return;
+      }
+    }
+
+    // Rechazar toques prematuros enviados antes de la revelación sincronizada (tolerancia de 150ms por clock jitter)
+    if (tile.revealAtServerMs && nowServer < (tile.revealAtServerMs - 150)) {
+      return;
+    }
 
     this.processedSpawnIds.add(spawnId);
+    if (matchedFromGrace) {
+      this.recentlyExpiredTiles.delete(spawnId);
+    }
 
     // 1. MODO RUSH
     if (this.selectedMode === 'RUSH') {
       if (tile.kind === 'TRAP') {
         sounds.playWrong();
-        this.awardPlayerPoints(deviceId, MEZCLA_SCORING.RUSH_TRAP_PENALTY, false);
+        this.awardPlayerPoints(deviceId, MEZCLA_SCORING.RUSH_TRAP_PENALTY, false, false);
         const ownerName = this.app.players[deviceId]?.name || 'Jugador';
         this.pushFeed(`☠️ ¡TRAMPA tocada en celular de ${ownerName}! (${MEZCLA_SCORING.RUSH_TRAP_PENALTY} pts)`);
       } else if (tile.kind === 'COLOR' && tile.targetPlayerId) {
-        const reactionMs = Math.max(100, Date.now() - (tile.spawnedAt || Date.now()));
-        const windowMs = Math.max(800, (tile.expiresAt || Date.now()) - (tile.spawnedAt || Date.now()));
-        const pts = calculateRushTapPoints(reactionMs, windowMs);
-        this.awardPlayerPoints(tile.targetPlayerId, pts, true);
+        const hostReactionMs = Math.max(100, nowServer - (tile.spawnedAt || nowServer));
+        const clientReactionMs = Number.isFinite(data.reactionMs) && data.reactionMs >= 60 && data.reactionMs <= hostReactionMs + 600
+          ? data.reactionMs
+          : hostReactionMs;
+        const windowMs = Math.max(800, (tile.expiresAt || nowServer) - (tile.spawnedAt || nowServer));
+        const pts = calculateRushTapPoints(clientReactionMs, windowMs);
+        this.awardPlayerPoints(tile.targetPlayerId, pts, true, false);
         sounds.playMezclaNote(tile.color?.pitch || 587.33);
         const pName = this.app.players[tile.targetPlayerId]?.name || 'Jugador';
-        this.pushFeed(`${tile.color?.symbol || '⚡'} ${pName} +${pts} pts (${(reactionMs / 1000).toFixed(2)}s)`);
+        this.pushFeed(`${tile.color?.symbol || '⚡'} ${pName} +${pts} pts (${(clientReactionMs / 1000).toFixed(2)}s)`);
       }
-      this.board[deviceId] = { kind: 'IDLE', deviceId };
-      this.stepRushWave(true);
+      if (!matchedFromGrace && this.board[deviceId]?.spawnId === spawnId) {
+        this.board[deviceId] = { kind: 'IDLE', deviceId, spawnId: null };
+      }
+      this.stepRushWave(true, false);
       return;
     }
 
     // 2. MODO LAST
-    if (this.selectedMode === 'LAST' && this.lastPhase === 'FLASH') {
+    if (this.selectedMode === 'LAST' && (this.lastPhase === 'FLASH' || (tile.revealAtServerMs && nowServer >= tile.revealAtServerMs - 150))) {
+      // Si el primer toque llegó justo al borde de reveal antes del setTimeout del Host, activar FLASH ya
+      if (this.lastPhase === 'WAIT') {
+        if (this.phaseTimeout) { clearTimeout(this.phaseTimeout); this.phaseTimeout = null; }
+        this.onLastRevealInstant();
+      }
       const targetId = tile.targetPlayerId;
       if (targetId && this.lastAliveIds.includes(targetId) && !this.lastSafeOrder.includes(targetId)) {
+        const hostReactionMs = Math.max(60, nowServer - (tile.revealAtServerMs || tile.spawnedAt || nowServer));
+        const reactionMs = (Number.isFinite(data.reactionMs) && data.reactionMs >= 60 && data.reactionMs <= hostReactionMs + 800)
+          ? data.reactionMs
+          : hostReactionMs;
+
         this.lastSafeOrder.push(targetId);
+        this.lastReactionMap[targetId] = reactionMs;
         sounds.playMezclaNote(tile.color?.pitch || 659.25);
         const pName = this.app.players[targetId]?.name || 'Jugador';
-        this.pushFeed(`✅ #${this.lastSafeOrder.length} ${pName} ¡A SALVO!`);
-        this.board[deviceId] = { kind: 'SAFE', deviceId, message: `✅ ¡${pName} A SALVO!` };
-        this.broadcastBoardState(`✅ ¡${pName} está a salvo!`);
+        this.pushFeed(`✅ #${this.lastSafeOrder.length} ${pName} ¡A SALVO! (${(reactionMs / 1000).toFixed(2)}s)`);
+        this.board[deviceId] = { kind: 'SAFE', deviceId, spawnId: null, message: `✅ ¡${pName} A SALVO!` };
+        this.broadcastBoardState(`✅ ¡${pName} está a salvo!`, { immediate: false });
 
-        const neededToEnd = this.lastAliveIds.length <= 1 ? 1 : (this.lastAliveIds.length - 1);
-        if (this.lastSafeOrder.length >= neededToEnd) {
+        // Si ya tocaron TODOS los vivos, cerrar al instante
+        if (this.lastSafeOrder.length >= this.lastAliveIds.length) {
+          if (this.lastGraceTimeout) { clearTimeout(this.lastGraceTimeout); this.lastGraceTimeout = null; }
           this.finishLastRound();
+          return;
+        }
+
+        // Si faltan solo 1 por tocar (n-1 salvados), esperar una ventana breve de 450ms
+        // por si otro teléfono tocó más rápido pero tuvo mayor latencia de subida
+        const neededToEnd = this.lastAliveIds.length <= 1 ? 1 : (this.lastAliveIds.length - 1);
+        if (this.lastSafeOrder.length >= neededToEnd && !this.lastGraceTimeout) {
+          this.lastGraceTimeout = setTimeout(() => {
+            this.lastGraceTimeout = null;
+            this.finishLastRound();
+          }, 450);
         }
       }
       return;
@@ -729,12 +982,12 @@ export class MezclaGameController {
       const passerId = tile.targetPlayerId;
       this.bombPasses += 1;
       if (passerId) {
-        this.awardPlayerPoints(passerId, MEZCLA_SCORING.BOMB_PASS_POINTS, true);
+        this.awardPlayerPoints(passerId, MEZCLA_SCORING.BOMB_PASS_POINTS, true, false);
         const pName = this.app.players[passerId]?.name || 'Jugador';
         sounds.playMezclaNote(tile.color?.pitch || 783.99);
         this.pushFeed(`💣➡️ ${pName} pasó la bomba (+${MEZCLA_SCORING.BOMB_PASS_POINTS} pts)`);
       }
-      this.passBombToNext();
+      this.passBombToNext(false);
       return;
     }
 
@@ -742,47 +995,91 @@ export class MezclaGameController {
     if (this.selectedMode === 'HOLD' && tile.kind === 'HOLD' && data.action === 'HOLD_COMPLETE') {
       const targetId = tile.targetPlayerId;
       if (targetId) {
-        this.awardPlayerPoints(targetId, MEZCLA_SCORING.HOLD_COMPLETE_POINTS, true);
+        this.awardPlayerPoints(targetId, MEZCLA_SCORING.HOLD_COMPLETE_POINTS, true, false);
         const pName = this.app.players[targetId]?.name || 'Jugador';
         sounds.playCorrect();
         this.pushFeed(`🤝 ${tile.color?.symbol || ''} ${pName} completó anillo (+${MEZCLA_SCORING.HOLD_COMPLETE_POINTS} pts)`);
       }
-      this.board[deviceId] = { kind: 'IDLE', deviceId };
-      this.stepHoldWave(true);
+      if (!matchedFromGrace && this.board[deviceId]?.spawnId === spawnId) {
+        this.board[deviceId] = { kind: 'IDLE', deviceId, spawnId: null };
+      }
+      this.stepHoldWave(true, false);
       return;
     }
 
     // 5. MODO DUEL
     if (this.selectedMode === 'DUEL' && !this.duelResolved && tile.kind === 'COLOR' && tile.targetPlayerId) {
-      this.duelResolved = true;
-      this.stopAllTimers();
+      if (this.phaseTimeout) {
+        clearTimeout(this.phaseTimeout);
+        this.phaseTimeout = null;
+        this.onDuelRevealInstant();
+      }
+
       const winnerId = tile.targetPlayerId;
-      const reactionMs = Math.max(100, Date.now() - (tile.spawnedAt || Date.now()));
-      this.awardPlayerPoints(winnerId, MEZCLA_SCORING.DUEL_WIN_POINTS, true);
-      sounds.playFanfare();
-      const wName = this.app.players[winnerId]?.name || 'Jugador';
-      const wColor = this.playerColors[winnerId];
-      this.pushFeed(`🏆 ¡${wName} ganó el Duelo ${this.duelRoundNum} en ${(reactionMs / 1000).toFixed(2)}s (+${MEZCLA_SCORING.DUEL_WIN_POINTS} pts)!`);
-      this.setHostStatusBadge(`🏆 Ganador: ${wName}`);
+      const hostReactionMs = Math.max(60, nowServer - (tile.revealAtServerMs || tile.spawnedAt || nowServer));
+      const reactionMs = (Number.isFinite(data.reactionMs) && data.reactionMs >= 60 && data.reactionMs <= hostReactionMs + 800)
+        ? data.reactionMs
+        : hostReactionMs;
 
-      this.board = {};
-      Object.keys(this.app.players).forEach(pid => {
-        this.board[pid] = {
-          kind: 'SAFE',
-          deviceId: pid,
-          message: `🏆 ¡${wColor?.symbol || ''} ${wName} ganó el duelo!`
-        };
-      });
-      this.broadcastBoardState(`🏆 ¡${wName} ganó el Duelo ${this.duelRoundNum} (+${MEZCLA_SCORING.DUEL_WIN_POINTS} pts)!`);
+      if (!this.duelTaps[winnerId]) {
+        this.duelTaps[winnerId] = { winnerId, reactionMs, arrivedAt: Date.now() };
+      }
 
-      this.phaseTimeout = setTimeout(() => {
-        if (this.app.roomStatus !== 'MEZCLA_PLAYING') return;
-        this.startNextDuelRound();
-      }, 2800);
+      // Si es duelo solitario o ambos duelistas ya tocaron, resolver al instante
+      const expectedTaps = Math.max(1, this.duelPair.length);
+      if (Object.keys(this.duelTaps).length >= expectedTaps) {
+        if (this.duelGraceTimeout) { clearTimeout(this.duelGraceTimeout); this.duelGraceTimeout = null; }
+        this.resolveCurrentDuel();
+      } else if (!this.duelGraceTimeout) {
+        // Ventana de desempate de 380ms para compensar diferencias de latencia entre ambos teléfonos
+        this.duelGraceTimeout = setTimeout(() => {
+          this.duelGraceTimeout = null;
+          this.resolveCurrentDuel();
+        }, 380);
+      }
     }
   }
 
-  awardPlayerPoints(playerId, delta, isPositive) {
+  recordExpiringTiles(deviceIds, nowServer, graceMs) {
+    // Limpiar entradas antiguas del mapa de gracia
+    for (const [sid, entry] of this.recentlyExpiredTiles.entries()) {
+      if (nowServer > entry.graceUntilMs) {
+        this.recentlyExpiredTiles.delete(sid);
+      }
+    }
+    for (const devId of deviceIds) {
+      const tile = this.board[devId];
+      if (tile && tile.spawnId && tile.kind !== 'IDLE' && tile.expiresAt <= nowServer) {
+        if (!this.processedSpawnIds.has(tile.spawnId)) {
+          this.recentlyExpiredTiles.set(tile.spawnId, {
+            tile,
+            graceUntilMs: nowServer + graceMs
+          });
+        }
+      }
+    }
+  }
+
+  computeBoardSignature(deviceIds, board) {
+    return deviceIds
+      .map(d => {
+        const t = board?.[d];
+        return `${d}:${t?.kind || 'IDLE'}:${t?.spawnId || ''}:${t?.message || ''}`;
+      })
+      .join('|');
+  }
+
+  scheduleHostUiRefresh(delayMs) {
+    if (this.hostUiRefreshTimer) clearTimeout(this.hostUiRefreshTimer);
+    this.hostUiRefreshTimer = setTimeout(() => {
+      this.hostUiRefreshTimer = null;
+      if (this.app.roomStatus === 'MEZCLA_PLAYING') {
+        this.renderHostTableAndScores();
+      }
+    }, Math.max(40, delayMs));
+  }
+
+  awardPlayerPoints(playerId, delta, isPositive, persistNow = true) {
     const p = this.app.players[playerId];
     if (!p) return;
     p.score = Math.max(0, (p.score || 0) + delta);
@@ -796,7 +1093,24 @@ export class MezclaGameController {
     p.lastPointsEarned = delta;
     p.matchId = this.app.matchId || p.matchId;
     p.statsVersion = (p.statsVersion || 0) + 1;
-    roomSync.registerPlayer(this.app.roomPin, playerId, p);
+    if (persistNow) {
+      roomSync.registerPlayer(this.app.roomPin, playerId, p);
+    }
+  }
+
+  flushAllPlayersToFirestore() {
+    if (!this.app.isHost || !this.app.roomPin) return;
+    Object.entries(this.app.players || {}).forEach(([pid, p]) => {
+      if (p) roomSync.registerPlayer(this.app.roomPin, pid, p);
+    });
+  }
+
+  buildCompactScores() {
+    const scores = {};
+    Object.entries(this.app.players || {}).forEach(([pid, p]) => {
+      scores[pid] = p?.score || 0;
+    });
+    return scores;
   }
 
   pushFeed(msg) {
@@ -816,28 +1130,96 @@ export class MezclaGameController {
     if (bar) bar.style.width = `${Math.max(0, Math.min(100, pct))}%`;
   }
 
-  broadcastBoardState(bannerText) {
+  /**
+   * Envía el estado del tablero a Firestore de forma serializada y sin deep-merge.
+   * Evita contención de escritura en Firestore y garantiza orden estricto entre teléfonos.
+   */
+  broadcastBoardState(bannerText, options = {}) {
+    const { includeColors = false, includeLeaderboard = false, immediate = false } = options;
     this.renderHostTableAndScores();
-    const sorted = this.app.getSortedLeaderboard();
-    roomSync.createOrUpdateRoom(this.app.roomPin, {
+
+    const nextPending = {
+      bannerText: bannerText || '',
+      includeColors: includeColors || Boolean(this.pendingBroadcast?.includeColors),
+      includeLeaderboard: includeLeaderboard || Boolean(this.pendingBroadcast?.includeLeaderboard)
+    };
+    this.pendingBroadcast = nextPending;
+
+    if (immediate) {
+      if (this.broadcastCoalesceTimer) {
+        clearTimeout(this.broadcastCoalesceTimer);
+        this.broadcastCoalesceTimer = null;
+      }
+      if (!this.broadcastInFlight) {
+        this.flushPendingBroadcast();
+      }
+      return;
+    }
+
+    if (this.broadcastInFlight || this.broadcastCoalesceTimer) return;
+    // Pequeña ventana de coalescencia (90ms) para fusionar toques simultáneos en una sola escritura atómica
+    this.broadcastCoalesceTimer = setTimeout(() => {
+      this.broadcastCoalesceTimer = null;
+      this.flushPendingBroadcast();
+    }, 90);
+  }
+
+  async flushPendingBroadcast() {
+    if (this.broadcastInFlight || !this.pendingBroadcast) return;
+    if (this.app.roomStatus !== 'MEZCLA_PLAYING') {
+      this.pendingBroadcast = null;
+      return;
+    }
+
+    const req = this.pendingBroadcast;
+    this.pendingBroadcast = null;
+    this.broadcastInFlight = true;
+    this.boardSeq += 1;
+
+    const payload = {
       status: 'MEZCLA_PLAYING',
       module: 'MEZCLA',
       mezclaMatchToken: this.matchToken,
+      mezclaBoardSeq: this.boardSeq,
       mezclaMode: this.selectedMode,
-      mezclaPlayerColors: this.playerColors,
       mezclaBoard: this.board,
-      mezclaBanner: bannerText || '',
-      leaderboard: sorted
-    });
+      mezclaScores: this.buildCompactScores(),
+      mezclaBanner: req.bannerText
+    };
+
+    if (req.includeColors) {
+      payload.mezclaPlayerColors = this.playerColors;
+    }
+    if (req.includeLeaderboard) {
+      payload.leaderboard = this.app.getSortedLeaderboard();
+    }
+
+    try {
+      await roomSync.updateRoomFields(this.app.roomPin, payload);
+    } catch (err) {
+      console.warn('Error enviando actualización de tablero MEZCLA:', err);
+    } finally {
+      this.broadcastInFlight = false;
+      if (this.pendingBroadcast && this.app.roomStatus === 'MEZCLA_PLAYING') {
+        this.flushPendingBroadcast();
+      }
+    }
   }
 
   renderHostTableAndScores() {
+    const nowServer = roomSync.getServerNowMs();
+
     // 1. Mesa virtual en vivo (cada tarjeta representa 1 celular sobre la mesa)
     const tableEl = document.getElementById('host-mezcla-virtual-table');
     if (tableEl) {
       const entries = Object.entries(this.app.players || {});
       tableEl.innerHTML = entries.map(([devId, owner]) => {
-        const tile = this.board[devId] || { kind: 'IDLE' };
+        const rawTile = this.board[devId] || { kind: 'IDLE' };
+        // Si el objetivo está armado para revelación futura, mostrar WAIT en TV para no revelar antes que los teléfonos
+        const isWaitingReveal = Boolean(rawTile.revealAtServerMs && nowServer < rawTile.revealAtServerMs);
+        const tile = isWaitingReveal
+          ? { kind: 'WAIT', deviceId: devId, message: rawTile.waitMessage || '🤫 ¡Espera la señal!' }
+          : rawTile;
         const ownerColor = this.playerColors[devId] || MEZCLA_COLORS[0];
 
         if (tile.kind === 'COLOR' || tile.kind === 'HOLD') {
@@ -887,7 +1269,7 @@ export class MezclaGameController {
 
         return `
           <div class="bg-indigo-950/75 border-2 border-white/20 rounded-3xl p-4 flex flex-col items-center justify-center text-center min-h-[135px] text-indigo-200">
-            <div class="text-2xl opacity-60">${tile.kind === 'SAFE' ? '✅' : '📱'}</div>
+            <div class="text-2xl opacity-60">${tile.kind === 'SAFE' ? '✅' : (tile.kind === 'WAIT' ? '🤫' : '📱')}</div>
             <div class="font-bold text-xs mt-1 truncate max-w-full">${this.app.escapeHtml(owner.name)}</div>
             <span class="mt-1 inline-flex items-center gap-1 text-[10px] font-black px-2 py-0.5 rounded-full ${ownerColor.bgClass} ${ownerColor.textClass}">
               ${ownerColor.symbol} ${ownerColor.name}
@@ -930,6 +1312,8 @@ export class MezclaGameController {
 
   finishMezclaMatch(headline = '🎉 ¡PARTIDA DE MEZCLA COMPLETADA!') {
     this.stopAllTimers();
+    this.pendingBroadcast = null;
+    this.flushAllPlayersToFirestore();
     sounds.playFanfare();
     if (window.confetti) {
       window.confetti({ particleCount: 130, spread: 80, origin: { y: 0.6 } });
@@ -946,16 +1330,19 @@ export class MezclaGameController {
 
     this.board = {};
     Object.keys(this.app.players).forEach(pid => {
-      this.board[pid] = { kind: 'SAFE', deviceId: pid, message: '🏆 ¡Partida Terminada! Mira el Podio' };
+      this.board[pid] = { kind: 'SAFE', deviceId: pid, spawnId: null, message: '🏆 ¡Partida Terminada! Mira el Podio' };
     });
     this.renderHostTableAndScores();
 
+    this.boardSeq += 1;
     const sorted = this.app.getSortedLeaderboard();
-    roomSync.createOrUpdateRoom(this.app.roomPin, {
+    roomSync.updateRoomFields(this.app.roomPin, {
       status: 'MEZCLA_FINISHED',
       module: 'MEZCLA',
       mezclaMatchToken: this.matchToken,
+      mezclaBoardSeq: this.boardSeq,
       mezclaBoard: this.board,
+      mezclaScores: this.buildCompactScores(),
       mezclaBanner: headline,
       leaderboard: sorted
     });
@@ -970,11 +1357,31 @@ export class MezclaGameController {
   handlePlayerKicked(playerId) {
     delete this.board[playerId];
     delete this.playerColors[playerId];
+    delete this.spawnCounts[playerId];
     this.lastAliveIds = this.lastAliveIds.filter(id => id !== playerId);
+
+    // Limpiar cualquier objetivo en otros celulares dirigido al jugador expulsado
+    Object.keys(this.board).forEach(devId => {
+      if (this.board[devId]?.targetPlayerId === playerId) {
+        this.board[devId] = { kind: 'IDLE', deviceId: devId, spawnId: null };
+      }
+    });
+
     if (this.app.roomStatus === 'MEZCLA_PREP') {
       this.renderHostPrepColors();
+      roomSync.updateRoomFields(this.app.roomPin, {
+        mezclaPlayerColors: this.playerColors
+      });
     } else if (this.app.roomStatus === 'MEZCLA_PLAYING') {
-      this.renderHostTableAndScores();
+      if (this.selectedMode === 'BOMB' && (this.bombHolderId === playerId || this.bombDeviceId === playerId)) {
+        this.passBombToNext(false);
+      } else if (this.selectedMode === 'RUSH') {
+        this.stepRushWave(true, false);
+      } else if (this.selectedMode === 'HOLD') {
+        this.stepHoldWave(true, false);
+      } else {
+        this.broadcastBoardState('🔄 Tablero actualizado', { immediate: true });
+      }
     }
   }
 
@@ -992,29 +1399,55 @@ export class MezclaGameController {
     this.app.switchView('view-player-mezcla');
 
     const token = roomData.mezclaMatchToken;
-    if (token && this.playerMatchToken !== token) {
+    const isNewMatch = Boolean(token && this.playerMatchToken !== token);
+    if (isNewMatch) {
       this.playerMatchToken = token;
+      this.playerLastBoardSeq = -1;
       this.playerTappedSpawnIds = new Set();
       this.playerLastTileCueSpawnId = null;
+      this.playerRenderedKey = null;
+      this.playerLocalFlashUntil = 0;
+      this.clearPlayerTimers();
       this.cancelPlayerHold();
-      this.app.myScore = 0;
       this.app.myStreak = 0;
       this.app.maxStreak = 0;
       this.app.myCorrectCount = 0;
       this.app.myIncorrectCount = 0;
     }
 
-    const myColor = roomData.mezclaPlayerColors?.[this.app.myPlayerId] || MEZCLA_COLORS[0];
+    // Calibrar reloj contra Firestore en PREP (o al primer snapshot si aún no se calibró)
+    if (this.app.roomPin && this.app.myPlayerId && (!roomSync.clockSynced || (status === 'MEZCLA_PREP' && isNewMatch))) {
+      roomSync.syncServerClockOffset(this.app.roomPin, this.app.myPlayerId);
+    }
+
+    // Ignorar snapshots fuera de orden dentro de la misma partida
+    const incomingSeq = typeof roomData.mezclaBoardSeq === 'number' ? roomData.mezclaBoardSeq : null;
+    if (!isNewMatch && status === 'MEZCLA_PLAYING' && incomingSeq !== null && incomingSeq < this.playerLastBoardSeq) {
+      return true;
+    }
+    if (incomingSeq !== null) {
+      this.playerLastBoardSeq = incomingSeq;
+    }
+
+    // Cachear colores de jugadores (para que broadcasts compactos sin mezclaPlayerColors sigan funcionando)
+    if (roomData.mezclaPlayerColors && Object.keys(roomData.mezclaPlayerColors).length > 0) {
+      this.playerColorsCache = roomData.mezclaPlayerColors;
+    }
+    const myColor = this.playerColorsCache?.[this.app.myPlayerId]
+      || roomData.mezclaPlayerColors?.[this.app.myPlayerId]
+      || MEZCLA_COLORS[0];
     this.playerMyColor = myColor;
 
-    // Actualizar puntaje si viene en el leaderboard
-    const myEntry = Array.isArray(roomData.leaderboard)
-      ? roomData.leaderboard.find(p => p.id === this.app.myPlayerId)
-      : null;
-    if (myEntry) {
-      this.app.myScore = myEntry.score || 0;
-      if (typeof myEntry.correctCount === 'number') this.app.myCorrectCount = myEntry.correctCount;
-      if (typeof myEntry.incorrectCount === 'number') this.app.myIncorrectCount = myEntry.incorrectCount;
+    // Actualizar puntaje desde mezclaScores (compacto) o leaderboard (completo)
+    if (roomData.mezclaScores && typeof roomData.mezclaScores[this.app.myPlayerId] === 'number') {
+      this.app.myScore = roomData.mezclaScores[this.app.myPlayerId];
+    } else if (Array.isArray(roomData.leaderboard)) {
+      const myEntry = roomData.leaderboard.find(p => p.id === this.app.myPlayerId);
+      if (myEntry) {
+        this.app.myScore = myEntry.score || 0;
+        if (typeof myEntry.correctCount === 'number') this.app.myCorrectCount = myEntry.correctCount;
+        if (typeof myEntry.incorrectCount === 'number') this.app.myIncorrectCount = myEntry.incorrectCount;
+      }
     }
 
     // Header mini del celular (siempre recuerda TU color propio)
@@ -1031,8 +1464,14 @@ export class MezclaGameController {
 
     // 1. FASE PREP: Mostrar a pantalla completa TU color propio para memorizar y poner en la mesa
     if (status === 'MEZCLA_PREP') {
+      this.clearPlayerTimers();
       this.cancelPlayerHold();
       this.playerActiveTile = null;
+      this.playerTileRevealed = false;
+      const prepKey = `PREP:${myColor.id}:${roomData.mezclaMode || ''}`;
+      if (this.playerRenderedKey === prepKey) return true;
+      this.playerRenderedKey = prepKey;
+
       padEl.style.backgroundColor = myColor.hex;
       padEl.className = `flex-1 rounded-[2rem] border-4 ${myColor.borderClass} ${myColor.textClass} flex flex-col items-center justify-center text-center p-6 shadow-2xl select-none transition-all`;
       padEl.innerHTML = `
@@ -1050,8 +1489,14 @@ export class MezclaGameController {
 
     // 2. FASE TERMINADA
     if (status === 'MEZCLA_FINISHED') {
+      this.clearPlayerTimers();
       this.cancelPlayerHold();
       this.playerActiveTile = null;
+      this.playerTileRevealed = false;
+      const finKey = `FINISHED:${this.app.myScore || 0}`;
+      if (this.playerRenderedKey === finKey) return true;
+      this.playerRenderedKey = finKey;
+
       padEl.style.backgroundColor = '';
       padEl.className = 'flex-1 rounded-[2rem] border-4 border-yellow-300 bg-gradient-to-br from-indigo-900 via-purple-900 to-fuchsia-900 text-white flex flex-col items-center justify-center text-center p-6 shadow-2xl select-none';
       padEl.innerHTML = `
@@ -1064,13 +1509,111 @@ export class MezclaGameController {
     }
 
     // 3. FASE ACTIVA (MEZCLA_PLAYING)
-    const tile = roomData.mezclaBoard?.[this.app.myPlayerId] || { kind: 'IDLE' };
+    const tile = roomData.mezclaBoard?.[this.app.myPlayerId] || { kind: 'IDLE', spawnId: null };
     this.playerActiveTile = tile;
 
-    // Si cambió el spawnId, cancelar cualquier hold anterior y reproducir señal suave si apareció color/bomba
-    if (tile.spawnId && this.playerHoldSpawnId && this.playerHoldSpawnId !== tile.spawnId) {
+    // Si cambió el spawnId o el tile dejó de ser HOLD, cancelar cualquier hold en curso
+    if (this.playerHoldSpawnId && (tile.kind !== 'HOLD' || tile.spawnId !== this.playerHoldSpawnId)) {
       this.cancelPlayerHold();
     }
+
+    const isInteractiveTile = tile.kind === 'COLOR' || tile.kind === 'BOMB' || tile.kind === 'TRAP' || tile.kind === 'HOLD';
+
+    // Si este tile interactivo ya fue tocado/completado localmente por el jugador, mantener su destello sin sobrescribir
+    if (isInteractiveTile && tile.spawnId && this.playerTappedSpawnIds.has(tile.spawnId)) {
+      return true;
+    }
+
+    // Si acaba de completarse un toque/hold local y el host mandó IDLE inmediatamente, dejar ver el destello ~380ms
+    const nowLocal = Date.now();
+    if (!isInteractiveTile && tile.kind === 'IDLE' && nowLocal < this.playerLocalFlashUntil) {
+      if (!this.playerLocalFlashTimeout) {
+        const remainingFlash = Math.max(40, this.playerLocalFlashUntil - nowLocal);
+        this.playerLocalFlashTimeout = setTimeout(() => {
+          this.playerLocalFlashTimeout = null;
+          if (this.playerActiveTile && this.playerActiveTile.kind === 'IDLE') {
+            this.applyPlayerTileVisual(padEl, this.playerActiveTile, this.playerMyColor || myColor);
+          }
+        }, remainingFlash);
+      }
+      return true;
+    }
+
+    // Si llegó un tile nuevo interactivo o un cambio de estado importante, cancelar el flash anterior
+    if (this.playerLocalFlashTimeout) {
+      clearTimeout(this.playerLocalFlashTimeout);
+      this.playerLocalFlashTimeout = null;
+    }
+    this.playerLocalFlashUntil = 0;
+
+    this.applyPlayerTileVisual(padEl, tile, myColor);
+    return true;
+  }
+
+  /**
+   * Controla la revelación sincronizada (`revealAtServerMs`) y evita re-renderizados innecesarios del DOM
+   * (crítico para que HOLD nunca se corte cuando otro celular en la mesa cambia de estado).
+   */
+  applyPlayerTileVisual(padEl, tile, myColor) {
+    const nowServer = roomSync.getServerNowMs();
+    const rawDelayMs = tile.revealAtServerMs ? (tile.revealAtServerMs - nowServer) : 0;
+    // Límite de seguridad de 6s para evitar bloqueos si un teléfono tuviera reloj mal calibrado
+    const delayMs = Math.min(6000, rawDelayMs);
+
+    // Si la revelación está programada para un instante futuro, mostrar ESPERA y programar timer exacto
+    if (delayMs > 30) {
+      const waitKey = `WAIT_REVEAL:${tile.spawnId || tile.kind}:${tile.revealAtServerMs}:${tile.waitMessage || ''}`;
+      this.playerTileRevealed = false;
+
+      if (this.playerRevealScheduledForKey !== waitKey) {
+        if (this.playerRevealTimeout) clearTimeout(this.playerRevealTimeout);
+        this.playerRevealScheduledForKey = waitKey;
+        const targetTile = tile;
+        this.playerRevealTimeout = setTimeout(() => {
+          this.playerRevealTimeout = null;
+          this.playerRevealScheduledForKey = null;
+          // Verificar que el tile siga siendo el actual antes de revelarlo
+          if (this.playerActiveTile === targetTile || (targetTile.spawnId && this.playerActiveTile?.spawnId === targetTile.spawnId)) {
+            const currentPad = document.getElementById('player-mezcla-pad');
+            if (currentPad) {
+              this.revealTileNow(currentPad, targetTile, this.playerMyColor || myColor);
+            }
+          }
+        }, delayMs);
+      }
+
+      if (this.playerRenderedKey !== waitKey) {
+        this.playerRenderedKey = waitKey;
+        this.renderPlayerPadTile(
+          padEl,
+          { kind: 'WAIT', message: tile.waitMessage || '🤫 ¡Espera la señal!' },
+          myColor
+        );
+      }
+      return;
+    }
+
+    // Ya es momento de revelar (o es un objetivo inmediato como Bomba / IDLE)
+    if (this.playerRevealTimeout) {
+      clearTimeout(this.playerRevealTimeout);
+      this.playerRevealTimeout = null;
+      this.playerRevealScheduledForKey = null;
+    }
+    this.revealTileNow(padEl, tile, myColor);
+  }
+
+  revealTileNow(padEl, tile, myColor) {
+    const shownKey = `SHOWN:${tile.kind}:${tile.spawnId || ''}:${tile.color?.id || ''}:${tile.message || ''}`;
+    const isNewShownTile = this.playerRenderedKey !== shownKey;
+
+    this.playerTileRevealed = true;
+    if (isNewShownTile) {
+      this.playerTileRevealedAtPerf = performance.now();
+      this.playerRenderedKey = shownKey;
+      this.renderPlayerPadTile(padEl, tile, myColor);
+    }
+
+    // Señal sonora / vibración una sola vez por spawnId cuando se revela realmente
     if (tile.spawnId && tile.spawnId !== this.playerLastTileCueSpawnId && !this.playerTappedSpawnIds.has(tile.spawnId)) {
       this.playerLastTileCueSpawnId = tile.spawnId;
       if (tile.kind === 'BOMB') {
@@ -1080,14 +1623,6 @@ export class MezclaGameController {
         sounds.playMezclaNote(tile.color?.pitch || 523.25, 0.14);
       }
     }
-
-    // Si este teléfono ya fue tocado por alguien para este spawnId, mostrar destello rápido local
-    if (tile.spawnId && this.playerTappedSpawnIds.has(tile.spawnId)) {
-      return true;
-    }
-
-    this.renderPlayerPadTile(padEl, tile, myColor);
-    return true;
   }
 
   renderPlayerPadTile(padEl, tile, myColor) {
@@ -1191,18 +1726,26 @@ export class MezclaGameController {
   onPlayerPadPointerDown(event) {
     if (event) event.preventDefault();
     const tile = this.playerActiveTile;
-    if (!tile || !tile.spawnId) return;
+    if (!tile || !tile.spawnId || !this.playerTileRevealed) return;
     if (this.playerTappedSpawnIds.has(tile.spawnId)) return;
 
-    // 1. MODO HOLD -> iniciar llenado del anillo
+    // 1. MODO HOLD -> iniciar llenado del anillo con captura de puntero dedicada
     if (tile.kind === 'HOLD') {
-      this.startPlayerHold(tile);
+      // Si ya hay un dedo sosteniendo este mismo anillo, ignorar toques accidentales secundarios
+      if (this.playerHoldRaf && this.playerHoldSpawnId === tile.spawnId) return;
+      const padEl = document.getElementById('player-mezcla-pad');
+      if (padEl && event && typeof event.pointerId === 'number') {
+        try { padEl.setPointerCapture?.(event.pointerId); } catch (e) {}
+      }
+      this.startPlayerHold(tile, event?.pointerId ?? null);
       return;
     }
 
     // 2. TOQUE INSTANTÁNEO (COLOR, BOMB o TRAP)
     if (tile.kind === 'COLOR' || tile.kind === 'BOMB' || tile.kind === 'TRAP') {
+      const reactionMs = Math.max(60, Math.round(performance.now() - (this.playerTileRevealedAtPerf || performance.now())));
       this.playerTappedSpawnIds.add(tile.spawnId);
+      this.playerLocalFlashUntil = Date.now() + 380;
       const padEl = document.getElementById('player-mezcla-pad');
 
       if (tile.kind === 'TRAP') {
@@ -1227,16 +1770,18 @@ export class MezclaGameController {
         spawnId: tile.spawnId,
         targetPlayerId: tile.targetPlayerId || null,
         kind: tile.kind,
+        reactionMs,
         tapAt: Date.now()
       });
     }
   }
 
-  startPlayerHold(tile) {
+  startPlayerHold(tile, pointerId = null) {
     this.cancelPlayerHold();
     this.playerHoldSpawnId = tile.spawnId;
+    this.playerHoldPointerId = pointerId;
     this.playerHoldStart = performance.now();
-    const durationMs = Math.max(800, Number(tile.holdDurationMs) || 1800);
+    const durationMs = Math.max(800, Number(tile.holdDurationMs) || 1750);
     const circumference = 326.7;
 
     sounds.playClick();
@@ -1257,6 +1802,7 @@ export class MezclaGameController {
 
       if (ratio >= 1) {
         this.playerTappedSpawnIds.add(tile.spawnId);
+        this.playerLocalFlashUntil = Date.now() + 450;
         this.cancelPlayerHold();
         sounds.playCorrect();
         try { navigator.vibrate?.([35, 30, 60]); } catch (e) {}
@@ -1284,14 +1830,18 @@ export class MezclaGameController {
     this.playerHoldRaf = requestAnimationFrame(step);
   }
 
-  onPlayerPadPointerUp() {
-    if (this.playerHoldRaf) {
-      this.cancelPlayerHold();
-      const ring = document.getElementById('player-mezcla-hold-ring');
-      const pctEl = document.getElementById('player-mezcla-hold-pct');
-      if (ring) ring.style.strokeDashoffset = '326.7';
-      if (pctEl) pctEl.innerText = '¡Soltaste antes! Mantén presionado...';
+  onPlayerPadPointerUp(event = null) {
+    if (!this.playerHoldRaf) return;
+    // Ignorar el levantamiento de otro dedo distinto al que está sosteniendo el anillo
+    if (event && typeof event.pointerId === 'number' && this.playerHoldPointerId !== null && event.pointerId !== this.playerHoldPointerId) {
+      return;
     }
+
+    this.cancelPlayerHold();
+    const ring = document.getElementById('player-mezcla-hold-ring');
+    const pctEl = document.getElementById('player-mezcla-hold-pct');
+    if (ring) ring.style.strokeDashoffset = '326.7';
+    if (pctEl) pctEl.innerText = '¡Soltaste antes! Mantén presionado...';
   }
 
   cancelPlayerHold() {
@@ -1300,5 +1850,6 @@ export class MezclaGameController {
       this.playerHoldRaf = null;
     }
     this.playerHoldSpawnId = null;
+    this.playerHoldPointerId = null;
   }
 }

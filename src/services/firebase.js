@@ -25,6 +25,12 @@ export class RoomManager {
     this.unsubAnswers = null;
     this.unsubVotes = null;
 
+    // Calibración de reloj contra servidor Firestore (sincronización simultánea entre celulares)
+    this.serverClockOffsetMs = 0;
+    this.clockSynced = false;
+    this.clockRttMs = null;
+    this._clockSyncPromise = null;
+
     // BroadcastChannel local para pruebas en la misma máquina
     if (typeof BroadcastChannel !== 'undefined') {
       this.channel = new BroadcastChannel('wise_sheep_rooms');
@@ -67,6 +73,8 @@ export class RoomManager {
         setDoc, 
         updateDoc, 
         onSnapshot, 
+        getDoc,
+        getDocFromServer,
         getDocs,
         deleteDoc,
         serverTimestamp
@@ -80,6 +88,8 @@ export class RoomManager {
         setDoc, 
         updateDoc, 
         onSnapshot, 
+        getDoc,
+        getDocFromServer,
         getDocs,
         deleteDoc,
         serverTimestamp
@@ -90,6 +100,68 @@ export class RoomManager {
       console.warn('Firebase no pudo inicializar aún:', err.message);
       return false;
     }
+  }
+
+  // ==============================================================
+  // SINCRONIZACIÓN DE RELOJ CONTRA SERVIDOR (PREVENIR DESFASE)
+  // ==============================================================
+
+  getServerNowMs() {
+    return Date.now() + (this.serverClockOffsetMs || 0);
+  }
+
+  async syncServerClockOffset(pin, clientId = null) {
+    if (!pin) return this.serverClockOffsetMs;
+    if (this._clockSyncPromise) return this._clockSyncPromise;
+
+    this._clockSyncPromise = (async () => {
+      if (!window.firebaseFirestore || !window.firebaseFirestoreModule) {
+        return this.serverClockOffsetMs;
+      }
+      const db = window.firebaseFirestore;
+      const { doc, setDoc, getDoc, getDocFromServer, serverTimestamp } = window.firebaseFirestoreModule;
+      if (!serverTimestamp) return this.serverClockOffsetMs;
+
+      const syncId = clientId || this.playerId || 'host';
+      const ref = doc(db, 'rooms', pin, 'clockSync', syncId);
+      let bestOffset = this.serverClockOffsetMs;
+      let bestRtt = Infinity;
+
+      // 2 muestras rápidas: elegimos la de menor RTT para máxima precisión
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const t0 = Date.now();
+          await setDoc(ref, { pingAt: serverTimestamp(), attempt, clientSentAt: t0 });
+          const t1 = Date.now();
+          const rtt = Math.max(0, t1 - t0);
+          const snap = getDocFromServer ? await getDocFromServer(ref) : await getDoc(ref);
+          const serverTs = snap?.data?.()?.pingAt;
+          if (serverTs && typeof serverTs.toMillis === 'function') {
+            const serverMs = serverTs.toMillis();
+            const midMs = (t0 + t1) / 2;
+            const offset = Math.round(serverMs - midMs);
+            if (rtt < bestRtt) {
+              bestRtt = rtt;
+              bestOffset = offset;
+            }
+          }
+        } catch (err) {
+          console.warn('No se pudo calibrar reloj contra Firestore:', err?.message || err);
+        }
+      }
+
+      if (Number.isFinite(bestRtt)) {
+        this.serverClockOffsetMs = bestOffset;
+        this.clockRttMs = bestRtt;
+        this.clockSynced = true;
+        console.log(`⏱️ Reloj calibrado con Firestore: offset=${bestOffset}ms, RTT=${bestRtt}ms`);
+      }
+      return this.serverClockOffsetMs;
+    })().finally(() => {
+      this._clockSyncPromise = null;
+    });
+
+    return this._clockSyncPromise;
   }
 
   // ==============================================================
@@ -116,6 +188,48 @@ export class RoomManager {
         await setDoc(doc(db, 'rooms', pin), data, { merge: true });
       } catch (err) {
         console.error('Error guardando sala en Firestore:', err);
+      }
+    }
+  }
+
+  /**
+   * Reemplaza limpiamente campos de primer nivel (como mezclaBoard) sin deep-merge de subcampos obsoletos.
+   * Evita que queden spawnId/colores/mensajes viejos pegados en teléfonos al volver a IDLE.
+   */
+  async updateRoomFields(pin, roomData) {
+    this.currentPin = pin;
+    const data = {
+      ...roomData,
+      pin,
+      updatedAt: Date.now()
+    };
+
+    let mergedLocal = data;
+    try {
+      const prevRaw = localStorage.getItem(`ws_room_${pin}`);
+      if (prevRaw) {
+        mergedLocal = { ...JSON.parse(prevRaw), ...data };
+      }
+      localStorage.setItem(`ws_room_${pin}`, JSON.stringify(mergedLocal));
+    } catch (e) {}
+
+    if (this.channel) {
+      this.channel.postMessage({ pin, action: 'ROOM_UPDATE', payload: mergedLocal });
+    }
+
+    if (window.firebaseFirestore && window.firebaseFirestoreModule) {
+      const db = window.firebaseFirestore;
+      const { doc, updateDoc, setDoc } = window.firebaseFirestoreModule;
+      const ref = doc(db, 'rooms', pin);
+      try {
+        await updateDoc(ref, data);
+      } catch (err) {
+        // Si el documento aún no existe, crearlo reemplazando explícitamente solo estos campos
+        try {
+          await setDoc(ref, data, { mergeFields: Object.keys(data) });
+        } catch (fallbackErr) {
+          console.error('Error actualizando campos de sala en Firestore:', fallbackErr);
+        }
       }
     }
   }

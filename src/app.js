@@ -1001,6 +1001,9 @@ class WiseSheepApp {
       this.syncHostPlayerCounters();
       this.updateLobbyPlayersList();
       this.renderManagePlayersModal();
+      if (this.mezcla && this.roomStatus === 'MEZCLA_PREP') {
+        this.mezcla.handlePlayersUpdatedInPrep();
+      }
     });
 
     // 3. Escuchar respuestas de trivia

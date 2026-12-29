@@ -1969,11 +1969,11 @@
       <!-- Superficie táctil de pantalla completa (touch-action: none para cero zoom/scroll) -->
       <div
         id="player-mezcla-pad"
-        style="touch-action: none; -webkit-user-select: none; user-select: none;"
+        style="touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;"
+        oncontextmenu="return false;"
         onpointerdown="app.mezcla.onPlayerPadPointerDown(event)"
-        onpointerup="app.mezcla.onPlayerPadPointerUp()"
-        onpointercancel="app.mezcla.onPlayerPadPointerUp()"
-        onpointerleave="app.mezcla.onPlayerPadPointerUp()"
+        onpointerup="app.mezcla.onPlayerPadPointerUp(event)"
+        onpointercancel="app.mezcla.onPlayerPadPointerUp(event)"
         class="flex-1 rounded-[2rem] border-4 border-white/25 bg-indigo-950/85 text-white flex flex-col items-center justify-center text-center p-6 shadow-2xl select-none min-h-[380px]"
       >
         <div class="text-6xl mb-3">🎨</div>
@@ -2953,6 +2953,6 @@
     </div>
   </div>
 
-  <script type="module" src="./src/app.js?v=8.2"></script>
+  <script type="module" src="./src/app.js?v=8.3"></script>
 </body>
 </html>
