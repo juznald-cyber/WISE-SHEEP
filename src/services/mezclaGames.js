@@ -68,6 +68,7 @@ export class MezclaGameController {
     this.duelMatchups = [];
     this.duelRoundNum = 0;
     this.duelPair = [];
+    this.duelPhase = 'WAIT';
     this.duelResolved = false;
     this.duelTaps = {};
     this.duelGraceTimeout = null;
@@ -208,7 +209,7 @@ export class MezclaGameController {
     this.app.switchView('view-host-mezcla');
 
     // Calibrar reloj del anfitrión contra Firestore mientras los jugadores ponen los celulares en la mesa
-    roomSync.syncServerClockOffset(this.app.roomPin, 'host');
+    roomSync.syncServerClockOffset(this.app.roomPin, 'host', { force: true });
 
     const modeInfo = MEZCLA_MODES[this.selectedMode] || MEZCLA_MODES.RUSH;
     const setEl = (id, val) => {
@@ -291,7 +292,7 @@ export class MezclaGameController {
     }).join('');
   }
 
-  launchActiveModeFromPrep() {
+  async launchActiveModeFromPrep() {
     if (!this.app.isHost) return;
     // Re-asignar colores si alguien entró tarde en prep
     const playerIds = Object.keys(this.app.players || {});
@@ -299,6 +300,19 @@ export class MezclaGameController {
       alert('Conecta al menos un celular con el PIN de la sala para jugar ¡MEZCLA!.');
       return;
     }
+
+    this.stopAllTimers();
+    // Si la calibración del reloj del anfitrión aún estaba en curso, esperar hasta 600ms antes de iniciar
+    // para que el offset de reloj nunca salte en mitad de la partida
+    if (!roomSync.clockSynced && this.app.roomPin) {
+      try {
+        await Promise.race([
+          roomSync.syncServerClockOffset(this.app.roomPin, 'host'),
+          new Promise(r => setTimeout(r, 600))
+        ]);
+      } catch (e) {}
+    }
+
     this.playerColors = assignPlayerColors(playerIds);
     this.spawnCounts = {};
     playerIds.forEach(pid => { this.spawnCounts[pid] = 0; });
@@ -383,6 +397,7 @@ export class MezclaGameController {
       existingBoard: this.board,
       nowMs: nowServer,
       revealDelayMs,
+      hostClockSynced: roomSync.clockSynced,
       spawnCounts: this.spawnCounts,
       seqRef: this.seqRef
     });
@@ -438,6 +453,8 @@ export class MezclaGameController {
       roundNumber: this.lastRoundNum,
       nowMs: nowServer,
       revealAtServerMs,
+      waitMs,
+      hostClockSynced: roomSync.clockSynced,
       waitMessage: `🤫 Ronda ${this.lastRoundNum}: ¡Espera la señal!`
     });
 
@@ -451,15 +468,18 @@ export class MezclaGameController {
     sounds.startTensionMusic();
 
     this.phaseTimeout = setTimeout(() => {
+      this.phaseTimeout = null;
       if (this.app.roomStatus !== 'MEZCLA_PLAYING') return;
       this.onLastRevealInstant();
     }, waitMs);
   }
 
   onLastRevealInstant() {
+    if (this.lastPhase !== 'WAIT') return;
+    this.lastPhase = 'FLASH';
+    if (this.mainTimer) { clearInterval(this.mainTimer); this.mainTimer = null; }
     sounds.stopTensionMusic();
     sounds.playGo();
-    this.lastPhase = 'FLASH';
 
     this.setHostStatusBadge('⚡ ¡AHORA! ¡TOCA TU COLOR!');
     this.timeLeft = 10;
@@ -719,6 +739,7 @@ export class MezclaGameController {
       existingBoard: this.board,
       nowMs: nowServer,
       revealDelayMs,
+      hostClockSynced: roomSync.clockSynced,
       spawnCounts: this.spawnCounts,
       seqRef: this.seqRef
     });
@@ -753,8 +774,10 @@ export class MezclaGameController {
 
     this.duelPair = this.duelMatchups[this.duelRoundNum];
     this.duelRoundNum += 1;
+    this.duelPhase = 'WAIT';
     this.duelResolved = false;
     this.duelTaps = {};
+    this.timeLeft = 10;
 
     const pA = this.app.players[this.duelPair[0]];
     const pB = this.duelPair[1] ? this.app.players[this.duelPair[1]] : null;
@@ -778,6 +801,8 @@ export class MezclaGameController {
       roundNumber: this.duelRoundNum,
       nowMs: nowServer,
       revealAtServerMs,
+      waitMs,
+      hostClockSynced: roomSync.clockSynced,
       waitMessage: `⚔️ DUELO: ${vsLabel} — ¡Espera!`
     });
 
@@ -791,23 +816,36 @@ export class MezclaGameController {
     sounds.startTensionMusic();
 
     this.phaseTimeout = setTimeout(() => {
+      this.phaseTimeout = null;
       if (this.app.roomStatus !== 'MEZCLA_PLAYING') return;
       this.onDuelRevealInstant();
     }, waitMs);
   }
 
   onDuelRevealInstant() {
+    if (this.duelPhase !== 'WAIT' || this.duelResolved) return;
+    this.duelPhase = 'FLASH';
+    if (this.mainTimer) { clearInterval(this.mainTimer); this.mainTimer = null; }
     sounds.stopTensionMusic();
     sounds.playGo();
 
-    this.timeLeft = 8;
+    this.timeLeft = 10;
     this.syncHostTimerDisplay('⚡', 100);
     this.renderHostTableAndScores();
 
     this.mainTimer = setInterval(() => {
+      if (this.duelResolved || this.duelPhase !== 'FLASH') {
+        if (this.mainTimer) { clearInterval(this.mainTimer); this.mainTimer = null; }
+        return;
+      }
       this.timeLeft--;
-      if (this.timeLeft <= 0 && !this.duelResolved) {
+      if (this.timeLeft <= 0) {
+        if (Object.keys(this.duelTaps).length > 0) {
+          this.resolveCurrentDuel();
+          return;
+        }
         this.duelResolved = true;
+        this.duelPhase = 'RESULT';
         this.stopAllTimers();
         this.pushFeed(`⏱️ Duelo ${this.duelRoundNum}: nadie tocó a tiempo.`);
         this.board = {};
@@ -821,6 +859,7 @@ export class MezclaGameController {
         });
         this.broadcastBoardState(`⏱️ Duelo ${this.duelRoundNum}: nadie tocó a tiempo.`, { immediate: true });
         this.phaseTimeout = setTimeout(() => {
+          this.phaseTimeout = null;
           if (this.app.roomStatus !== 'MEZCLA_PLAYING') return;
           this.startNextDuelRound();
         }, 2200);
@@ -834,6 +873,7 @@ export class MezclaGameController {
     if (entries.length === 0) return;
 
     this.duelResolved = true;
+    this.duelPhase = 'RESULT';
     this.stopAllTimers();
 
     // Elegir el ganador por menor tiempo de reacción real (verificado tras revelación simultánea)
@@ -899,8 +939,10 @@ export class MezclaGameController {
       }
     }
 
-    // Rechazar toques prematuros enviados antes de la revelación sincronizada (tolerancia de 150ms por clock jitter)
-    if (tile.revealAtServerMs && nowServer < (tile.revealAtServerMs - 150)) {
+    // Rechazar solo toques imposibles muy anteriores a la revelación en WAIT de LAST/DUEL
+    const isWaitPhase = (this.selectedMode === 'LAST' && this.lastPhase === 'WAIT')
+      || (this.selectedMode === 'DUEL' && this.duelPhase === 'WAIT');
+    if (isWaitPhase && tile.revealAtServerMs && nowServer < (tile.revealAtServerMs - 650)) {
       return;
     }
 
@@ -1009,9 +1051,11 @@ export class MezclaGameController {
 
     // 5. MODO DUEL
     if (this.selectedMode === 'DUEL' && !this.duelResolved && tile.kind === 'COLOR' && tile.targetPlayerId) {
-      if (this.phaseTimeout) {
-        clearTimeout(this.phaseTimeout);
-        this.phaseTimeout = null;
+      if (this.duelPhase === 'WAIT') {
+        if (this.phaseTimeout) {
+          clearTimeout(this.phaseTimeout);
+          this.phaseTimeout = null;
+        }
         this.onDuelRevealInstant();
       }
 
@@ -1415,9 +1459,13 @@ export class MezclaGameController {
       this.app.myIncorrectCount = 0;
     }
 
-    // Calibrar reloj contra Firestore en PREP (o al primer snapshot si aún no se calibró)
-    if (this.app.roomPin && this.app.myPlayerId && (!roomSync.clockSynced || (status === 'MEZCLA_PREP' && isNewMatch))) {
-      roomSync.syncServerClockOffset(this.app.roomPin, this.app.myPlayerId);
+    // Calibrar reloj contra Firestore en PREP (no saltar offset en mitad de MEZCLA_PLAYING)
+    if (this.app.roomPin && this.app.myPlayerId) {
+      if (status === 'MEZCLA_PREP' && isNewMatch) {
+        roomSync.syncServerClockOffset(this.app.roomPin, this.app.myPlayerId, { force: true });
+      } else if (!roomSync.clockSynced) {
+        roomSync.syncServerClockOffset(this.app.roomPin, this.app.myPlayerId);
+      }
     }
 
     // Ignorar snapshots fuera de orden dentro de la misma partida
@@ -1555,10 +1603,31 @@ export class MezclaGameController {
    * (crítico para que HOLD nunca se corte cuando otro celular en la mesa cambia de estado).
    */
   applyPlayerTileVisual(padEl, tile, myColor) {
+    // Si esta misma tarjeta ya fue revelada en este teléfono, jamás volver a ocultarla en WAIT ni re-renderizarla
+    const shownKey = `SHOWN:${tile.kind}:${tile.spawnId || ''}:${tile.color?.id || ''}:${tile.message || ''}`;
+    if (this.playerRenderedKey === shownKey) {
+      this.playerTileRevealed = true;
+      return;
+    }
+
     const nowServer = roomSync.getServerNowMs();
-    const rawDelayMs = tile.revealAtServerMs ? (tile.revealAtServerMs - nowServer) : 0;
-    // Límite de seguridad de 6s para evitar bloqueos si un teléfono tuviera reloj mal calibrado
-    const delayMs = Math.min(6000, rawDelayMs);
+    const maxAllowedWait = Number.isFinite(tile.waitMs) && tile.waitMs > 0 ? tile.waitMs : 4600;
+    let delayMs = 0;
+
+    if (tile.revealAtServerMs) {
+      if (tile.hostClockSynced && roomSync.clockSynced) {
+        // Ambos dispositivos están calibrados contra Firestore: usar marca de tiempo exacta
+        const rawDelay = tile.revealAtServerMs - nowServer;
+        delayMs = Math.max(0, Math.min(maxAllowedWait, rawDelay));
+      } else if (Number.isFinite(tile.waitMs) && tile.waitMs > 180) {
+        // Fallback seguro cuando algún reloj aún no calibró: usar espera relativa menos latencia de red
+        delayMs = Math.max(0, Math.min(maxAllowedWait, tile.waitMs - 160));
+      } else {
+        // Compatibilidad si viene solo revealAtServerMs sin waitMs
+        const rawDelay = tile.revealAtServerMs - nowServer;
+        delayMs = rawDelay > 0 && rawDelay <= 4600 ? rawDelay : 0;
+      }
+    }
 
     // Si la revelación está programada para un instante futuro, mostrar ESPERA y programar timer exacto
     if (delayMs > 30) {
@@ -1572,8 +1641,11 @@ export class MezclaGameController {
         this.playerRevealTimeout = setTimeout(() => {
           this.playerRevealTimeout = null;
           this.playerRevealScheduledForKey = null;
-          // Verificar que el tile siga siendo el actual antes de revelarlo
-          if (this.playerActiveTile === targetTile || (targetTile.spawnId && this.playerActiveTile?.spawnId === targetTile.spawnId)) {
+          // Verificar que el tile siga siendo el actual antes de revelarlo (soporta COLOR e IDLE)
+          const stillSame = this.playerActiveTile === targetTile
+            || (targetTile.spawnId && this.playerActiveTile?.spawnId === targetTile.spawnId)
+            || (!targetTile.spawnId && this.playerActiveTile?.revealAtServerMs === targetTile.revealAtServerMs);
+          if (stillSame) {
             const currentPad = document.getElementById('player-mezcla-pad');
             if (currentPad) {
               this.revealTileNow(currentPad, targetTile, this.playerMyColor || myColor);

@@ -159,6 +159,7 @@ export function buildRushWave({
   existingBoard = {},
   nowMs = Date.now(),
   revealDelayMs = 0,
+  hostClockSynced = false,
   spawnCounts = null,
   seqRef = { value: 0 },
   rng = Math.random
@@ -223,6 +224,8 @@ export function buildRushWave({
         targetPlayerId: null,
         color: { id: 'TRAP', name: '¡NO TOQUES!', symbol: '☠️', hex: '#1E1B4B', bgClass: 'bg-slate-950', borderClass: 'border-rose-500', textClass: 'text-rose-400', pitch: 185 },
         revealAtServerMs,
+        waitMs: Math.max(0, Number(revealDelayMs) || 0),
+        hostClockSynced: Boolean(hostClockSynced),
         spawnedAt: revealAtServerMs,
         expiresAt: revealAtServerMs + Math.round(lifetimeMs * 0.85)
       };
@@ -250,6 +253,8 @@ export function buildRushWave({
       targetPlayerId,
       color: playerColors[targetPlayerId],
       revealAtServerMs,
+      waitMs: Math.max(0, Number(revealDelayMs) || 0),
+      hostClockSynced: Boolean(hostClockSynced),
       spawnedAt: revealAtServerMs,
       expiresAt: revealAtServerMs + lifetimeMs
     };
@@ -270,12 +275,15 @@ export function buildLastRoundBoard({
   roundNumber = 1,
   nowMs = Date.now(),
   revealAtServerMs = null,
+  waitMs = 0,
+  hostClockSynced = false,
   waitMessage = '🤫 ¡Espera la señal!',
   rng = Math.random
 }) {
   const devices = [...deviceIds];
   const alive = [...aliveIds];
   const effectiveRevealAt = Number.isFinite(revealAtServerMs) ? revealAtServerMs : nowMs;
+  const effectiveWaitMs = Math.max(0, Number(waitMs) || Math.max(0, effectiveRevealAt - nowMs));
   const board = {};
   devices.forEach(devId => {
     board[devId] = {
@@ -283,6 +291,8 @@ export function buildLastRoundBoard({
       deviceId: devId,
       spawnId: null,
       revealAtServerMs: effectiveRevealAt,
+      waitMs: effectiveWaitMs,
+      hostClockSynced: Boolean(hostClockSynced),
       waitMessage
     };
   });
@@ -314,6 +324,8 @@ export function buildLastRoundBoard({
       targetPlayerId: pid,
       color: playerColors[pid] || MEZCLA_COLORS[idx % MEZCLA_COLORS.length],
       revealAtServerMs: effectiveRevealAt,
+      waitMs: effectiveWaitMs,
+      hostClockSynced: Boolean(hostClockSynced),
       waitMessage,
       spawnedAt: effectiveRevealAt,
       expiresAt: effectiveRevealAt + 12000
@@ -455,6 +467,7 @@ export function buildHoldWave({
   existingBoard = {},
   nowMs = Date.now(),
   revealDelayMs = 0,
+  hostClockSynced = false,
   spawnCounts = null,
   seqRef = { value: 0 },
   rng = Math.random
@@ -569,6 +582,8 @@ export function buildHoldWave({
       color: playerColors[targetPlayerId],
       holdDurationMs,
       revealAtServerMs,
+      waitMs: Math.max(0, Number(revealDelayMs) || 0),
+      hostClockSynced: Boolean(hostClockSynced),
       spawnedAt: revealAtServerMs,
       expiresAt: revealAtServerMs + tileLifetimeMs
     };

@@ -110,8 +110,9 @@ export class RoomManager {
     return Date.now() + (this.serverClockOffsetMs || 0);
   }
 
-  async syncServerClockOffset(pin, clientId = null) {
+  async syncServerClockOffset(pin, clientId = null, { force = false } = {}) {
     if (!pin) return this.serverClockOffsetMs;
+    if (!force && this.clockSynced) return this.serverClockOffsetMs;
     if (this._clockSyncPromise) return this._clockSyncPromise;
 
     this._clockSyncPromise = (async () => {
