@@ -1,0 +1,1696 @@
+// WISE SHEEP - Controladores Multijugador (Grupo B)
+// 4) 🎭 ¡Mentiroso Creativo! (LIAR / Fibbage)
+// 5) 🧠 ¡Mente Colectiva! (HIVE_MIND: Rebaño & Pista Única)
+// 6) 🧭 ¡Termómetro Mental! (WAVELENGTH)
+// 7) 💣 ¡Bomba de Sílabas! (BOMB_SYLLABLE / BombParty)
+
+import {
+  PARTY_THEMES,
+  LIAR_FACTS,
+  HIVE_HERD_QUESTIONS,
+  HIVE_JUST_ONE_WORDS,
+  WAVELENGTH_SPECTRUMS
+} from '../data/partyGamesData.js';
+import {
+  filterBankByTheme,
+  shuffleList,
+  buildLiarChoices,
+  evaluateLiarRound,
+  evaluateHerdRound,
+  filterJustOneClues,
+  isWordMatch,
+  evaluateWavelengthRound,
+  pickRandomSyllable,
+  validateSyllableWord
+} from './partyEngine.js';
+import { normalizeStopWord } from './stopEngine.js';
+import { sounds } from './sound.js';
+import { roomSync } from './firebase.js';
+
+export class PartyGamesBController {
+  constructor(app) {
+    this.app = app;
+
+    // Configuración en Setup
+    this.theme = 'MIXED';
+    this.rounds = 6;
+    this.hiveSubMode = 'HERD'; // 'HERD' (Rebaño) | 'JUST_ONE' (Pista Única)
+    this.bombDifficulty = 'NORMAL'; // 'EASY' | 'NORMAL' | 'HARD'
+    this.bombLives = 3;
+
+    // Timers del Host
+    this.timer = null;
+    this.timeLeft = 0;
+
+    // Estado común
+    this.matchToken = null;
+    this.roundIndex = 0;
+    this.deck = [];
+
+    // Estado 🎭 LIAR
+    this.liarFact = null;
+    this.liarLies = {};
+    this.liarChoices = [];
+    this.liarVotes = {};
+
+    // Estado 🧠 HIVE_MIND
+    this.hiveItem = null;
+    this.hiveSubs = {};
+    this.hiveGuesserId = null;
+    this.hiveCluesResult = null;
+
+    // Estado 🧭 WAVELENGTH
+    this.wlSpectrum = null;
+    this.wlPsychicId = null;
+    this.wlTarget = 50;
+    this.wlClue = '';
+    this.wlGuesses = {};
+
+    // Estado 💣 BOMB_SYLLABLE
+    this.bombPlayerOrder = [];
+    this.bombTurnIdx = 0;
+    this.bombLivesByPlayer = {};
+    this.bombSyllable = 'MAR';
+    this.bombUsedSyllables = [];
+    this.bombUsedWords = new Set();
+    this.bombHistory = [];
+    this.bombFuseLeft = 10;
+
+    // Estado del Celular (Player)
+    this.playerRenderKey = null;
+    this.playerHasSubmitted = false;
+  }
+
+  stopAllTimers() {
+    if (this.timer) { clearInterval(this.timer); this.timer = null; }
+    sounds.stopTensionMusic();
+  }
+
+  // =========================================================================
+  // SETUP UI (Renderizado en #setup-party-options)
+  // =========================================================================
+
+  renderSetupUI(mod) {
+    const container = document.getElementById('setup-party-options');
+    if (!container) return;
+
+    const themeButtons = Object.values(PARTY_THEMES).map(t => `
+      <button type="button" onclick="app.partyB.setTheme('${t.id}', '${mod}')" class="px-3 py-2 rounded-xl border-2 text-xs font-extrabold transition ${
+        this.theme === t.id
+          ? 'border-yellow-300 bg-gradient-to-r from-amber-400/45 to-fuchsia-500/45 text-white shadow-lg'
+          : 'border-white/15 bg-white/10 hover:bg-white/15 text-indigo-100'
+      }">${t.icon} ${t.name}</button>
+    `).join('');
+
+    if (mod === 'LIAR') {
+      container.innerHTML = `
+        <div class="space-y-4 bg-gradient-to-br from-amber-500/20 via-orange-600/25 to-rose-600/20 border-2 border-amber-300/60 rounded-3xl p-4 sm:p-5">
+          <div class="border-b border-white/15 pb-3">
+            <h4 class="font-display font-bold text-lg text-white flex items-center gap-2"><span>🎭</span> Configuración de ¡Mentiroso Creativo!</h4>
+            <p class="text-xs text-amber-100">Inventa mentiras convincentes para engañar a tus amigos (+150 por cada engañado) y descubre el dato real (+500).</p>
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-yellow-200 mb-1.5">📚 Temática de Datos Reales (100 curiosidades):</label>
+            <div class="flex flex-wrap gap-2">${themeButtons}</div>
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-yellow-200 mb-1">🔄 Rondas:</label>
+            <select id="setup-partyb-rounds" onchange="app.partyB.rounds = parseInt(this.value)||6" class="w-full bg-indigo-950 border-2 border-white/25 rounded-xl px-3 py-2 text-white font-bold text-sm outline-none">
+              <option value="4" ${this.rounds === 4 ? 'selected' : ''}>4 Rondas (Rápido)</option>
+              <option value="6" ${this.rounds === 6 ? 'selected' : ''}>6 Rondas (Recomendado)</option>
+              <option value="10" ${this.rounds === 10 ? 'selected' : ''}>10 Rondas (Fiesta)</option>
+            </select>
+          </div>
+        </div>
+      `;
+    } else if (mod === 'HIVE_MIND') {
+      container.innerHTML = `
+        <div class="space-y-4 bg-gradient-to-br from-emerald-500/20 via-teal-600/25 to-cyan-600/25 border-2 border-emerald-300/60 rounded-3xl p-4 sm:p-5">
+          <div class="border-b border-white/15 pb-3">
+            <h4 class="font-display font-bold text-lg text-white flex items-center gap-2"><span>🧠</span> Configuración de ¡Mente Colectiva!</h4>
+            <p class="text-xs text-emerald-100">Elige entre coincidir con la mayoría (Rebaño) o dar pistas únicas que no se repitan (Just One).</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button type="button" onclick="app.partyB.setHiveSubMode('HERD')" class="p-3 rounded-2xl border-2 text-left transition ${
+              this.hiveSubMode === 'HERD' ? 'border-yellow-300 bg-emerald-500/40 text-white shadow-lg' : 'border-white/15 bg-white/10 text-indigo-100'
+            }">
+              <div class="font-extrabold text-sm">🐑 Modo Rebaño (Herd)</div>
+              <div class="text-[11px] opacity-90 mt-0.5">Todos responden lo que creen que dirá la mayoría (+300 pts si coinciden).</div>
+            </button>
+            <button type="button" onclick="app.partyB.setHiveSubMode('JUST_ONE')" class="p-3 rounded-2xl border-2 text-left transition ${
+              this.hiveSubMode === 'JUST_ONE' ? 'border-yellow-300 bg-cyan-500/40 text-white shadow-lg' : 'border-white/15 bg-white/10 text-indigo-100'
+            }">
+              <div class="font-extrabold text-sm">✨ Modo Pista Única (Just One)</div>
+              <div class="text-[11px] opacity-90 mt-0.5">1 jugador adivina; los demás dan 1 pista y ¡las repetidas se borran!</div>
+            </button>
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-yellow-200 mb-1.5">🎭 Temática:</label>
+            <div class="flex flex-wrap gap-2">${themeButtons}</div>
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-yellow-200 mb-1">🔄 Cantidad de Rondas:</label>
+            <select id="setup-partyb-rounds" onchange="app.partyB.rounds = parseInt(this.value)||8" class="w-full bg-indigo-950 border-2 border-white/25 rounded-xl px-3 py-2 text-white font-bold text-sm outline-none">
+              <option value="5" ${this.rounds === 5 ? 'selected' : ''}>5 Rondas</option>
+              <option value="8" ${this.rounds === 8 ? 'selected' : ''}>8 Rondas (Recomendado)</option>
+              <option value="12" ${this.rounds === 12 ? 'selected' : ''}>12 Rondas</option>
+            </select>
+          </div>
+        </div>
+      `;
+    } else if (mod === 'WAVELENGTH') {
+      container.innerHTML = `
+        <div class="space-y-4 bg-gradient-to-br from-cyan-500/20 via-blue-600/25 to-violet-600/25 border-2 border-cyan-300/60 rounded-3xl p-4 sm:p-5">
+          <div class="border-b border-white/15 pb-3">
+            <h4 class="font-display font-bold text-lg text-white flex items-center gap-2"><span>🧭</span> Configuración de ¡Termómetro Mental!</h4>
+            <p class="text-xs text-cyan-100">Un Psíquico ve el punto secreto en el arco (0–100) y da 1 pista. Todos ajustan su dial en el celular para atinarle.</p>
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-yellow-200 mb-1.5">🎭 Temática de Escalas (90 pares):</label>
+            <div class="flex flex-wrap gap-2">${themeButtons}</div>
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-yellow-200 mb-1">🔄 Cantidad de Rondas:</label>
+            <select id="setup-partyb-rounds" onchange="app.partyB.rounds = parseInt(this.value)||6" class="w-full bg-indigo-950 border-2 border-white/25 rounded-xl px-3 py-2 text-white font-bold text-sm outline-none">
+              <option value="4" ${this.rounds === 4 ? 'selected' : ''}>4 Rondas</option>
+              <option value="6" ${this.rounds === 6 ? 'selected' : ''}>6 Rondas (Recomendado)</option>
+              <option value="10" ${this.rounds === 10 ? 'selected' : ''}>10 Rondas</option>
+            </select>
+          </div>
+        </div>
+      `;
+    } else if (mod === 'BOMB_SYLLABLE') {
+      container.innerHTML = `
+        <div class="space-y-4 bg-gradient-to-br from-red-500/25 via-orange-600/25 to-amber-500/25 border-2 border-orange-300/70 rounded-3xl p-4 sm:p-5">
+          <div class="border-b border-white/15 pb-3">
+            <h4 class="font-display font-bold text-lg text-white flex items-center gap-2"><span>💣</span> Configuración de ¡Bomba de Sílabas!</h4>
+            <p class="text-xs text-orange-100">Escribe rápido una palabra en español que contenga las letras mostradas (sin repetir) antes de que explote la bomba.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-extrabold text-yellow-200 mb-1">🔥 Dificultad de Sílabas:</label>
+              <select id="setup-bomb-diff" onchange="app.partyB.bombDifficulty = this.value" class="w-full bg-indigo-950 border-2 border-white/25 rounded-xl px-3 py-2 text-white font-bold text-sm outline-none">
+                <option value="EASY" ${this.bombDifficulty === 'EASY' ? 'selected' : ''}>🌱 Fácil (2 letras: CA, MA, SOL...)</option>
+                <option value="NORMAL" ${this.bombDifficulty === 'NORMAL' ? 'selected' : ''}>⚡ Normal (2 y 3 letras: MAR, TRA...)</option>
+                <option value="HARD" ${this.bombDifficulty === 'HARD' ? 'selected' : ''}>🔥 Difícil (CIO, BRI, GUE, ZAN...)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-extrabold text-yellow-200 mb-1">❤️ Vidas por Jugador:</label>
+              <select id="setup-bomb-lives" onchange="app.partyB.bombLives = parseInt(this.value)||3" class="w-full bg-indigo-950 border-2 border-white/25 rounded-xl px-3 py-2 text-white font-bold text-sm outline-none">
+                <option value="2" ${this.bombLives === 2 ? 'selected' : ''}>2 Vidas (Rápido)</option>
+                <option value="3" ${this.bombLives === 3 ? 'selected' : ''}>3 Vidas (Recomendado)</option>
+                <option value="4" ${this.bombLives === 4 ? 'selected' : ''}>4 Vidas (Extendido)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+  }
+
+  setTheme(t, mod) {
+    sounds.playClick();
+    this.theme = t;
+    this.renderSetupUI(mod);
+  }
+
+  setHiveSubMode(sub) {
+    sounds.playClick();
+    this.hiveSubMode = sub;
+    this.renderSetupUI('HIVE_MIND');
+  }
+
+  // =========================================================================
+  // 4. 🎭 ¡MENTIROSO CREATIVO! (LIAR / Fibbage) — HOST (TV)
+  // =========================================================================
+
+  startLiarMatch() {
+    this.stopAllTimers();
+    this.rounds = parseInt(document.getElementById('setup-partyb-rounds')?.value || this.rounds) || 6;
+    this.matchToken = `liar_${this.app.matchId || this.app.roomPin}_${Date.now()}`;
+    this.deck = shuffleList(filterBankByTheme(LIAR_FACTS, this.theme));
+    this.roundIndex = 0;
+    this.startLiarRound(0);
+  }
+
+  startLiarRound(idx) {
+    this.stopAllTimers();
+    if (idx >= this.rounds) {
+      this.app.showFinalPodium();
+      return;
+    }
+    this.roundIndex = idx;
+    this.liarFact = this.deck[idx % this.deck.length] || LIAR_FACTS[0];
+    this.liarLies = {};
+    this.liarChoices = [];
+    this.liarVotes = {};
+    this.timeLeft = 45;
+    this.app.roomStatus = 'LIAR_WRITE';
+    this.app.switchView('view-host-party');
+    sounds.playGo();
+
+    this.renderHostLiarWrite();
+    roomSync.createOrUpdateRoom(this.app.roomPin, {
+      status: 'LIAR_WRITE',
+      module: 'LIAR',
+      partyToken: `${this.matchToken}_r${idx}`,
+      liarRound: idx + 1,
+      liarTotalRounds: this.rounds,
+      liarPrompt: this.liarFact.prompt,
+      liarTruthNorm: normalizeStopWord(this.liarFact.answer)
+    });
+
+    this.timer = setInterval(() => {
+      this.timeLeft--;
+      const el = document.getElementById('host-liar-timer');
+      if (el) el.innerText = `${Math.max(0, this.timeLeft)}s`;
+      if (this.timeLeft <= 0) this.startLiarVoting();
+    }, 1000);
+  }
+
+  renderHostLiarWrite() {
+    const root = document.getElementById('host-party-root');
+    if (!root) return;
+    const players = Object.entries(this.app.players || {});
+    const done = Object.keys(this.liarLies).length;
+
+    root.innerHTML = `
+      <div class="flex flex-col gap-4 flex-1">
+        <div class="glass-card rounded-3xl px-5 py-3 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <span class="bg-gradient-to-r from-amber-500 to-rose-500 px-3.5 py-1.5 rounded-2xl font-display font-bold text-white">🎭 MENTIROSO CREATIVO</span>
+            <span class="bg-yellow-300 text-slate-950 px-3 py-1 rounded-xl font-black text-xs">Ronda ${this.roundIndex + 1}/${this.rounds}</span>
+          </div>
+          <div id="host-liar-timer" class="w-14 h-14 rounded-full border-4 border-yellow-300 bg-indigo-950 flex items-center justify-center font-display font-bold text-lg text-white">${this.timeLeft}s</div>
+        </div>
+
+        <div class="glass-card rounded-3xl p-6 sm:p-10 text-center space-y-3">
+          <span class="text-xs uppercase tracking-widest font-black text-amber-300">Inventa una mentira creíble en tu celular para llenar el espacio:</span>
+          <h3 class="font-display font-bold text-2xl sm:text-4xl text-white leading-snug max-w-3xl mx-auto">
+            ${this.app.escapeHtml(this.liarFact.prompt)}
+          </h3>
+        </div>
+
+        <div class="glass-card rounded-3xl p-5 flex-1 flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black text-cyan-200">✍️ Mentiras enviadas: ${done} / ${players.length}</span>
+            <button type="button" onclick="app.partyB.startLiarVoting()" class="btn-3d px-4 py-2 bg-yellow-300 text-slate-950 font-black text-xs rounded-xl">
+              🗳️ Pasar a Votación Ahora ➡️
+            </button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 content-start">
+            ${players.map(([pid, p]) => {
+              const ok = Boolean(this.liarLies[pid]);
+              return `<div class="border-2 ${ok ? 'bg-emerald-500/25 border-emerald-300' : 'bg-white/10 border-white/20'} rounded-2xl p-3 flex items-center justify-between text-white text-xs font-bold"><span class="truncate">${p.avatar || '🐑'} ${this.app.escapeHtml(p.name)}</span><span>${ok ? '✅' : '✍️'}</span></div>`;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  startLiarVoting() {
+    this.stopAllTimers();
+    this.app.roomStatus = 'LIAR_VOTE';
+    this.liarVotes = {};
+    this.liarChoices = buildLiarChoices({ fact: this.liarFact, liesByPlayer: this.liarLies });
+    this.timeLeft = 25;
+    sounds.playGo();
+
+    this.renderHostLiarVote();
+    roomSync.createOrUpdateRoom(this.app.roomPin, {
+      status: 'LIAR_VOTE',
+      module: 'LIAR',
+      partyToken: `${this.matchToken}_r${this.roundIndex}`,
+      liarPrompt: this.liarFact.prompt,
+      liarChoices: this.liarChoices.map(c => ({ id: c.id, text: c.text, authorIds: c.authorIds }))
+    });
+
+    this.timer = setInterval(() => {
+      this.timeLeft--;
+      const el = document.getElementById('host-liar-timer');
+      if (el) el.innerText = `${Math.max(0, this.timeLeft)}s`;
+      if (this.timeLeft <= 0) this.revealLiarRound();
+    }, 1000);
+  }
+
+  renderHostLiarVote() {
+    const root = document.getElementById('host-party-root');
+    if (!root) return;
+    const totalPlayers = Object.keys(this.app.players).length;
+    const votesCount = Object.keys(this.liarVotes).length;
+
+    root.innerHTML = `
+      <div class="flex flex-col gap-4 flex-1">
+        <div class="glass-card rounded-3xl px-5 py-3 flex items-center justify-between">
+          <span class="bg-gradient-to-r from-amber-400 to-rose-500 px-3.5 py-1.5 rounded-2xl font-display font-bold text-white">🗳️ ¡ENCUENTRA LA VERDAD!</span>
+          <div class="flex items-center gap-3">
+            <span class="text-xs font-black text-yellow-200">Votos: ${votesCount} / ${totalPlayers}</span>
+            <div id="host-liar-timer" class="w-12 h-12 rounded-full border-4 border-amber-300 bg-indigo-950 flex items-center justify-center font-bold text-white">${this.timeLeft}s</div>
+          </div>
+        </div>
+        <div class="glass-card rounded-3xl p-5 text-center">
+          <h3 class="font-display font-bold text-xl sm:text-3xl text-white">${this.app.escapeHtml(this.liarFact.prompt)}</h3>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1 content-start">
+          ${this.liarChoices.map((c, idx) => `
+            <div class="glass-card rounded-2xl p-4 border-2 border-cyan-300/40 flex items-center gap-3">
+              <span class="w-9 h-9 rounded-xl bg-amber-300 text-slate-950 font-black flex items-center justify-center shrink-0">${idx + 1}</span>
+              <span class="font-extrabold text-lg text-white">${this.app.escapeHtml(c.text)}</span>
+            </div>
+          `).join('')}
+        </div>
+        <button type="button" onclick="app.partyB.revealLiarRound()" class="btn-3d w-full py-3.5 bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-black rounded-2xl border-2 border-white">
+          🎭 REVELAR LA VERDAD Y LOS MENTIROSOS
+        </button>
+      </div>
+    `;
+  }
+
+  revealLiarRound() {
+    if (this.app.roomStatus === 'LIAR_RESULT') return;
+    this.stopAllTimers();
+    this.app.roomStatus = 'LIAR_RESULT';
+    sounds.playFanfare();
+    if (window.confetti) window.confetti({ particleCount: 95, spread: 70, origin: { y: 0.6 } });
+
+    const playerIds = Object.keys(this.app.players || {});
+    const res = evaluateLiarRound({
+      choices: this.liarChoices,
+      votesByPlayer: this.liarVotes,
+      playerIds
+    });
+
+    Object.entries(res.pointsByPlayer).forEach(([pid, pts]) => {
+      const p = this.app.players[pid];
+      if (!p) return;
+      p.score = (p.score || 0) + pts;
+      if (pts > 0) p.correctCount = (p.correctCount || 0) + 1;
+      else p.incorrectCount = (p.incorrectCount || 0) + 1;
+      p.lastPointsEarned = pts;
+      p.matchId = this.app.matchId || p.matchId;
+      p.statsVersion = (p.statsVersion || 0) + 1;
+      roomSync.registerPlayer(this.app.roomPin, pid, p);
+    });
+
+    const isLast = this.roundIndex + 1 >= this.rounds;
+    const root = document.getElementById('host-party-root');
+    if (root) {
+      root.innerHTML = `
+        <div class="flex flex-col gap-4 flex-1">
+          <div class="glass-card rounded-3xl p-5 text-center border-emerald-300/70">
+            <div class="text-xs uppercase font-black text-emerald-300">✅ LA RESPUESTA VERDADERA ERA:</div>
+            <h3 class="font-display font-bold text-3xl sm:text-5xl text-yellow-300 mt-1">${this.app.escapeHtml(this.liarFact.answer)}</h3>
+            <p class="text-xs sm:text-sm text-indigo-100 mt-2 max-w-2xl mx-auto">${this.app.escapeHtml(this.liarFact.explanation)}</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1 content-start">
+            ${this.liarChoices.map(c => {
+              const voters = (res.votersByChoice[c.id] || []).map(vid => this.app.players[vid]?.name || 'Jugador');
+              const authors = c.authorIds.map(aid => this.app.players[aid]?.name || 'Jugador');
+              return `
+                <div class="rounded-2xl p-4 border-2 ${c.isTruth ? 'bg-emerald-500/30 border-emerald-300' : 'bg-white/10 border-white/25'} space-y-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-black text-lg text-white">${this.app.escapeHtml(c.text)}</span>
+                    <span class="text-[10px] font-black px-2.5 py-0.5 rounded-full ${c.isTruth ? 'bg-emerald-400 text-slate-950' : 'bg-rose-500 text-white'}">
+                      ${c.isTruth ? '✅ VERDAD (+500)' : `🎭 Mentira de ${this.app.escapeHtml(authors.join(', '))}`}
+                    </span>
+                  </div>
+                  <div class="text-xs text-yellow-200 font-bold">
+                    ${voters.length > 0 ? `${c.isTruth ? '🎯 Acertaron' : '😂 Cayeron'}: ${this.app.escapeHtml(voters.join(', '))}` : 'Nadie eligió esta opción'}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="flex flex-wrap items-center justify-end gap-3">
+            <button type="button" onclick="app.showLeaderboard()" class="btn-3d px-5 py-3 bg-white/20 text-white font-extrabold rounded-2xl border border-white/40">📊 Ver Posiciones</button>
+            <button type="button" onclick="app.partyB.nextRoundOrPodium()" class="btn-3d px-7 py-3 bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-black rounded-2xl border-2 border-white glow-gold">
+              ${isLast ? '🏆 Ver Gran Podio Final 👑' : `🎭 Siguiente Dato (${this.roundIndex + 2}/${this.rounds}) ➡️`}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    roomSync.createOrUpdateRoom(this.app.roomPin, {
+      status: 'LIAR_RESULT',
+      module: 'LIAR',
+      partyToken: `${this.matchToken}_r${this.roundIndex}`,
+      liarAnswer: this.liarFact.answer,
+      liarPointsByPlayer: res.pointsByPlayer,
+      liarFooledCounts: res.fooledCounts,
+      leaderboard: this.app.getSortedLeaderboard()
+    });
+  }
+
+  // =========================================================================
+  // 5. 🧠 ¡MENTE COLECTIVA! (Rebaño & Pista Única / Just One) — HOST (TV)
+  // =========================================================================
+
+  startHiveMindMatch() {
+    this.stopAllTimers();
+    this.rounds = parseInt(document.getElementById('setup-partyb-rounds')?.value || this.rounds) || 8;
+    this.matchToken = `hive_${this.app.matchId || this.app.roomPin}_${Date.now()}`;
+    const bank = this.hiveSubMode === 'JUST_ONE' ? HIVE_JUST_ONE_WORDS : HIVE_HERD_QUESTIONS;
+    this.deck = shuffleList(filterBankByTheme(bank, this.theme));
+    this.roundIndex = 0;
+    this.startHiveRound(0);
+  }
+
+  startHiveRound(idx) {
+    this.stopAllTimers();
+    if (idx >= this.rounds) {
+      this.app.showFinalPodium();
+      return;
+    }
+    this.roundIndex = idx;
+    this.hiveItem = this.deck[idx % this.deck.length];
+    this.hiveSubs = {};
+    this.hiveCluesResult = null;
+    this.timeLeft = 25;
+    this.app.switchView('view-host-party');
+    sounds.playGo();
+
+    if (this.hiveSubMode === 'HERD') {
+      this.app.roomStatus = 'HIVE_HERD_PLAY';
+      this.renderHostHerdPlay();
+      roomSync.createOrUpdateRoom(this.app.roomPin, {
+        status: 'HIVE_HERD_PLAY',
+        module: 'HIVE_MIND',
+        partyToken: `${this.matchToken}_r${idx}`,
+        hiveRound: idx + 1,
+        hiveTotalRounds: this.rounds,
+        hivePrompt: this.hiveItem.prompt
+      });
+      this.timer = setInterval(() => {
+        this.timeLeft--;
+        const tEl = document.getElementById('host-hive-timer');
+        if (tEl) tEl.innerText = `${Math.max(0, this.timeLeft)}s`;
+        if (this.timeLeft <= 0) this.revealHerdRound();
+      }, 1000);
+    } else {
+      const ids = Object.keys(this.app.players || {});
+      this.hiveGuesserId = ids.length > 0 ? ids[idx % ids.length] : null;
+      this.app.roomStatus = 'HIVE_J1_CLUES';
+      this.renderHostJustOneClues();
+      roomSync.createOrUpdateRoom(this.app.roomPin, {
+        status: 'HIVE_J1_CLUES',
+        module: 'HIVE_MIND',
+        partyToken: `${this.matchToken}_r${idx}`,
+        hiveRound: idx + 1,
+        hiveTotalRounds: this.rounds,
+        hiveGuesserId: this.hiveGuesserId,
+        hiveGuesserName: this.app.players[this.hiveGuesserId]?.name || 'Adivinador',
+        hiveSecretWord: this.hiveItem.word
+      });
+      this.timer = setInterval(() => {
+        this.timeLeft--;
+        const tEl = document.getElementById('host-hive-timer');
+        if (tEl) tEl.innerText = `${Math.max(0, this.timeLeft)}s`;
+        if (this.timeLeft <= 0) this.revealJustOneCluesToGuesser();
+      }, 1000);
+    }
+  }
+
+  renderHostHerdPlay() {
+    const root = document.getElementById('host-party-root');
+    if (!root) return;
+    const total = Object.keys(this.app.players).length;
+    const done = Object.keys(this.hiveSubs).length;
+
+    root.innerHTML = `
+      <div class="flex flex-col gap-4 flex-1">
+        <div class="glass-card rounded-3xl px-5 py-3 flex items-center justify-between">
+          <span class="bg-gradient-to-r from-emerald-500 to-teal-600 px-3.5 py-1.5 rounded-2xl font-display font-bold text-white">🐑 REBAÑO • Ronda ${this.roundIndex + 1}/${this.rounds}</span>
+          <div class="flex items-center gap-3">
+            <span class="text-xs font-black text-yellow-200">Respuestas: ${done}/${total}</span>
+            <div id="host-hive-timer" class="w-14 h-14 rounded-full border-4 border-emerald-300 bg-indigo-950 flex items-center justify-center font-bold text-white">${this.timeLeft}s</div>
+          </div>
+        </div>
+        <div class="glass-card rounded-3xl p-8 flex-1 flex flex-col items-center justify-center text-center gap-4">
+          <div class="text-6xl">🐑🧠</div>
+          <span class="text-xs uppercase tracking-widest font-black text-emerald-300">Escribe lo que creas que responderá LA MAYORÍA:</span>
+          <h3 class="font-display font-bold text-3xl sm:text-5xl text-white max-w-3xl">${this.app.escapeHtml(this.hiveItem.prompt)}</h3>
+          <button type="button" onclick="app.partyB.revealHerdRound()" class="btn-3d mt-4 px-6 py-3 bg-yellow-300 text-slate-950 font-black text-sm rounded-2xl border-2 border-white">
+            📊 Revelar Respuestas del Rebaño
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  revealHerdRound() {
+    if (this.app.roomStatus === 'HIVE_RESULT') return;
+    this.stopAllTimers();
+    this.app.roomStatus = 'HIVE_RESULT';
+    sounds.playFanfare();
+
+    const playerIds = Object.keys(this.app.players || {});
+    const res = evaluateHerdRound(this.hiveSubs, playerIds);
+
+    Object.entries(res.pointsByPlayer).forEach(([pid, pts]) => {
+      const p = this.app.players[pid];
+      if (!p) return;
+      p.score = (p.score || 0) + pts;
+      if (pts > 0) p.correctCount = (p.correctCount || 0) + 1;
+      else p.incorrectCount = (p.incorrectCount || 0) + 1;
+      p.lastPointsEarned = pts;
+      p.statsVersion = (p.statsVersion || 0) + 1;
+      roomSync.registerPlayer(this.app.roomPin, pid, p);
+    });
+
+    const isLast = this.roundIndex + 1 >= this.rounds;
+    const root = document.getElementById('host-party-root');
+    if (root) {
+      root.innerHTML = `
+        <div class="flex flex-col gap-4 flex-1">
+          <div class="glass-card rounded-3xl p-5 text-center">
+            <h3 class="font-display font-bold text-2xl sm:text-3xl text-yellow-300">${this.app.escapeHtml(this.hiveItem.prompt)}</h3>
+            <p class="text-sm font-bold text-emerald-200 mt-1">${res.hasMajority ? `🐑 ¡Mayoría ganadora (+300 pts) con ${res.maxCount} coincidencias!` : '😅 ¡Todos pensaron distinto! Nadie coincidió esta ronda.'}</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 flex-1 content-start">
+            ${res.groups.map(g => {
+              const isWin = res.hasMajority && g.playerIds.length === res.maxCount;
+              const names = g.playerIds.map(id => `${this.app.players[id]?.avatar || '🐑'} ${this.app.players[id]?.name || ''}`).join(', ');
+              return `
+                <div class="rounded-3xl p-4 border-2 ${isWin ? 'bg-emerald-500/35 border-yellow-300 shadow-xl' : 'bg-white/10 border-white/20'} space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="font-display font-bold text-2xl text-white">${this.app.escapeHtml(g.displayWord)}</span>
+                    <span class="text-xs font-black px-2.5 py-0.5 rounded-full ${isWin ? 'bg-yellow-300 text-slate-950' : 'bg-white/20 text-white'}">×${g.playerIds.length} ${isWin ? '+300' : ''}</span>
+                  </div>
+                  <div class="text-xs text-indigo-100">${this.app.escapeHtml(names)}</div>
+                </div>
+              `;
+            }).join('') || '<div class="text-center text-indigo-200 col-span-full">Sin respuestas</div>'}
+          </div>
+          <div class="flex justify-end gap-3">
+            <button type="button" onclick="app.showLeaderboard()" class="btn-3d px-5 py-3 bg-white/20 text-white font-extrabold rounded-2xl border border-white/40">📊 Posiciones</button>
+            <button type="button" onclick="app.partyB.nextRoundOrPodium()" class="btn-3d px-7 py-3 bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-black rounded-2xl border-2 border-white">
+              ${isLast ? '🏆 Gran Podio Final 👑' : `🐑 Siguiente (${this.roundIndex + 2}/${this.rounds}) ➡️`}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    roomSync.createOrUpdateRoom(this.app.roomPin, {
+      status: 'HIVE_RESULT',
+      module: 'HIVE_MIND',
+      partyToken: `${this.matchToken}_r${this.roundIndex}`,
+      hivePointsByPlayer: res.pointsByPlayer,
+      hiveHeadline: res.hasMajority ? '🐑 ¡Pensaste igual que el Rebaño!' : '😅 ¡Sin mayoría esta ronda!',
+      leaderboard: this.app.getSortedLeaderboard()
+    });
+  }
+
+  renderHostJustOneClues() {
+    const root = document.getElementById('host-party-root');
+    if (!root) return;
+    const guesser = this.app.players[this.hiveGuesserId] || { name: 'Adivinador', avatar: '✨' };
+    const writersTotal = Math.max(0, Object.keys(this.app.players).length - 1);
+    const done = Object.keys(this.hiveSubs).length;
+
+    root.innerHTML = `
+      <div class="flex flex-col gap-4 flex-1">
+        <div class="glass-card rounded-3xl px-5 py-3 flex items-center justify-between">
+          <span class="bg-gradient-to-r from-cyan-500 to-indigo-600 px-3.5 py-1.5 rounded-2xl font-display font-bold text-white">✨ PISTA ÚNICA (Just One) • ${this.roundIndex + 1}/${this.rounds}</span>
+          <div id="host-hive-timer" class="w-14 h-14 rounded-full border-4 border-cyan-300 bg-indigo-950 flex items-center justify-center font-bold text-white">${this.timeLeft}s</div>
+        </div>
+        <div class="glass-card rounded-3xl p-8 flex-1 flex flex-col items-center justify-center text-center gap-4">
+          <div class="text-6xl">${guesser.avatar || '✨'}</div>
+          <h3 class="font-display font-bold text-3xl sm:text-4xl text-yellow-300">${this.app.escapeHtml(guesser.name)} va a adivinar</h3>
+          <p class="text-sm sm:text-base text-indigo-100 max-w-xl">
+            Los demás ya ven la palabra secreta en su celular y están escribiendo <strong>1 sola pista</strong>. ¡Cuidado: si dos personas repiten la misma pista, se borran automáticamente!
+          </p>
+          <div class="text-sm font-black text-cyan-200">Pistas listas: ${done} / ${writersTotal}</div>
+          <button type="button" onclick="app.partyB.revealJustOneCluesToGuesser()" class="btn-3d px-6 py-3 bg-yellow-300 text-slate-950 font-black rounded-2xl border-2 border-white">
+            ✨ Mostrar Pistas Sobrevivientes a ${this.app.escapeHtml(guesser.name)}
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  revealJustOneCluesToGuesser() {
+    this.stopAllTimers();
+    this.app.roomStatus = 'HIVE_J1_GUESS';
+    const filtered = filterJustOneClues(this.hiveSubs, this.hiveItem.word);
+    this.hiveCluesResult = filtered;
+    const guesser = this.app.players[this.hiveGuesserId] || { name: 'Adivinador', avatar: '✨' };
+    sounds.playGo();
+
+    const root = document.getElementById('host-party-root');
+    if (root) {
+      root.innerHTML = `
+        <div class="flex flex-col gap-4 flex-1">
+          <div class="glass-card rounded-3xl p-5 text-center">
+            <h3 class="font-display font-bold text-2xl sm:text-3xl text-yellow-300">✨ Pistas para ${this.app.escapeHtml(guesser.name)}</h3>
+            <p class="text-xs text-indigo-200 mt-1">${filtered.cancelled.length} pista(s) repetida(s) o prohibida(s) fueron eliminadas.</p>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-3 flex-1 content-center">
+            ${filtered.surviving.map(c => `
+              <div class="bg-gradient-to-br from-emerald-400 to-cyan-400 text-slate-950 font-display font-bold text-3xl sm:text-4xl px-6 py-4 rounded-3xl border-4 border-white shadow-2xl">
+                ${this.app.escapeHtml(c.text)}
+              </div>
+            `).join('') || '<div class="text-xl font-black text-rose-300">😱 ¡TODAS LAS PISTAS SE CANCELARON POR REPETIDAS!</div>'}
+          </div>
+          ${filtered.cancelled.length > 0 ? `
+            <div class="glass-card rounded-2xl p-3 text-center text-xs text-rose-200">
+              ❌ Canceladas: ${filtered.cancelled.map(c => `<span class="line-through mx-1">${this.app.escapeHtml(c.text)}</span>`).join(' ')}
+            </div>
+          ` : ''}
+          <div class="text-center">
+            <button type="button" onclick="app.partyB.finishJustOneRound('')" class="btn-3d px-6 py-3 bg-white/15 text-white font-bold text-xs rounded-xl border border-white/30">
+              ⏭️ Revelar Palabra Secreta
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    roomSync.createOrUpdateRoom(this.app.roomPin, {
+      status: 'HIVE_J1_GUESS',
+      module: 'HIVE_MIND',
+      partyToken: `${this.matchToken}_r${this.roundIndex}`,
+      hiveGuesserId: this.hiveGuesserId,
+      hiveGuesserName: guesser.name,
+      hiveSurvivingClues: filtered.surviving.map(c => c.text)
+    });
+  }
+
+  finishJustOneRound(guessText) {
+    if (this.app.roomStatus === 'HIVE_RESULT') return;
+    this.stopAllTimers();
+    this.app.roomStatus = 'HIVE_RESULT';
+
+    const hit = Boolean(guessText && isWordMatch(guessText, this.hiveItem.word));
+    if (hit) {
+      sounds.playFanfare();
+      if (window.confetti) window.confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+    } else {
+      sounds.playWrong();
+    }
+
+    const ptsByPlayer = {};
+    Object.entries(this.app.players || {}).forEach(([pid, p]) => {
+      const earned = hit ? (pid === this.hiveGuesserId ? 400 : 200) : 0;
+      ptsByPlayer[pid] = earned;
+      p.score = (p.score || 0) + earned;
+      if (earned > 0) p.correctCount = (p.correctCount || 0) + 1;
+      else p.incorrectCount = (p.incorrectCount || 0) + 1;
+      p.statsVersion = (p.statsVersion || 0) + 1;
+      roomSync.registerPlayer(this.app.roomPin, pid, p);
+    });
+
+    const isLast = this.roundIndex + 1 >= this.rounds;
+    const root = document.getElementById('host-party-root');
+    if (root) {
+      root.innerHTML = `
+        <div class="glass-card rounded-3xl p-8 flex-1 flex flex-col items-center justify-center text-center gap-4">
+          <div class="text-6xl">${hit ? '🎉' : '😅'}</div>
+          <h3 class="font-display font-bold text-3xl sm:text-4xl text-yellow-300">${hit ? '¡PALABRA ADIVINADA EN EQUIPO!' : '¡CASI! NO LOGRÓ ADIVINARLA'}</h3>
+          <div class="bg-white/15 border-2 border-emerald-300/70 rounded-2xl px-6 py-4">
+            <div class="text-xs font-bold text-emerald-200 uppercase">La palabra secreta era:</div>
+            <div class="font-display font-bold text-4xl text-white mt-1">${this.app.escapeHtml(this.hiveItem.word)}</div>
+            ${guessText ? `<div class="text-xs text-yellow-200 mt-1">Respuesta dada: "${this.app.escapeHtml(guessText)}"</div>` : ''}
+          </div>
+          <div class="flex gap-3 pt-2">
+            <button type="button" onclick="app.showLeaderboard()" class="btn-3d px-5 py-3 bg-white/20 text-white font-extrabold rounded-2xl border border-white/40">📊 Posiciones</button>
+            <button type="button" onclick="app.partyB.nextRoundOrPodium()" class="btn-3d px-7 py-3 bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-black rounded-2xl border-2 border-white">
+              ${isLast ? '🏆 Gran Podio Final 👑' : `✨ Siguiente Ronda (${this.roundIndex + 2}/${this.rounds}) ➡️`}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    roomSync.createOrUpdateRoom(this.app.roomPin, {
+      status: 'HIVE_RESULT',
+      module: 'HIVE_MIND',
+      partyToken: `${this.matchToken}_r${this.roundIndex}`,
+      hivePointsByPlayer: ptsByPlayer,
+      hiveHeadline: hit ? `🎉 ¡Adivinaron "${this.hiveItem.word}"!` : `La palabra era "${this.hiveItem.word}"`,
+      leaderboard: this.app.getSortedLeaderboard()
+    });
+  }
+
+  // =========================================================================
+  // 6. 🧭 ¡TERMÓMETRO MENTAL! (WAVELENGTH) — HOST (TV)
+  // =========================================================================
+
+  startWavelengthMatch() {
+    this.stopAllTimers();
+    this.rounds = parseInt(document.getElementById('setup-partyb-rounds')?.value || this.rounds) || 6;
+    this.matchToken = `wl_${this.app.matchId || this.app.roomPin}_${Date.now()}`;
+    this.deck = shuffleList(filterBankByTheme(WAVELENGTH_SPECTRUMS, this.theme));
+    this.roundIndex = 0;
+    this.startWavelengthRound(0);
+  }
+
+  startWavelengthRound(idx) {
+    this.stopAllTimers();
+    if (idx >= this.rounds) {
+      this.app.showFinalPodium();
+      return;
+    }
+    this.roundIndex = idx;
+    this.wlSpectrum = this.deck[idx % this.deck.length] || WAVELENGTH_SPECTRUMS[0];
+    const ids = Object.keys(this.app.players || {});
+    this.wlPsychicId = ids.length > 0 ? ids[idx % ids.length] : null;
+    this.wlTarget = 12 + Math.floor(Math.random() * 77); // 12..88 para que las zonas quepan en el arco
+    this.wlClue = '';
+    this.wlGuesses = {};
+
+    this.app.roomStatus = 'WL_CLUE';
+    this.app.switchView('view-host-party');
+    sounds.playGo();
+
+    const psychic = this.app.players[this.wlPsychicId] || { name: 'Psíquico', avatar: '🧭' };
+    const root = document.getElementById('host-party-root');
+    if (root) {
+      root.innerHTML = `
+        <div class="flex flex-col gap-4 flex-1">
+          <div class="glass-card rounded-3xl px-5 py-3 flex items-center justify-between">
+            <span class="bg-gradient-to-r from-cyan-500 to-violet-600 px-3.5 py-1.5 rounded-2xl font-display font-bold text-white">🧭 TERMÓMETRO MENTAL • ${idx + 1}/${this.rounds}</span>
+            <span class="bg-yellow-300 text-slate-950 font-black text-xs px-3 py-1 rounded-xl">🧠 Psíquico: ${this.app.escapeHtml(psychic.name)}</span>
+          </div>
+          <div class="glass-card rounded-3xl p-6 sm:p-8 flex-1 flex flex-col items-center justify-center text-center gap-5">
+            ${this.renderSpectrumSvg(null, [])}
+            <div class="flex items-center justify-between w-full max-w-2xl font-display font-bold text-lg sm:text-2xl gap-4">
+              <span class="bg-cyan-500/30 border-2 border-cyan-300 px-4 py-2 rounded-2xl text-cyan-100">⬅️ ${this.app.escapeHtml(this.wlSpectrum.left)}</span>
+              <span class="bg-rose-500/30 border-2 border-rose-300 px-4 py-2 rounded-2xl text-rose-100">${this.app.escapeHtml(this.wlSpectrum.right)} ➡️</span>
+            </div>
+            <p class="text-sm text-indigo-100"><strong>${psychic.avatar} ${this.app.escapeHtml(psychic.name)}</strong> está viendo el punto secreto en su celular y escribiendo su pista...</p>
+          </div>
+        </div>
+      `;
+    }
+
+    roomSync.createOrUpdateRoom(this.app.roomPin, {
+      status: 'WL_CLUE',
+      module: 'WAVELENGTH',
+      partyToken: `${this.matchToken}_r${idx}`,
+      wlRound: idx + 1,
+      wlTotalRounds: this.rounds,
+      wlPsychicId: this.wlPsychicId,
+      wlPsychicName: psychic.name,
+      wlLeft: this.wlSpectrum.left,
+      wlRight: this.wlSpectrum.right,
+      wlTarget: this.wlTarget
+    });
+  }
+
+  renderSpectrumSvg(targetPct = null, playerPins = []) {
+    // Arco semicircular SVG 0..100 (de 180° a 0°)
+    const cx = 200;
+    const cy = 195;
+    const r = 160;
+
+    const polar = (pct, radius = r) => {
+      const deg = 180 - (Math.max(0, Math.min(100, pct)) * 1.8);
+      const rad = (deg * Math.PI) / 180;
+      return [cx + radius * Math.cos(rad), cy - radius * Math.sin(rad)];
+    };
+
+    const wedge = (p1, p2, fill) => {
+      const a = Math.max(0, Math.min(100, p1));
+      const b = Math.max(0, Math.min(100, p2));
+      if (b <= a) return '';
+      const [x1, y1] = polar(a);
+      const [x2, y2] = polar(b);
+      return `<path d="M ${cx} ${cy} L ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z" fill="${fill}" />`;
+    };
+
+    const zones = targetPct !== null
+      ? `
+        ${wedge(targetPct - 20, targetPct + 20, '#38BDF8')}
+        ${wedge(targetPct - 12, targetPct + 12, '#FB923C')}
+        ${wedge(targetPct - 5, targetPct + 5, '#FACC15')}
+      `
+      : '';
+
+    const needles = (playerPins || []).map(pin => {
+      const [nx, ny] = polar(pin.guess, r + 6);
+      return `
+        <line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="${pin.color || '#FFFFFF'}" stroke-width="4" stroke-linecap="round" />
+        <circle cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" r="10" fill="${pin.color || '#FFFFFF'}" stroke="#0F172A" stroke-width="2" />
+      `;
+    }).join('');
+
+    return `
+      <svg viewBox="0 0 400 220" class="w-full max-w-md mx-auto drop-shadow-xl">
+        <path d="M 40 195 A 160 160 0 0 1 360 195 Z" fill="${targetPct !== null ? '#1E1B4B' : 'url(#wlGrad)'}" stroke="rgba(255,255,255,0.5)" stroke-width="4" />
+        <defs>
+          <linearGradient id="wlGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#06B6D4" />
+            <stop offset="50%" stop-color="#8B5CF6" />
+            <stop offset="100%" stop-color="#F43F5E" />
+          </linearGradient>
+        </defs>
+        ${zones}
+        ${needles}
+        <circle cx="${cx}" cy="${cy}" r="14" fill="#FDE047" stroke="#0F172A" stroke-width="3" />
+      </svg>
+    `;
+  }
+
+  startWavelengthGuessPhase(clue) {
+    if (this.app.roomStatus !== 'WL_CLUE') return;
+    this.wlClue = clue;
+    this.wlGuesses = {};
+    this.app.roomStatus = 'WL_GUESS';
+    this.timeLeft = 25;
+    sounds.playGo();
+
+    this.renderHostWavelengthGuess();
+    roomSync.createOrUpdateRoom(this.app.roomPin, {
+      status: 'WL_GUESS',
+      module: 'WAVELENGTH',
+      partyToken: `${this.matchToken}_r${this.roundIndex}`,
+      wlPsychicId: this.wlPsychicId,
+      wlClue: this.wlClue,
+      wlLeft: this.wlSpectrum.left,
+      wlRight: this.wlSpectrum.right
+    });
+
+    this.timer = setInterval(() => {
+      this.timeLeft--;
+      const tEl = document.getElementById('host-wl-timer');
+      if (tEl) tEl.innerText = `${Math.max(0, this.timeLeft)}s`;
+      if (this.timeLeft <= 0) this.revealWavelengthRound();
+    }, 1000);
+  }
+
+  renderHostWavelengthGuess() {
+    const root = document.getElementById('host-party-root');
+    if (!root) return;
+    const guessersTotal = Math.max(0, Object.keys(this.app.players).length - 1);
+    const done = Object.keys(this.wlGuesses).length;
+
+    root.innerHTML = `
+      <div class="flex flex-col gap-4 flex-1">
+        <div class="glass-card rounded-3xl px-5 py-3 flex items-center justify-between">
+          <span class="bg-gradient-to-r from-cyan-500 to-violet-600 px-3.5 py-1.5 rounded-2xl font-display font-bold text-white">🧭 ¡AJUSTEN SU DIAL EN EL CELULAR!</span>
+          <div class="flex items-center gap-3">
+            <span class="text-xs font-black text-yellow-200">Listos: ${done}/${guessersTotal}</span>
+            <div id="host-wl-timer" class="w-12 h-12 rounded-full border-4 border-cyan-300 bg-indigo-950 flex items-center justify-center font-bold text-white">${this.timeLeft}s</div>
+          </div>
+        </div>
+        <div class="glass-card rounded-3xl p-6 flex-1 flex flex-col items-center justify-center text-center gap-4">
+          <div class="text-xs uppercase font-black text-yellow-200">Pista del Psíquico:</div>
+          <div class="font-display font-bold text-3xl sm:text-5xl text-yellow-300 bg-white/15 border-2 border-yellow-300 px-6 py-3 rounded-3xl">"${this.app.escapeHtml(this.wlClue)}"</div>
+          ${this.renderSpectrumSvg(null, [])}
+          <div class="flex items-center justify-between w-full max-w-2xl font-bold text-base sm:text-xl">
+            <span class="text-cyan-200">⬅️ ${this.app.escapeHtml(this.wlSpectrum.left)}</span>
+            <span class="text-rose-200">${this.app.escapeHtml(this.wlSpectrum.right)} ➡️</span>
+          </div>
+          <button type="button" onclick="app.partyB.revealWavelengthRound()" class="btn-3d px-6 py-3 bg-emerald-400 text-slate-950 font-black rounded-2xl border-2 border-white">
+            🎯 Abrir Cortina y Revelar Punto Secreto
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  revealWavelengthRound() {
+    if (this.app.roomStatus === 'WL_RESULT') return;
+    this.stopAllTimers();
+    this.app.roomStatus = 'WL_RESULT';
+    sounds.playFanfare();
+    if (window.confetti) window.confetti({ particleCount: 95, spread: 70, origin: { y: 0.6 } });
+
+    const playerIds = Object.keys(this.app.players || {});
+    const res = evaluateWavelengthRound({
+      target: this.wlTarget,
+      guessesByPlayer: this.wlGuesses,
+      psychicId: this.wlPsychicId,
+      playerIds
+    });
+
+    const pinColors = ['#34D399', '#F472B6', '#38BDF8', '#FBBF24', '#A78BFA', '#FB7185'];
+    const pins = [];
+    let cIdx = 0;
+
+    Object.entries(res.resultsByPlayer).forEach(([pid, r]) => {
+      const p = this.app.players[pid];
+      if (!p) return;
+      p.score = (p.score || 0) + (r.points || 0);
+      if (r.points > 0) p.correctCount = (p.correctCount || 0) + 1;
+      else p.incorrectCount = (p.incorrectCount || 0) + 1;
+      p.lastPointsEarned = r.points || 0;
+      p.statsVersion = (p.statsVersion || 0) + 1;
+      roomSync.registerPlayer(this.app.roomPin, pid, p);
+      if (!r.isPsychic && r.guess !== null) {
+        pins.push({ guess: r.guess, color: pinColors[cIdx++ % pinColors.length] });
+      }
+    });
+
+    const isLast = this.roundIndex + 1 >= this.rounds;
+    const root = document.getElementById('host-party-root');
+    if (root) {
+      root.innerHTML = `
+        <div class="flex flex-col gap-4 flex-1">
+          <div class="glass-card rounded-3xl p-5 text-center space-y-2">
+            <div class="text-xs font-black uppercase text-yellow-200">Pista: "${this.app.escapeHtml(this.wlClue)}" • Punto Secreto: ${this.wlTarget}%</div>
+            ${this.renderSpectrumSvg(this.wlTarget, pins)}
+            <div class="flex items-center justify-between w-full max-w-xl mx-auto text-sm font-bold">
+              <span class="text-cyan-200">⬅️ ${this.app.escapeHtml(this.wlSpectrum.left)}</span>
+              <span class="text-rose-200">${this.app.escapeHtml(this.wlSpectrum.right)} ➡️</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            ${Object.entries(res.resultsByPlayer).map(([pid, r]) => {
+              const p = this.app.players[pid] || { name: 'Jugador', avatar: '🧭' };
+              return `
+                <div class="glass-card rounded-2xl p-3 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="font-extrabold text-sm text-white truncate">${p.avatar || '🧭'} ${this.app.escapeHtml(p.name)}</div>
+                    <div class="text-[11px] text-cyan-200">${r.label}${!r.isPsychic && r.guess !== null ? ` (${r.guess}%)` : ''}</div>
+                  </div>
+                  <span class="font-black text-base ${r.points > 0 ? 'text-emerald-300' : 'text-rose-300'}">+${r.points}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <div class="flex justify-end gap-3">
+            <button type="button" onclick="app.showLeaderboard()" class="btn-3d px-5 py-3 bg-white/20 text-white font-extrabold rounded-2xl border border-white/40">📊 Posiciones</button>
+            <button type="button" onclick="app.partyB.nextRoundOrPodium()" class="btn-3d px-7 py-3 bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-black rounded-2xl border-2 border-white">
+              ${isLast ? '🏆 Gran Podio Final 👑' : `🧭 Siguiente Escala (${this.roundIndex + 2}/${this.rounds}) ➡️`}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    roomSync.createOrUpdateRoom(this.app.roomPin, {
+      status: 'WL_RESULT',
+      module: 'WAVELENGTH',
+      partyToken: `${this.matchToken}_r${this.roundIndex}`,
+      wlTarget: this.wlTarget,
+      wlResultsByPlayer: res.resultsByPlayer,
+      leaderboard: this.app.getSortedLeaderboard()
+    });
+  }
+
+  // =========================================================================
+  // 7. 💣 ¡BOMBA DE SÍLABAS! (BombParty) — HOST (TV)
+  // =========================================================================
+
+  startBombSyllableMatch() {
+    this.stopAllTimers();
+    this.bombDifficulty = document.getElementById('setup-bomb-diff')?.value || this.bombDifficulty;
+    this.bombLives = parseInt(document.getElementById('setup-bomb-lives')?.value || this.bombLives) || 3;
+    this.matchToken = `bsyl_${this.app.matchId || this.app.roomPin}_${Date.now()}`;
+
+    const ids = shuffleList(Object.keys(this.app.players || {}));
+    if (ids.length === 0) {
+      alert('Conecta al menos 1 celular con el PIN para jugar ¡Bomba de Sílabas!.');
+      return;
+    }
+
+    this.bombPlayerOrder = ids;
+    this.bombLivesByPlayer = {};
+    ids.forEach(pid => { this.bombLivesByPlayer[pid] = this.bombLives; });
+    this.bombUsedSyllables = [];
+    this.bombUsedWords = new Set();
+    this.bombHistory = [];
+    this.bombTurnIdx = 0;
+
+    this.app.roomStatus = 'BOMB_SYL_PLAY';
+    this.app.switchView('view-host-party');
+    this.startNextBombTurn(true);
+  }
+
+  getBombAliveIds() {
+    return this.bombPlayerOrder.filter(pid => this.app.players[pid] && (this.bombLivesByPlayer[pid] || 0) > 0);
+  }
+
+  startNextBombTurn(newSyllable = true) {
+    this.stopAllTimers();
+    const alive = this.getBombAliveIds();
+    if (alive.length === 0 || (this.bombPlayerOrder.length > 1 && alive.length === 1)) {
+      const winnerId = alive[0];
+      if (winnerId && this.app.players[winnerId]) {
+        this.app.players[winnerId].score = (this.app.players[winnerId].score || 0) + 500;
+        this.app.players[winnerId].statsVersion = (this.app.players[winnerId].statsVersion || 0) + 1;
+        roomSync.registerPlayer(this.app.roomPin, winnerId, this.app.players[winnerId]);
+      }
+      this.app.showFinalPodium();
+      return;
+    }
+
+    const activeId = alive[this.bombTurnIdx % alive.length];
+    if (newSyllable) {
+      this.bombSyllable = pickRandomSyllable(this.bombDifficulty, this.bombUsedSyllables);
+      this.bombUsedSyllables.push(this.bombSyllable);
+      if (this.bombUsedSyllables.length > 40) this.bombUsedSyllables.shift();
+    }
+
+    this.bombFuseLeft = this.bombDifficulty === 'EASY' ? 12 : (this.bombDifficulty === 'HARD' ? 8 : 10);
+    this.renderHostBombSyllable(activeId);
+    this.syncBombSyllableState(activeId);
+
+    this.timer = setInterval(() => {
+      this.bombFuseLeft--;
+      sounds.playUrgentTick(this.bombFuseLeft <= 3);
+      const tEl = document.getElementById('host-bsyl-timer');
+      if (tEl) tEl.innerText = `${Math.max(0, this.bombFuseLeft)}s`;
+      if (this.bombFuseLeft <= 0) {
+        this.handleBombSyllableBoom(activeId);
+      }
+    }, 1000);
+  }
+
+  handleBombSyllableBoom(victimId) {
+    this.stopAllTimers();
+    sounds.playBombExplosion();
+    this.bombLivesByPlayer[victimId] = Math.max(0, (this.bombLivesByPlayer[victimId] || 1) - 1);
+    const vName = this.app.players[victimId]?.name || 'Jugador';
+    if (this.app.players[victimId]) {
+      this.app.players[victimId].incorrectCount = (this.app.players[victimId].incorrectCount || 0) + 1;
+    }
+    this.bombHistory.unshift(`💥 ¡BOOM! ${vName} perdió 1 vida (quedan ${this.bombLivesByPlayer[victimId]} ❤️)`);
+    if (this.bombHistory.length > 8) this.bombHistory.pop();
+
+    this.bombTurnIdx += 1;
+    this.renderHostBombSyllable(victimId, true);
+    setTimeout(() => {
+      if (this.app.roomStatus === 'BOMB_SYL_PLAY') {
+        this.startNextBombTurn(true);
+      }
+    }, 2200);
+  }
+
+  renderHostBombSyllable(activeId, exploded = false) {
+    const root = document.getElementById('host-party-root');
+    if (!root) return;
+    const activePlayer = this.app.players[activeId] || { name: 'Jugador', avatar: '💣' };
+
+    root.innerHTML = `
+      <div class="flex flex-col gap-4 flex-1">
+        <div class="glass-card rounded-3xl px-5 py-3 flex items-center justify-between">
+          <span class="bg-gradient-to-r from-red-500 to-orange-500 px-3.5 py-1.5 rounded-2xl font-display font-bold text-white">💣 BOMBA DE SÍLABAS</span>
+          <button type="button" onclick="app.showFinalPodium()" class="px-3.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs border border-white/25">
+            🏆 Terminar y Ver Podio
+          </button>
+        </div>
+
+        <div class="glass-card rounded-3xl p-6 sm:p-8 text-center flex flex-col items-center gap-4 ${exploded ? 'border-red-400 bg-red-900/50' : ''}">
+          <div class="text-sm font-black uppercase tracking-widest text-yellow-200">
+            ${exploded ? `💥 ¡EXPLOTÓ EN LAS MANOS DE ${this.app.escapeHtml(activePlayer.name).toUpperCase()}!` : `🎯 Turno de: ${activePlayer.avatar} ${this.app.escapeHtml(activePlayer.name)}`}
+          </div>
+          <div class="relative flex items-center justify-center">
+            <div class="w-40 h-40 sm:w-48 sm:h-48 rounded-full bg-gradient-to-br from-slate-900 via-red-950 to-orange-700 border-4 border-yellow-300 shadow-2xl flex flex-col items-center justify-center ${exploded ? 'animate-ping' : 'animate-pulse'}">
+              <div class="text-4xl">${exploded ? '💥' : '💣'}</div>
+              <div class="font-display font-bold text-5xl sm:text-6xl text-yellow-300 tracking-wider">${this.app.escapeHtml(this.bombSyllable)}</div>
+            </div>
+            <div id="host-bsyl-timer" class="absolute -right-4 -top-2 w-14 h-14 rounded-full bg-rose-600 border-4 border-white flex items-center justify-center font-black text-lg text-white shadow-xl">
+              ${this.bombFuseLeft}s
+            </div>
+          </div>
+          <p class="text-xs sm:text-sm text-indigo-100">¡Escribe en tu celular una palabra en español que contenga <strong>"${this.app.escapeHtml(this.bombSyllable)}"</strong>!</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 flex-1">
+          <div class="lg:col-span-2 glass-card rounded-3xl p-4 grid grid-cols-2 sm:grid-cols-3 gap-2.5 content-start">
+            ${this.bombPlayerOrder.map(pid => {
+              const p = this.app.players[pid];
+              if (!p) return '';
+              const lives = this.bombLivesByPlayer[pid] || 0;
+              const isTurn = pid === activeId && !exploded;
+              const hearts = lives > 0 ? '❤️'.repeat(lives) : '💀 Eliminado';
+              return `
+                <div class="rounded-2xl p-3 border-2 ${isTurn ? 'bg-amber-400/35 border-yellow-300 ring-2 ring-yellow-300 scale-[1.02]' : lives > 0 ? 'bg-white/10 border-white/20' : 'bg-black/30 border-white/10 opacity-45'} text-white">
+                  <div class="font-extrabold text-sm truncate">${p.avatar || '🐑'} ${this.app.escapeHtml(p.name)}</div>
+                  <div class="text-xs mt-1">${hearts}</div>
+                  <div class="text-[11px] text-cyan-300 font-black mt-0.5">${(p.score || 0).toLocaleString()} pts</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="glass-card rounded-3xl p-4 space-y-1.5">
+            <div class="text-xs uppercase font-black text-yellow-200 mb-1">📜 Palabras Usadas (${this.bombUsedWords.size}):</div>
+            ${this.bombHistory.map(h => `<div class="text-xs bg-white/10 rounded-xl px-3 py-1.5 text-white font-bold">${this.app.escapeHtml(h)}</div>`).join('') || '<div class="text-xs text-indigo-200/70 italic">Aún sin palabras...</div>'}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  syncBombSyllableState(activeId) {
+    roomSync.createOrUpdateRoom(this.app.roomPin, {
+      status: 'BOMB_SYL_PLAY',
+      module: 'BOMB_SYLLABLE',
+      partyToken: `${this.matchToken}_t${this.bombTurnIdx}_${this.bombSyllable}`,
+      bsylActiveId: activeId,
+      bsylActiveName: this.app.players[activeId]?.name || 'Jugador',
+      bsylSyllable: this.bombSyllable,
+      bsylLives: this.bombLivesByPlayer,
+      bsylUsedWords: Array.from(this.bombUsedWords).slice(-60),
+      leaderboard: this.app.getSortedLeaderboard()
+    });
+  }
+
+  // =========================================================================
+  // RECEPCIÓN DE EVENTOS EN HOST (LIAR / HIVE / WAVELENGTH / BOMB_SYLLABLE)
+  // =========================================================================
+
+  handleHostSubmission(playerId, data) {
+    if (!this.app.isHost || !data) return;
+
+    // 4. LIAR
+    if (data.gameType === 'LIAR') {
+      if (data.action === 'LIE' && this.app.roomStatus === 'LIAR_WRITE') {
+        this.liarLies[playerId] = String(data.lie || '').trim().slice(0, 50);
+        sounds.playClick();
+        this.renderHostLiarWrite();
+        if (Object.keys(this.liarLies).length >= Object.keys(this.app.players).length) {
+          this.startLiarVoting();
+        }
+      } else if (data.action === 'VOTE' && this.app.roomStatus === 'LIAR_VOTE') {
+        this.liarVotes[playerId] = data.choiceId;
+        sounds.playClick();
+        this.renderHostLiarVote();
+        if (Object.keys(this.liarVotes).length >= Object.keys(this.app.players).length) {
+          this.revealLiarRound();
+        }
+      }
+      return;
+    }
+
+    // 5. HIVE_MIND
+    if (data.gameType === 'HIVE_MIND') {
+      if (data.action === 'HERD_WORD' && this.app.roomStatus === 'HIVE_HERD_PLAY') {
+        this.hiveSubs[playerId] = String(data.word || '').trim().slice(0, 35);
+        sounds.playClick();
+        this.renderHostHerdPlay();
+        if (Object.keys(this.hiveSubs).length >= Object.keys(this.app.players).length) {
+          this.revealHerdRound();
+        }
+      } else if (data.action === 'J1_CLUE' && this.app.roomStatus === 'HIVE_J1_CLUES' && playerId !== this.hiveGuesserId) {
+        this.hiveSubs[playerId] = String(data.clue || '').trim().slice(0, 28);
+        sounds.playClick();
+        this.renderHostJustOneClues();
+        const writersTotal = Math.max(1, Object.keys(this.app.players).length - 1);
+        if (Object.keys(this.hiveSubs).length >= writersTotal) {
+          this.revealJustOneCluesToGuesser();
+        }
+      } else if (data.action === 'J1_GUESS' && this.app.roomStatus === 'HIVE_J1_GUESS' && playerId === this.hiveGuesserId) {
+        this.finishJustOneRound(String(data.guess || '').trim());
+      }
+      return;
+    }
+
+    // 6. WAVELENGTH
+    if (data.gameType === 'WAVELENGTH') {
+      if (data.action === 'CLUE' && this.app.roomStatus === 'WL_CLUE' && playerId === this.wlPsychicId) {
+        const clue = String(data.clue || '').trim().slice(0, 50);
+        if (clue) this.startWavelengthGuessPhase(clue);
+      } else if (data.action === 'GUESS' && this.app.roomStatus === 'WL_GUESS' && playerId !== this.wlPsychicId) {
+        this.wlGuesses[playerId] = Math.max(0, Math.min(100, parseInt(data.guess) || 50));
+        sounds.playClick();
+        this.renderHostWavelengthGuess();
+        const guessersTotal = Math.max(1, Object.keys(this.app.players).length - 1);
+        if (Object.keys(this.wlGuesses).length >= guessersTotal) {
+          this.revealWavelengthRound();
+        }
+      }
+      return;
+    }
+
+    // 7. BOMB_SYLLABLE
+    if (data.gameType === 'BOMB_SYLLABLE' && this.app.roomStatus === 'BOMB_SYL_PLAY') {
+      const alive = this.getBombAliveIds();
+      const activeId = alive[this.bombTurnIdx % Math.max(1, alive.length)];
+      if (playerId !== activeId) return;
+
+      const check = validateSyllableWord(data.word, this.bombSyllable, this.bombUsedWords);
+      if (!check.valid) return;
+
+      this.bombUsedWords.add(check.normalized);
+      const p = this.app.players[playerId];
+      if (p) {
+        p.score = (p.score || 0) + 100;
+        p.correctCount = (p.correctCount || 0) + 1;
+        p.statsVersion = (p.statsVersion || 0) + 1;
+        roomSync.registerPlayer(this.app.roomPin, playerId, p);
+      }
+      sounds.playCorrect();
+      this.bombHistory.unshift(`✅ ${p?.name || 'Jugador'}: "${data.word}" (+100)`);
+      if (this.bombHistory.length > 8) this.bombHistory.pop();
+
+      this.bombTurnIdx += 1;
+      this.startNextBombTurn(true);
+    }
+  }
+
+  nextRoundOrPodium() {
+    sounds.playClick();
+    if (this.app.activeModule === 'LIAR') this.startLiarRound(this.roundIndex + 1);
+    else if (this.app.activeModule === 'HIVE_MIND') this.startHiveRound(this.roundIndex + 1);
+    else if (this.app.activeModule === 'WAVELENGTH') this.startWavelengthRound(this.roundIndex + 1);
+    else if (this.app.activeModule === 'BOMB_SYLLABLE') this.app.showFinalPodium();
+  }
+
+  getLeaderboardLabels() {
+    const isLast = this.roundIndex + 1 >= this.rounds;
+    if (this.app.activeModule === 'LIAR') {
+      return {
+        title: `<span>🎭</span> POSICIONES MENTIROSO CREATIVO (${this.roundIndex + 1}/${this.rounds})`,
+        subtitle: '+500 por acertar la verdad • +150 por cada amigo engañado',
+        nextBtn: isLast ? '<span>🏆 Gran Podio Final</span> <span>👑</span>' : `<span>🎭 Siguiente Dato (${this.roundIndex + 2}/${this.rounds})</span> <span>➡️</span>`
+      };
+    }
+    if (this.app.activeModule === 'HIVE_MIND') {
+      return {
+        title: `<span>🧠</span> POSICIONES MENTE COLECTIVA (${this.roundIndex + 1}/${this.rounds})`,
+        subtitle: 'Conexión mental del grupo',
+        nextBtn: isLast ? '<span>🏆 Gran Podio Final</span> <span>👑</span>' : `<span>🧠 Siguiente Ronda (${this.roundIndex + 2}/${this.rounds})</span> <span>➡️</span>`
+      };
+    }
+    if (this.app.activeModule === 'WAVELENGTH') {
+      return {
+        title: `<span>🧭</span> POSICIONES TERMÓMETRO MENTAL (${this.roundIndex + 1}/${this.rounds})`,
+        subtitle: '¡Qué tan bien se leen la mente!',
+        nextBtn: isLast ? '<span>🏆 Gran Podio Final</span> <span>👑</span>' : `<span>🧭 Siguiente Escala (${this.roundIndex + 2}/${this.rounds})</span> <span>➡️</span>`
+      };
+    }
+    if (this.app.activeModule === 'BOMB_SYLLABLE') {
+      return {
+        title: '<span>💣</span> POSICIONES BOMBA DE SÍLABAS',
+        subtitle: 'Los sobrevivientes más rápidos con las palabras',
+        nextBtn: '<span>🏆 Gran Podio Final</span> <span>👑</span>'
+      };
+    }
+    return null;
+  }
+
+  // =========================================================================
+  // 📱 CELULAR DEL JUGADOR (LIAR / HIVE / WAVELENGTH / BOMB_SYLLABLE)
+  // =========================================================================
+
+  handlePlayerRoomUpdate(roomData) {
+    const st = roomData?.status;
+    if (!st) return false;
+    const handled = [
+      'LIAR_WRITE', 'LIAR_VOTE', 'LIAR_RESULT',
+      'HIVE_HERD_PLAY', 'HIVE_J1_CLUES', 'HIVE_J1_GUESS', 'HIVE_RESULT',
+      'WL_CLUE', 'WL_GUESS', 'WL_RESULT',
+      'BOMB_SYL_PLAY'
+    ];
+    if (!handled.includes(st)) return false;
+
+    this.app.switchView('view-player-party');
+    const root = document.getElementById('player-party-root');
+    if (!root) return true;
+
+    const myId = this.app.myPlayerId;
+    const renderKey = `${st}_${roomData.partyToken || ''}`;
+    if (this.playerRenderKey === renderKey) return true;
+    this.playerRenderKey = renderKey;
+    this.playerHasSubmitted = false;
+
+    // ---- 4. LIAR ----
+    if (st === 'LIAR_WRITE') {
+      this._liarTruthNorm = roomData.liarTruthNorm || '';
+      root.innerHTML = `
+        <form onsubmit="event.preventDefault(); app.partyB.submitLiarLie();" class="glass-card rounded-3xl p-5 flex-1 flex flex-col justify-between gap-4 text-center">
+          <div class="space-y-2">
+            <span class="inline-block text-xs font-black bg-amber-300 text-slate-950 px-3 py-1 rounded-full">🎭 Ronda ${roomData.liarRound}/${roomData.liarTotalRounds}</span>
+            <h3 class="font-display font-bold text-xl text-white leading-snug">${this.app.escapeHtml(roomData.liarPrompt || '')}</h3>
+            <p class="text-xs text-amber-200">Inventa una mentira que parezca 100% real para engañar a todos:</p>
+          </div>
+          <div class="space-y-2.5">
+            <input type="text" id="p-liar-input" required maxlength="45" placeholder="Tu mentira convincente..." class="w-full bg-white text-slate-900 font-black text-center text-lg px-4 py-3.5 rounded-2xl outline-none" />
+            <div id="p-liar-warn" class="text-xs font-bold text-rose-300 min-h-[16px]"></div>
+            <button type="submit" class="btn-3d w-full py-4 bg-gradient-to-r from-amber-300 to-orange-400 text-slate-950 font-black text-lg rounded-2xl border-2 border-white">
+              🎭 ENVIAR MENTIRA
+            </button>
+          </div>
+        </form>
+      `;
+      return true;
+    }
+
+    if (st === 'LIAR_VOTE') {
+      const choices = (roomData.liarChoices || []).filter(c => !(c.authorIds || []).includes(myId));
+      root.innerHTML = `
+        <div class="glass-card rounded-3xl p-5 flex-1 flex flex-col gap-3">
+          <div class="text-center">
+            <div class="text-xs font-black text-emerald-300 uppercase">🗳️ ¿Cuál es la VERDADERA?</div>
+            <h3 class="font-display font-bold text-lg text-white mt-1">${this.app.escapeHtml(roomData.liarPrompt || '')}</h3>
+          </div>
+          <div id="p-liar-vote-list" class="space-y-2.5 flex-1 overflow-y-auto">
+            ${choices.map(c => `
+              <button type="button" onclick="app.partyB.submitLiarVote('${c.id.replace(/'/g, "\\'")}')" class="btn-3d w-full py-3.5 px-4 bg-white/15 hover:bg-emerald-500/35 border-2 border-white/25 rounded-2xl text-white font-extrabold text-base text-center">
+                ${this.app.escapeHtml(c.text)}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      return true;
+    }
+
+    if (st === 'LIAR_RESULT') {
+      const pts = roomData.liarPointsByPlayer?.[myId] || 0;
+      const fooled = roomData.liarFooledCounts?.[myId] || 0;
+      if (pts > 0) sounds.playCorrect(); else sounds.playWrong();
+      root.innerHTML = `
+        <div class="glass-card rounded-3xl p-6 flex-1 flex flex-col items-center justify-center text-center gap-3">
+          <div class="text-6xl">${pts > 0 ? '🎭🏆' : '😂'}</div>
+          <div class="text-xs uppercase font-black text-emerald-200">La verdad era:</div>
+          <h3 class="font-display font-bold text-3xl text-yellow-300">${this.app.escapeHtml(roomData.liarAnswer || '')}</h3>
+          <div class="font-display font-bold text-3xl text-emerald-300">+${pts} puntos</div>
+          ${fooled > 0 ? `<div class="text-xs font-extrabold bg-rose-500/40 px-3 py-1 rounded-full text-white">😂 ¡Engañaste a ${fooled} ${fooled === 1 ? 'amigo' : 'amigos'}!</div>` : ''}
+        </div>
+      `;
+      return true;
+    }
+
+    // ---- 5. HIVE_MIND ----
+    if (st === 'HIVE_HERD_PLAY') {
+      root.innerHTML = `
+        <form onsubmit="event.preventDefault(); app.partyB.submitHerdWord();" class="glass-card rounded-3xl p-5 flex-1 flex flex-col justify-between gap-4 text-center">
+          <div class="space-y-2">
+            <span class="inline-block text-xs font-black bg-emerald-300 text-slate-950 px-3 py-1 rounded-full">🐑 Rebaño • ${roomData.hiveRound}/${roomData.hiveTotalRounds}</span>
+            <h3 class="font-display font-bold text-2xl text-white">${this.app.escapeHtml(roomData.hivePrompt || '')}</h3>
+            <p class="text-xs text-emerald-200">¡Piensa exactamente como la mayoría del grupo!</p>
+          </div>
+          <div class="space-y-3">
+            <input type="text" id="p-hive-input" required maxlength="35" placeholder="Tu respuesta..." class="w-full bg-white text-slate-900 font-black text-center text-xl px-4 py-4 rounded-2xl outline-none" />
+            <button type="submit" class="btn-3d w-full py-4 bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-black text-lg rounded-2xl border-2 border-white">
+              🐑 ENVIAR AL REBAÑO
+            </button>
+          </div>
+        </form>
+      `;
+      return true;
+    }
+
+    if (st === 'HIVE_J1_CLUES') {
+      if (roomData.hiveGuesserId === myId) {
+        root.innerHTML = `
+          <div class="glass-card rounded-3xl p-8 flex-1 flex flex-col items-center justify-center text-center gap-3">
+            <div class="text-6xl animate-bounce-slow">🙈</div>
+            <h3 class="font-display font-bold text-2xl text-yellow-300">¡Te toca adivinar!</h3>
+            <p class="text-sm text-indigo-100">Los demás están escribiendo pistas de 1 palabra para ti. ¡Prepárate!</p>
+          </div>
+        `;
+      } else {
+        root.innerHTML = `
+          <form onsubmit="event.preventDefault(); app.partyB.submitJ1Clue();" class="glass-card rounded-3xl p-5 flex-1 flex flex-col justify-between gap-4 text-center">
+            <div class="space-y-2">
+              <span class="inline-block text-xs font-black bg-cyan-300 text-slate-950 px-3 py-1 rounded-full">✨ Ayuda a ${this.app.escapeHtml(roomData.hiveGuesserName || '')}</span>
+              <div class="bg-white/15 border-2 border-yellow-300 rounded-2xl p-4">
+                <div class="text-xs text-yellow-200 font-bold">Palabra Secreta:</div>
+                <div class="font-display font-bold text-3xl text-white">${this.app.escapeHtml(roomData.hiveSecretWord || '')}</div>
+              </div>
+              <p class="text-xs text-indigo-100">Escribe <strong>1 sola palabra</strong> original (si otro escribe la misma, ¡se borran!).</p>
+            </div>
+            <div class="space-y-3">
+              <input type="text" id="p-hive-input" required maxlength="25" placeholder="1 palabra de pista..." class="w-full bg-white text-slate-900 font-black text-center text-xl px-4 py-4 rounded-2xl outline-none" />
+              <button type="submit" class="btn-3d w-full py-4 bg-gradient-to-r from-cyan-400 to-indigo-500 text-white font-black text-lg rounded-2xl border-2 border-white">
+                ✨ ENVIAR PISTA ÚNICA
+              </button>
+            </div>
+          </form>
+        `;
+      }
+      return true;
+    }
+
+    if (st === 'HIVE_J1_GUESS') {
+      if (roomData.hiveGuesserId === myId) {
+        const clues = roomData.hiveSurvivingClues || [];
+        root.innerHTML = `
+          <form onsubmit="event.preventDefault(); app.partyB.submitJ1Guess();" class="glass-card rounded-3xl p-5 flex-1 flex flex-col justify-between gap-4 text-center">
+            <div class="space-y-3">
+              <h3 class="font-display font-bold text-2xl text-yellow-300">✨ ¡Adivina la Palabra!</h3>
+              <div class="flex flex-wrap justify-center gap-2">
+                ${clues.map(c => `<span class="bg-emerald-400 text-slate-950 font-black text-lg px-3.5 py-1.5 rounded-2xl">${this.app.escapeHtml(c)}</span>`).join('') || '<span class="text-rose-300 font-bold">¡Se cancelaron todas las pistas! Adivina a ciegas 😅</span>'}
+              </div>
+            </div>
+            <div class="space-y-3">
+              <input type="text" id="p-hive-input" required maxlength="35" placeholder="¿Cuál es la palabra?" class="w-full bg-white text-slate-900 font-black text-center text-xl px-4 py-4 rounded-2xl outline-none" />
+              <button type="submit" class="btn-3d w-full py-4 bg-gradient-to-r from-yellow-300 to-amber-400 text-slate-950 font-black text-lg rounded-2xl border-2 border-white">
+                🎯 ¡ADIVINAR!
+              </button>
+            </div>
+          </form>
+        `;
+      } else {
+        root.innerHTML = `
+          <div class="glass-card rounded-3xl p-8 flex-1 flex flex-col items-center justify-center text-center gap-3">
+            <div class="text-6xl">🤞</div>
+            <h3 class="font-display font-bold text-2xl text-yellow-300">${this.app.escapeHtml(roomData.hiveGuesserName || '')} está adivinando...</h3>
+            <p class="text-xs text-indigo-100">Mira la pantalla principal para ver qué pistas sobrevivieron.</p>
+          </div>
+        `;
+      }
+      return true;
+    }
+
+    if (st === 'HIVE_RESULT') {
+      const pts = roomData.hivePointsByPlayer?.[myId] || 0;
+      if (pts > 0) sounds.playCorrect(); else sounds.playWrong();
+      root.innerHTML = `
+        <div class="glass-card rounded-3xl p-8 flex-1 flex flex-col items-center justify-center text-center gap-3">
+          <div class="text-6xl">${pts > 0 ? '🎉' : '🐑'}</div>
+          <h3 class="font-display font-bold text-2xl text-yellow-300">${this.app.escapeHtml(roomData.hiveHeadline || '')}</h3>
+          <div class="font-display font-bold text-3xl ${pts > 0 ? 'text-emerald-300' : 'text-rose-300'}">+${pts} puntos</div>
+        </div>
+      `;
+      return true;
+    }
+
+    // ---- 6. WAVELENGTH ----
+    if (st === 'WL_CLUE') {
+      if (roomData.wlPsychicId === myId) {
+        root.innerHTML = `
+          <form onsubmit="event.preventDefault(); app.partyB.submitWlClue();" class="glass-card rounded-3xl p-5 flex-1 flex flex-col justify-between gap-3 text-center">
+            <div class="space-y-2">
+              <span class="inline-block text-xs font-black bg-yellow-300 text-slate-950 px-3 py-1 rounded-full">🧠 ¡Eres el Psíquico!</span>
+              ${this.renderSpectrumSvg(roomData.wlTarget, [])}
+              <div class="flex justify-between text-xs font-extrabold">
+                <span class="text-cyan-200">⬅️ ${this.app.escapeHtml(roomData.wlLeft || '')}</span>
+                <span class="text-rose-200">${this.app.escapeHtml(roomData.wlRight || '')} ➡️</span>
+              </div>
+              <p class="text-xs text-yellow-200">Da 1 pista que represente exactamente la zona dorada (${roomData.wlTarget}%):</p>
+            </div>
+            <div class="space-y-2.5">
+              <input type="text" id="p-wl-clue-input" required maxlength="45" placeholder="Ej. Café recién hecho..." class="w-full bg-white text-slate-900 font-black text-center text-lg px-4 py-3.5 rounded-2xl outline-none" />
+              <button type="submit" class="btn-3d w-full py-3.5 bg-gradient-to-r from-yellow-300 to-amber-400 text-slate-950 font-black text-base rounded-2xl border-2 border-white">
+                🧭 ENVIAR PISTA
+              </button>
+            </div>
+          </form>
+        `;
+      } else {
+        root.innerHTML = `
+          <div class="glass-card rounded-3xl p-8 flex-1 flex flex-col items-center justify-center text-center gap-3">
+            <div class="text-6xl animate-pulse">🧭</div>
+            <h3 class="font-display font-bold text-2xl text-yellow-300">${this.app.escapeHtml(roomData.wlPsychicName || 'El Psíquico')} está pensando una pista...</h3>
+            <p class="text-xs text-indigo-100">${this.app.escapeHtml(roomData.wlLeft || '')} ⟷ ${this.app.escapeHtml(roomData.wlRight || '')}</p>
+          </div>
+        `;
+      }
+      return true;
+    }
+
+    if (st === 'WL_GUESS') {
+      if (roomData.wlPsychicId === myId) {
+        root.innerHTML = `
+          <div class="glass-card rounded-3xl p-8 flex-1 flex flex-col items-center justify-center text-center gap-3">
+            <div class="text-6xl">🧠</div>
+            <h3 class="font-display font-bold text-2xl text-yellow-300">Pista: "${this.app.escapeHtml(roomData.wlClue || '')}"</h3>
+            <p class="text-sm text-indigo-100">¡Los demás están moviendo su dial! Ganarás puntos según qué tan cerca queden.</p>
+          </div>
+        `;
+      } else {
+        root.innerHTML = `
+          <form onsubmit="event.preventDefault(); app.partyB.submitWlGuess();" class="glass-card rounded-3xl p-5 flex-1 flex flex-col justify-between gap-4 text-center">
+            <div class="space-y-2">
+              <div class="text-xs font-black uppercase text-cyan-200">Pista del Psíquico:</div>
+              <div class="font-display font-bold text-2xl text-yellow-300 bg-white/15 py-2.5 px-4 rounded-2xl border border-yellow-300">"${this.app.escapeHtml(roomData.wlClue || '')}"</div>
+              <div id="p-wl-dial-preview">${this.renderSpectrumSvg(null, [{ guess: 50, color: '#FDE047' }])}</div>
+              <div class="flex justify-between text-xs font-extrabold">
+                <span class="text-cyan-200">⬅️ ${this.app.escapeHtml(roomData.wlLeft || '')}</span>
+                <span id="p-wl-pct-label" class="text-yellow-300 font-black">50%</span>
+                <span class="text-rose-200">${this.app.escapeHtml(roomData.wlRight || '')} ➡️</span>
+              </div>
+            </div>
+            <div class="space-y-3">
+              <input type="range" id="p-wl-slider" min="0" max="100" value="50" oninput="app.partyB.onPlayerWlSlide(this.value)" class="w-full h-4 accent-yellow-300 cursor-pointer" />
+              <button type="submit" class="btn-3d w-full py-4 bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-black text-lg rounded-2xl border-2 border-white">
+                🎯 FIJAR MI RESPUESTA
+              </button>
+            </div>
+          </form>
+        `;
+      }
+      return true;
+    }
+
+    if (st === 'WL_RESULT') {
+      const r = roomData.wlResultsByPlayer?.[myId];
+      const pts = r?.points || 0;
+      if (pts > 0) sounds.playCorrect(); else sounds.playWrong();
+      root.innerHTML = `
+        <div class="glass-card rounded-3xl p-6 flex-1 flex flex-col items-center justify-center text-center gap-3">
+          <div class="text-6xl">${pts >= 500 ? '🎯' : (pts > 0 ? '🔥' : '❄️')}</div>
+          <h3 class="font-display font-bold text-2xl text-yellow-300">${this.app.escapeHtml(r?.label || 'Resultado')}</h3>
+          <div class="text-sm text-indigo-100">El punto secreto era <strong>${roomData.wlTarget}%</strong></div>
+          <div class="font-display font-bold text-3xl ${pts > 0 ? 'text-emerald-300' : 'text-rose-300'}">+${pts} puntos</div>
+        </div>
+      `;
+      return true;
+    }
+
+    // ---- 7. BOMB_SYLLABLE ----
+    if (st === 'BOMB_SYL_PLAY') {
+      const isMyTurn = roomData.bsylActiveId === myId;
+      const myLives = roomData.bsylLives?.[myId] ?? 3;
+      this._bsylSyllable = roomData.bsylSyllable || 'MAR';
+      this._bsylUsedSet = new Set(roomData.bsylUsedWords || []);
+
+      if (isMyTurn) {
+        try { navigator.vibrate?.([40, 30, 40]); } catch (e) {}
+        root.innerHTML = `
+          <form onsubmit="event.preventDefault(); app.partyB.submitBombSyllableWord();" class="glass-card rounded-3xl p-5 flex-1 flex flex-col justify-between gap-4 text-center border-4 border-yellow-300 bg-rose-700/40">
+            <div class="space-y-2">
+              <div class="text-xs font-black uppercase text-yellow-200 animate-pulse">💣 ¡TIENES LA BOMBA! (${'❤️'.repeat(Math.max(0, myLives))})</div>
+              <div class="font-display font-bold text-6xl text-yellow-300 drop-shadow-lg">${this.app.escapeHtml(this._bsylSyllable)}</div>
+              <p class="text-xs text-white font-bold">Escribe una palabra que contenga <strong>${this.app.escapeHtml(this._bsylSyllable)}</strong> antes del BOOM:</p>
+            </div>
+            <div class="space-y-2.5">
+              <input type="text" id="p-bsyl-input" autocomplete="off" required maxlength="30" placeholder="¡Rápido!" class="w-full bg-white text-slate-900 font-black text-center text-2xl px-4 py-4 rounded-2xl outline-none shadow-xl" />
+              <div id="p-bsyl-err" class="text-xs font-black text-yellow-200 min-h-[18px]"></div>
+              <button type="submit" class="btn-3d w-full py-4 bg-gradient-to-r from-yellow-300 to-orange-400 text-slate-950 font-black text-xl rounded-2xl border-2 border-white">
+                💣➡️ ¡PASAR LA BOMBA!
+              </button>
+            </div>
+          </form>
+        `;
+        setTimeout(() => document.getElementById('p-bsyl-input')?.focus(), 80);
+      } else {
+        root.innerHTML = `
+          <div class="glass-card rounded-3xl p-8 flex-1 flex flex-col items-center justify-center text-center gap-3">
+            <div class="text-6xl">💣</div>
+            <div class="text-xs font-black uppercase text-cyan-200">Tus vidas: ${myLives > 0 ? '❤️'.repeat(myLives) : '💀 Eliminado'}</div>
+            <h3 class="font-display font-bold text-2xl text-yellow-300">Turno de ${this.app.escapeHtml(roomData.bsylActiveName || '')}</h3>
+            <div class="text-3xl font-display font-bold text-white bg-white/15 px-5 py-2 rounded-2xl">${this.app.escapeHtml(this._bsylSyllable)}</div>
+            <p class="text-xs text-indigo-100">¡Atento porque la bomba puede saltarte en cualquier segundo!</p>
+          </div>
+        `;
+      }
+      return true;
+    }
+
+    return false;
+  }
+
+  // ---- Acciones del celular ----
+
+  submitLiarLie() {
+    const val = (document.getElementById('p-liar-input')?.value || '').trim();
+    if (!val || this.playerHasSubmitted) return;
+    if (this._liarTruthNorm && normalizeStopWord(val) === this._liarTruthNorm) {
+      sounds.playWrong();
+      const warn = document.getElementById('p-liar-warn');
+      if (warn) warn.innerText = '😮 ¡Esa es la respuesta REAL! Inventa una mentira diferente.';
+      return;
+    }
+    this.playerHasSubmitted = true;
+    sounds.playClick();
+    const root = document.getElementById('player-party-root');
+    if (root) root.innerHTML = '<div class="glass-card rounded-3xl p-8 flex-1 flex flex-col items-center justify-center text-center gap-2"><div class="text-5xl">🎭</div><div class="font-display font-bold text-2xl text-yellow-300">¡Mentira Enviada!</div><div class="text-xs text-indigo-100">Esperando a los demás mentirosos...</div></div>';
+    roomSync.submitAnswer(this.app.roomPin, this.app.myPlayerId, { gameType: 'LIAR', action: 'LIE', lie: val });
+  }
+
+  submitLiarVote(choiceId) {
+    if (this.playerHasSubmitted) return;
+    this.playerHasSubmitted = true;
+    sounds.playClick();
+    const list = document.getElementById('p-liar-vote-list');
+    if (list) list.innerHTML = '<div class="glass-soft rounded-2xl p-6 text-center font-extrabold text-yellow-200">🗳️ ¡Elección enviada! Mira la pantalla principal...</div>';
+    roomSync.submitAnswer(this.app.roomPin, this.app.myPlayerId, { gameType: 'LIAR', action: 'VOTE', choiceId });
+  }
+
+  submitHerdWord() {
+    const val = (document.getElementById('p-hive-input')?.value || '').trim();
+    if (!val || this.playerHasSubmitted) return;
+    this.playerHasSubmitted = true;
+    sounds.playClick();
+    const root = document.getElementById('player-party-root');
+    if (root) root.innerHTML = '<div class="glass-card rounded-3xl p-8 flex-1 flex flex-col items-center justify-center text-center gap-2"><div class="text-5xl">🐑</div><div class="font-display font-bold text-2xl text-yellow-300">¡Respuesta Enviada!</div><div class="text-xs text-indigo-100">¿Pensaste igual que el rebaño?</div></div>';
+    roomSync.submitAnswer(this.app.roomPin, this.app.myPlayerId, { gameType: 'HIVE_MIND', action: 'HERD_WORD', word: val });
+  }
+
+  submitJ1Clue() {
+    const val = (document.getElementById('p-hive-input')?.value || '').trim().split(/\s+/)[0] || '';
+    if (!val || this.playerHasSubmitted) return;
+    this.playerHasSubmitted = true;
+    sounds.playClick();
+    const root = document.getElementById('player-party-root');
+    if (root) root.innerHTML = '<div class="glass-card rounded-3xl p-8 flex-1 flex flex-col items-center justify-center text-center gap-2"><div class="text-5xl">✨</div><div class="font-display font-bold text-2xl text-yellow-300">¡Pista Enviada!</div><div class="text-xs text-indigo-100">¡Ojalá nadie haya escrito la misma!</div></div>';
+    roomSync.submitAnswer(this.app.roomPin, this.app.myPlayerId, { gameType: 'HIVE_MIND', action: 'J1_CLUE', clue: val });
+  }
+
+  submitJ1Guess() {
+    const val = (document.getElementById('p-hive-input')?.value || '').trim();
+    if (!val || this.playerHasSubmitted) return;
+    this.playerHasSubmitted = true;
+    sounds.playClick();
+    roomSync.submitAnswer(this.app.roomPin, this.app.myPlayerId, { gameType: 'HIVE_MIND', action: 'J1_GUESS', guess: val });
+  }
+
+  submitWlClue() {
+    const val = (document.getElementById('p-wl-clue-input')?.value || '').trim();
+    if (!val || this.playerHasSubmitted) return;
+    this.playerHasSubmitted = true;
+    sounds.playClick();
+    roomSync.submitAnswer(this.app.roomPin, this.app.myPlayerId, { gameType: 'WAVELENGTH', action: 'CLUE', clue: val });
+  }
+
+  onPlayerWlSlide(val) {
+    const num = Math.max(0, Math.min(100, parseInt(val) || 50));
+    const lbl = document.getElementById('p-wl-pct-label');
+    if (lbl) lbl.innerText = `${num}%`;
+    const prev = document.getElementById('p-wl-dial-preview');
+    if (prev) prev.innerHTML = this.renderSpectrumSvg(null, [{ guess: num, color: '#FDE047' }]);
+  }
+
+  submitWlGuess() {
+    if (this.playerHasSubmitted) return;
+    const val = parseInt(document.getElementById('p-wl-slider')?.value || '50') || 50;
+    this.playerHasSubmitted = true;
+    sounds.playClick();
+    const root = document.getElementById('player-party-root');
+    if (root) root.innerHTML = `<div class="glass-card rounded-3xl p-8 flex-1 flex flex-col items-center justify-center text-center gap-2"><div class="text-5xl">🎯</div><div class="font-display font-bold text-2xl text-yellow-300">Dial fijado en ${val}%</div><div class="text-xs text-indigo-100">Mira la TV para ver qué tan cerca quedaste...</div></div>`;
+    roomSync.submitAnswer(this.app.roomPin, this.app.myPlayerId, { gameType: 'WAVELENGTH', action: 'GUESS', guess: val });
+  }
+
+  submitBombSyllableWord() {
+    const input = document.getElementById('p-bsyl-input');
+    const errEl = document.getElementById('p-bsyl-err');
+    const word = (input?.value || '').trim();
+    const check = validateSyllableWord(word, this._bsylSyllable, this._bsylUsedSet);
+    if (!check.valid) {
+      sounds.playWrong();
+      if (errEl) errEl.innerText = `⚠️ ${check.reason}`;
+      return;
+    }
+    sounds.playCorrect();
+    if (input) input.value = '';
+    roomSync.submitAnswer(this.app.roomPin, this.app.myPlayerId, {
+      gameType: 'BOMB_SYLLABLE',
+      word,
+      nonce: Date.now()
+    });
+  }
+}

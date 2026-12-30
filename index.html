@@ -246,7 +246,7 @@
                 Únete a una Sala con Código PIN
               </h3>
               <p class="text-xs text-sky-50 font-medium">
-                Sirve para ¡MEZCLA!, ¡STOP!, ¡Basta Relámpago!, ¡Ordena el Versículo! y todas las Trivias
+                Sirve para los <strong>14 juegos en vivo</strong>: ¡El Impostor!, Dibuja y Adivina, Teléfono Dibujado, Mentiroso, Mente Colectiva, Termómetro, Bomba de Sílabas, ¡MEZCLA!, ¡STOP!, Basta, Versículos y Trivias
               </p>
             </div>
           </div>
@@ -353,6 +353,156 @@
               <span class="bg-white text-teal-700 px-3 py-1 rounded-full shadow">Crear Sala ➡️</span>
             </div>
           </button>
+        </div>
+
+        <!-- NUEVA SECCIÓN: 7 JUEGOS DE FIESTA, DIBUJO E INGENIO EN VIVO -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mt-6 mb-3 px-1">
+          <h3 class="font-display font-bold text-lg sm:text-xl text-white flex items-center gap-2">
+            <span>🔥</span> Juegos de Fiesta, Dibujo e Ingenio
+            <span class="text-[10px] font-black uppercase tracking-wider bg-yellow-300 text-slate-950 px-2.5 py-0.5 rounded-full shadow">¡7 Nuevos!</span>
+          </h3>
+          <span class="text-xs text-indigo-100/90 font-semibold">Clásico • Bíblico • 🇻🇪 Venezuela • 🇨🇱 Chile</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
+          <!-- 4. 🕵️ ¡El Impostor! -->
+          <button onclick="app.startHostSetup('IMPOSTOR')" class="game-tile text-left rounded-3xl p-4 sm:p-5 bg-gradient-to-br from-rose-600 via-red-600 to-purple-800 border-2 border-rose-200/90 text-white flex flex-col justify-between group relative overflow-hidden">
+            <div class="absolute -right-5 -top-5 w-24 h-24 rounded-full bg-yellow-300/20 blur-md pointer-events-none"></div>
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <span class="w-12 h-12 rounded-2xl bg-white/20 border-2 border-white/50 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform shadow-md">🕵️</span>
+                <span class="text-[10px] font-black uppercase tracking-wider bg-yellow-300 text-slate-950 px-2.5 py-0.5 rounded-full shadow">✨ Nuevo • Deducción</span>
+              </div>
+              <h4 class="font-display font-bold text-xl leading-tight mb-1">¡El Impostor!</h4>
+              <p class="text-xs text-rose-50/95 leading-snug">
+                Todos reciben una palabra secreta menos el <strong>Impostor</strong>. Den pistas por turnos, debatan y voten para descubrirlo antes de que adivine la palabra.
+              </p>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-white/20 flex items-center justify-between text-xs font-black">
+              <span class="text-yellow-200">160 palabras • 1-2 espías</span>
+              <span class="bg-white text-rose-700 px-2.5 py-0.5 rounded-full shadow">Jugar ➡️</span>
+            </div>
+          </button>
+
+          <!-- 5. 🖌️ ¡Dibuja y Adivina! -->
+          <button onclick="app.startHostSetup('DRAW_GUESS')" class="game-tile text-left rounded-3xl p-4 sm:p-5 bg-gradient-to-br from-sky-500 via-indigo-500 to-fuchsia-600 border-2 border-sky-200/90 text-white flex flex-col justify-between group relative overflow-hidden">
+            <div class="absolute -right-5 -top-5 w-24 h-24 rounded-full bg-white/20 blur-md pointer-events-none"></div>
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <span class="w-12 h-12 rounded-2xl bg-white/20 border-2 border-white/50 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform shadow-md">🖌️</span>
+                <span class="text-[10px] font-black uppercase tracking-wider bg-cyan-200 text-slate-950 px-2.5 py-0.5 rounded-full shadow">✨ Nuevo • Pizarra TV</span>
+              </div>
+              <h4 class="font-display font-bold text-xl leading-tight mb-1">¡Dibuja y Adivina!</h4>
+              <p class="text-xs text-sky-50/95 leading-snug">
+                Un jugador dibuja con el dedo en su celular, el trazo aparece <strong>en vivo en la TV</strong> y todos adivinan rápido estilo Gartic.
+              </p>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-white/20 flex items-center justify-between text-xs font-black">
+              <span class="text-yellow-200">200 palabras • Pistas auto</span>
+              <span class="bg-white text-indigo-700 px-2.5 py-0.5 rounded-full shadow">Jugar ➡️</span>
+            </div>
+          </button>
+
+          <!-- 6. 📞 ¡Teléfono Dibujado! -->
+          <button onclick="app.startHostSetup('GARTIC_PHONE')" class="game-tile text-left rounded-3xl p-4 sm:p-5 bg-gradient-to-br from-fuchsia-500 via-purple-600 to-pink-600 border-2 border-fuchsia-200/90 text-white flex flex-col justify-between group relative overflow-hidden">
+            <div class="absolute -right-5 -top-5 w-24 h-24 rounded-full bg-yellow-300/20 blur-md pointer-events-none"></div>
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <span class="w-12 h-12 rounded-2xl bg-white/20 border-2 border-white/50 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform shadow-md">📞</span>
+                <span class="text-[10px] font-black uppercase tracking-wider bg-yellow-300 text-slate-950 px-2.5 py-0.5 rounded-full shadow">✨ Nuevo • Risas 100%</span>
+              </div>
+              <h4 class="font-display font-bold text-xl leading-tight mb-1">¡Teléfono Dibujado!</h4>
+              <p class="text-xs text-fuchsia-50/95 leading-snug">
+                Escribe una frase loca → otro la dibuja → otro adivina el dibujo. Al final disfruten la <strong>Galería de Cadenas</strong> en la TV.
+              </p>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-white/20 flex items-center justify-between text-xs font-black">
+              <span class="text-yellow-200">Estilo Gartic Phone</span>
+              <span class="bg-white text-purple-700 px-2.5 py-0.5 rounded-full shadow">Jugar ➡️</span>
+            </div>
+          </button>
+
+          <!-- 7. 🎭 ¡Mentiroso Creativo! -->
+          <button onclick="app.startHostSetup('LIAR')" class="game-tile text-left rounded-3xl p-4 sm:p-5 bg-gradient-to-br from-amber-500 via-orange-600 to-red-600 border-2 border-amber-200/90 text-white flex flex-col justify-between group relative overflow-hidden">
+            <div class="absolute -right-5 -top-5 w-24 h-24 rounded-full bg-white/20 blur-md pointer-events-none"></div>
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <span class="w-12 h-12 rounded-2xl bg-white/20 border-2 border-white/50 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform shadow-md">🎭</span>
+                <span class="text-[10px] font-black uppercase tracking-wider bg-amber-200 text-slate-950 px-2.5 py-0.5 rounded-full shadow">✨ Nuevo • Engaño</span>
+              </div>
+              <h4 class="font-display font-bold text-xl leading-tight mb-1">¡Mentiroso Creativo!</h4>
+              <p class="text-xs text-amber-50/95 leading-snug">
+                Un dato real con un hueco: todos inventan una mentira creíble. Gana puntos descubriendo la <strong>verdad</strong> o engañando a tus amigos.
+              </p>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-white/20 flex items-center justify-between text-xs font-black">
+              <span class="text-yellow-200">100 datos reales • Fibbage</span>
+              <span class="bg-white text-orange-700 px-2.5 py-0.5 rounded-full shadow">Jugar ➡️</span>
+            </div>
+          </button>
+
+          <!-- 8. 🧠 ¡Mente Colectiva! -->
+          <button onclick="app.startHostSetup('HIVE_MIND')" class="game-tile text-left rounded-3xl p-4 sm:p-5 bg-gradient-to-br from-emerald-500 via-green-600 to-teal-700 border-2 border-emerald-200/90 text-white flex flex-col justify-between group relative overflow-hidden">
+            <div class="absolute -right-5 -top-5 w-24 h-24 rounded-full bg-yellow-300/20 blur-md pointer-events-none"></div>
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <span class="w-12 h-12 rounded-2xl bg-white/20 border-2 border-white/50 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform shadow-md">🧠</span>
+                <span class="text-[10px] font-black uppercase tracking-wider bg-lime-200 text-slate-950 px-2.5 py-0.5 rounded-full shadow">✨ Nuevo • 2 Modos</span>
+              </div>
+              <h4 class="font-display font-bold text-xl leading-tight mb-1">¡Mente Colectiva!</h4>
+              <p class="text-xs text-emerald-50/95 leading-snug">
+                <strong>🐑 Rebaño:</strong> piensa igual que la mayoría. <strong>✨ Pista Única:</strong> da una pista secreta de 1 palabra sin repetirla con nadie.
+              </p>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-white/20 flex items-center justify-between text-xs font-black">
+              <span class="text-yellow-200">200 retos • 2 sub-modos</span>
+              <span class="bg-white text-emerald-700 px-2.5 py-0.5 rounded-full shadow">Jugar ➡️</span>
+            </div>
+          </button>
+
+          <!-- 9. 🧭 ¡Termómetro Mental! -->
+          <button onclick="app.startHostSetup('WAVELENGTH')" class="game-tile text-left rounded-3xl p-4 sm:p-5 bg-gradient-to-br from-cyan-500 via-blue-600 to-indigo-700 border-2 border-cyan-200/90 text-white flex flex-col justify-between group relative overflow-hidden">
+            <div class="absolute -right-5 -top-5 w-24 h-24 rounded-full bg-white/20 blur-md pointer-events-none"></div>
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <span class="w-12 h-12 rounded-2xl bg-white/20 border-2 border-white/50 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform shadow-md">🧭</span>
+                <span class="text-[10px] font-black uppercase tracking-wider bg-cyan-200 text-slate-950 px-2.5 py-0.5 rounded-full shadow">✨ Nuevo • Dial 180°</span>
+              </div>
+              <h4 class="font-display font-bold text-xl leading-tight mb-1">¡Termómetro Mental!</h4>
+              <p class="text-xs text-cyan-50/95 leading-snug">
+                Un Psíquico ve el punto secreto entre 2 extremos (ej. Frío ↔ Caliente) y da 1 pista. Todos mueven la aguja en su celular.
+              </p>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-white/20 flex items-center justify-between text-xs font-black">
+              <span class="text-yellow-200">90 espectros • Wavelength</span>
+              <span class="bg-white text-blue-700 px-2.5 py-0.5 rounded-full shadow">Jugar ➡️</span>
+            </div>
+          </button>
+        </div>
+
+        <!-- 10. 💣 ¡Bomba de Sílabas! (Banner Completo Destacado) -->
+        <button onclick="app.startHostSetup('BOMB_SYLLABLE')" class="game-tile w-full mb-6 text-left rounded-3xl p-4 sm:p-5 bg-gradient-to-r from-red-600 via-orange-500 to-amber-500 border-2 border-yellow-200 text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 group relative overflow-hidden">
+          <div class="absolute -right-6 -top-6 w-32 h-32 rounded-full bg-yellow-300/25 blur-xl pointer-events-none"></div>
+          <div class="flex items-center gap-3.5">
+            <span class="w-14 h-14 rounded-2xl bg-white/25 border-2 border-white/60 flex items-center justify-center text-3xl group-hover:scale-110 transition-transform shadow-md shrink-0">💣</span>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap mb-0.5">
+                <h4 class="font-display font-bold text-xl sm:text-2xl leading-tight">¡Bomba de Sílabas! (Supervivencia)</h4>
+                <span class="text-[10px] font-black uppercase tracking-wider bg-yellow-300 text-slate-950 px-2.5 py-0.5 rounded-full shadow">✨ Nuevo • Estilo BombParty</span>
+              </div>
+              <p class="text-xs sm:text-sm text-amber-50/95 leading-snug">
+                La bomba pasa de celular en celular con una sílaba (ej. <strong>"TRO"</strong>, <strong>"PLA"</strong>). Escribe una palabra válida sin repetir antes de que explote y pierde ❤️ vidas. ¡El último en pie gana!
+              </p>
+            </div>
+          </div>
+          <span class="bg-white text-red-700 font-black text-xs sm:text-sm px-4 py-2 rounded-full shadow shrink-0 self-end sm:self-center">Crear Sala ➡️</span>
+        </button>
+
+        <!-- TÍTULO SECCIÓN: TRIVIAS MULTIJUGADOR Y MÍMICA -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3 px-1">
+          <h3 class="font-display font-bold text-lg sm:text-xl text-white flex items-center gap-2">
+            <span>📖</span> Trivias Multijugador y Mímica
+          </h3>
         </div>
 
         <!-- FILA SECUNDARIA: TRIVIAS MULTIJUGADOR CON VELOCIDAD -->
@@ -546,6 +696,83 @@
                   <div class="text-[11px] text-indigo-200"><span id="setup-mod-chile-count">540</span> chilenismos y cultura</div>
                 </div>
               </button>
+
+              <button type="button" id="module-btn-IMPOSTOR" onclick="app.selectGameModule('IMPOSTOR')" class="cursor-pointer border-2 border-white/15 bg-white/10 hover:bg-white/15 rounded-2xl p-3.5 flex items-center gap-3 text-left transition">
+                <span class="text-3xl shrink-0">🕵️</span>
+                <div class="min-w-0">
+                  <div class="font-extrabold text-white text-sm flex items-center gap-1.5 flex-wrap">
+                    <span>¡El Impostor!</span>
+                    <span class="text-[9px] bg-rose-300 text-slate-950 font-black px-1.5 py-0.5 rounded uppercase">Nuevo</span>
+                  </div>
+                  <div class="text-[11px] text-indigo-200">Palabra secreta, pistas y votación</div>
+                </div>
+              </button>
+
+              <button type="button" id="module-btn-DRAW_GUESS" onclick="app.selectGameModule('DRAW_GUESS')" class="cursor-pointer border-2 border-white/15 bg-white/10 hover:bg-white/15 rounded-2xl p-3.5 flex items-center gap-3 text-left transition">
+                <span class="text-3xl shrink-0">🖌️</span>
+                <div class="min-w-0">
+                  <div class="font-extrabold text-white text-sm flex items-center gap-1.5 flex-wrap">
+                    <span>¡Dibuja y Adivina!</span>
+                    <span class="text-[9px] bg-cyan-300 text-slate-950 font-black px-1.5 py-0.5 rounded uppercase">Nuevo</span>
+                  </div>
+                  <div class="text-[11px] text-indigo-200">Pizarra en vivo celular → TV</div>
+                </div>
+              </button>
+
+              <button type="button" id="module-btn-GARTIC_PHONE" onclick="app.selectGameModule('GARTIC_PHONE')" class="cursor-pointer border-2 border-white/15 bg-white/10 hover:bg-white/15 rounded-2xl p-3.5 flex items-center gap-3 text-left transition">
+                <span class="text-3xl shrink-0">📞</span>
+                <div class="min-w-0">
+                  <div class="font-extrabold text-white text-sm flex items-center gap-1.5 flex-wrap">
+                    <span>¡Teléfono Dibujado!</span>
+                    <span class="text-[9px] bg-fuchsia-300 text-slate-950 font-black px-1.5 py-0.5 rounded uppercase">Nuevo</span>
+                  </div>
+                  <div class="text-[11px] text-indigo-200">Cadena de frases, dibujos y galería</div>
+                </div>
+              </button>
+
+              <button type="button" id="module-btn-LIAR" onclick="app.selectGameModule('LIAR')" class="cursor-pointer border-2 border-white/15 bg-white/10 hover:bg-white/15 rounded-2xl p-3.5 flex items-center gap-3 text-left transition">
+                <span class="text-3xl shrink-0">🎭</span>
+                <div class="min-w-0">
+                  <div class="font-extrabold text-white text-sm flex items-center gap-1.5 flex-wrap">
+                    <span>¡Mentiroso Creativo!</span>
+                    <span class="text-[9px] bg-amber-300 text-slate-950 font-black px-1.5 py-0.5 rounded uppercase">Nuevo</span>
+                  </div>
+                  <div class="text-[11px] text-indigo-200">Inventa mentiras y descubre la verdad</div>
+                </div>
+              </button>
+
+              <button type="button" id="module-btn-HIVE_MIND" onclick="app.selectGameModule('HIVE_MIND')" class="cursor-pointer border-2 border-white/15 bg-white/10 hover:bg-white/15 rounded-2xl p-3.5 flex items-center gap-3 text-left transition">
+                <span class="text-3xl shrink-0">🧠</span>
+                <div class="min-w-0">
+                  <div class="font-extrabold text-white text-sm flex items-center gap-1.5 flex-wrap">
+                    <span>¡Mente Colectiva!</span>
+                    <span class="text-[9px] bg-emerald-300 text-slate-950 font-black px-1.5 py-0.5 rounded uppercase">Nuevo</span>
+                  </div>
+                  <div class="text-[11px] text-indigo-200">🐑 Rebaño y ✨ Pista Única</div>
+                </div>
+              </button>
+
+              <button type="button" id="module-btn-WAVELENGTH" onclick="app.selectGameModule('WAVELENGTH')" class="cursor-pointer border-2 border-white/15 bg-white/10 hover:bg-white/15 rounded-2xl p-3.5 flex items-center gap-3 text-left transition">
+                <span class="text-3xl shrink-0">🧭</span>
+                <div class="min-w-0">
+                  <div class="font-extrabold text-white text-sm flex items-center gap-1.5 flex-wrap">
+                    <span>¡Termómetro Mental!</span>
+                    <span class="text-[9px] bg-sky-300 text-slate-950 font-black px-1.5 py-0.5 rounded uppercase">Nuevo</span>
+                  </div>
+                  <div class="text-[11px] text-indigo-200">Psíquico, pista y dial de espectro</div>
+                </div>
+              </button>
+
+              <button type="button" id="module-btn-BOMB_SYLLABLE" onclick="app.selectGameModule('BOMB_SYLLABLE')" class="cursor-pointer border-2 border-white/15 bg-white/10 hover:bg-white/15 rounded-2xl p-3.5 flex items-center gap-3 text-left transition">
+                <span class="text-3xl shrink-0">💣</span>
+                <div class="min-w-0">
+                  <div class="font-extrabold text-white text-sm flex items-center gap-1.5 flex-wrap">
+                    <span>¡Bomba de Sílabas!</span>
+                    <span class="text-[9px] bg-orange-300 text-slate-950 font-black px-1.5 py-0.5 rounded uppercase">Nuevo</span>
+                  </div>
+                  <div class="text-[11px] text-indigo-200">Supervivencia con ❤️ vidas y sílabas</div>
+                </div>
+              </button>
             </div>
             <div id="setup-module-note" class="mt-2.5 text-[11px] text-amber-100 bg-orange-500/25 border border-yellow-300/60 rounded-xl px-3 py-2 flex items-center gap-2 font-semibold">
               <span>🛑</span>
@@ -609,6 +836,11 @@
               <!-- Dynamically populated team editors -->
             </div>
           </div>
+
+          <!-- ============================================================= -->
+          <!-- CONFIGURACIÓN DINÁMICA DE LOS 7 NUEVOS JUEGOS DE FIESTA -->
+          <!-- ============================================================= -->
+          <div id="setup-party-options" class="hidden"></div>
 
           <!-- ============================================================= -->
           <!-- CONFIGURACIÓN EXCLUSIVA DE 🎨 ¡MEZCLA! (TABLERO EN CELULARES) -->
@@ -1446,6 +1678,13 @@
     </section>
 
     <!-- ============================================================= -->
+    <!-- VIEW 3E: HOST PARTY GAMES (7 Juegos de Fiesta, Dibujo e Ingenio) -->
+    <!-- ============================================================= -->
+    <section id="view-host-party" class="hidden flex-1 flex flex-col p-3 sm:p-5 md:p-6 max-w-6xl mx-auto w-full">
+      <div id="host-party-root" class="flex-1 flex flex-col justify-between gap-3"></div>
+    </section>
+
+    <!-- ============================================================= -->
     <!-- VIEW 4: HOST GAME SCREEN (Pantalla de Pregunta y Resultados) -->
     <!-- ============================================================= -->
     <section id="view-host-game" class="hidden flex-1 flex flex-col p-4 md:p-8 max-w-5xl mx-auto w-full justify-between">
@@ -1979,6 +2218,13 @@
         <div class="text-6xl mb-3">🎨</div>
         <div class="font-display font-bold text-2xl">Preparando tablero de ¡MEZCLA!...</div>
       </div>
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- VIEW 9E: PLAYER PARTY GAMES (Celular para 7 Juegos de Fiesta) -->
+    <!-- ============================================================= -->
+    <section id="view-player-party" class="hidden flex-1 p-3 sm:p-4 max-w-lg mx-auto w-full flex flex-col">
+      <div id="player-party-root" class="flex-1 flex flex-col justify-between gap-3"></div>
     </section>
 
     <!-- ============================================================= -->
@@ -2953,6 +3199,6 @@
     </div>
   </div>
 
-  <script type="module" src="./src/app.js?v=8.4"></script>
+  <script type="module" src="./src/app.js?v=9.0"></script>
 </body>
 </html>
