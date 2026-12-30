@@ -246,7 +246,7 @@
                 Únete a una Sala con Código PIN
               </h3>
               <p class="text-xs text-sky-50 font-medium">
-                Sirve para los <strong>14 juegos en vivo</strong>: ¡El Impostor!, Dibuja y Adivina, Teléfono Dibujado, Mentiroso, Mente Colectiva, Termómetro, Bomba de Sílabas, ¡MEZCLA!, ¡STOP!, Basta, Versículos y Trivias
+                Sirve para los <strong>15 juegos en vivo</strong>: ¡Bomba de Palabras!, ¡Bomba de Sílabas!, ¡El Impostor!, Dibuja y Adivina, Teléfono Dibujado, Mentiroso, Mente Colectiva, Termómetro, ¡MEZCLA!, ¡STOP!, Basta, Versículos y Trivias
               </p>
             </div>
           </div>
@@ -355,11 +355,11 @@
           </button>
         </div>
 
-        <!-- NUEVA SECCIÓN: 7 JUEGOS DE FIESTA, DIBUJO E INGENIO EN VIVO -->
+        <!-- NUEVA SECCIÓN: 8 JUEGOS DE FIESTA, DIBUJO, BOMBAS E INGENIO EN VIVO -->
         <div class="flex flex-wrap items-center justify-between gap-2 mt-6 mb-3 px-1">
           <h3 class="font-display font-bold text-lg sm:text-xl text-white flex items-center gap-2">
             <span>🔥</span> Juegos de Fiesta, Dibujo e Ingenio
-            <span class="text-[10px] font-black uppercase tracking-wider bg-yellow-300 text-slate-950 px-2.5 py-0.5 rounded-full shadow">¡7 Nuevos!</span>
+            <span class="text-[10px] font-black uppercase tracking-wider bg-yellow-300 text-slate-950 px-2.5 py-0.5 rounded-full shadow">¡8 Nuevos!</span>
           </h3>
           <span class="text-xs text-indigo-100/90 font-semibold">Clásico • Bíblico • 🇻🇪 Venezuela • 🇨🇱 Chile</span>
         </div>
@@ -480,23 +480,46 @@
           </button>
         </div>
 
-        <!-- 10. 💣 ¡Bomba de Sílabas! (Banner Completo Destacado) -->
-        <button onclick="app.startHostSetup('BOMB_SYLLABLE')" class="game-tile w-full mb-6 text-left rounded-3xl p-4 sm:p-5 bg-gradient-to-r from-red-600 via-orange-500 to-amber-500 border-2 border-yellow-200 text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 group relative overflow-hidden">
-          <div class="absolute -right-6 -top-6 w-32 h-32 rounded-full bg-yellow-300/25 blur-xl pointer-events-none"></div>
-          <div class="flex items-center gap-3.5">
-            <span class="w-14 h-14 rounded-2xl bg-white/25 border-2 border-white/60 flex items-center justify-center text-3xl group-hover:scale-110 transition-transform shadow-md shrink-0">💣</span>
+        <!-- FILA DE BOMBAS DE SUPERVIVENCIA (2 COLUMNAS DESTACADAS) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+          <!-- 10. 🔤 ¡Bomba de Palabras! (Palabras Desordenadas / Anagramas Explosivos) -->
+          <button onclick="app.startHostSetup('BOMB_SCRAMBLE')" class="game-tile text-left rounded-3xl p-4 sm:p-5 bg-gradient-to-br from-orange-500 via-rose-600 to-purple-700 border-2 border-yellow-200 text-white flex flex-col justify-between group relative overflow-hidden">
+            <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-yellow-300/25 blur-xl pointer-events-none"></div>
             <div>
-              <div class="flex items-center gap-2 flex-wrap mb-0.5">
-                <h4 class="font-display font-bold text-xl sm:text-2xl leading-tight">¡Bomba de Sílabas! (Supervivencia)</h4>
-                <span class="text-[10px] font-black uppercase tracking-wider bg-yellow-300 text-slate-950 px-2.5 py-0.5 rounded-full shadow">✨ Nuevo • Estilo BombParty</span>
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <span class="w-12 h-12 rounded-2xl bg-white/25 border-2 border-white/60 flex items-center justify-center text-3xl group-hover:scale-110 transition-transform shadow-md">🔤</span>
+                <span class="text-[10px] font-black uppercase tracking-wider bg-yellow-300 text-slate-950 px-2.5 py-0.5 rounded-full shadow">✨ ¡Recién Agregado!</span>
               </div>
+              <h4 class="font-display font-bold text-xl sm:text-2xl leading-tight mb-1">¡Bomba de Palabras! (Desordenadas)</h4>
               <p class="text-xs sm:text-sm text-amber-50/95 leading-snug">
-                La bomba pasa de celular en celular con una sílaba (ej. <strong>"TRO"</strong>, <strong>"PLA"</strong>). Escribe una palabra válida sin repetir antes de que explote y pierde ❤️ vidas. ¡El último en pie gana!
+                Recibes una palabra revuelta en tu celular (ej. <strong>NISEGES → GÉNESIS</strong>). Ármala antes de que explote la bomba para pasar el turno al siguiente jugador.
               </p>
             </div>
-          </div>
-          <span class="bg-white text-red-700 font-black text-xs sm:text-sm px-4 py-2 rounded-full shadow shrink-0 self-end sm:self-center">Crear Sala ➡️</span>
-        </button>
+            <div class="mt-3.5 pt-2.5 border-t border-white/25 flex items-center justify-between text-xs font-black">
+              <span class="text-yellow-200">240 palabras • Biblia y más</span>
+              <span class="bg-white text-rose-700 px-3 py-1 rounded-full shadow">Crear Sala ➡️</span>
+            </div>
+          </button>
+
+          <!-- 11. 💣 ¡Bomba de Sílabas! (Supervivencia BombParty) -->
+          <button onclick="app.startHostSetup('BOMB_SYLLABLE')" class="game-tile text-left rounded-3xl p-4 sm:p-5 bg-gradient-to-br from-red-600 via-orange-500 to-amber-500 border-2 border-yellow-200 text-white flex flex-col justify-between group relative overflow-hidden">
+            <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-yellow-300/25 blur-xl pointer-events-none"></div>
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <span class="w-12 h-12 rounded-2xl bg-white/25 border-2 border-white/60 flex items-center justify-center text-3xl group-hover:scale-110 transition-transform shadow-md">💣</span>
+                <span class="text-[10px] font-black uppercase tracking-wider bg-yellow-300 text-slate-950 px-2.5 py-0.5 rounded-full shadow">🔥 Estilo BombParty</span>
+              </div>
+              <h4 class="font-display font-bold text-xl sm:text-2xl leading-tight mb-1">¡Bomba de Sílabas! (Supervivencia)</h4>
+              <p class="text-xs sm:text-sm text-amber-50/95 leading-snug">
+                La bomba salta de celular en celular con una sílaba (ej. <strong>"TRO"</strong>, <strong>"PLA"</strong>). Escribe una palabra válida sin repetir antes del ¡BOOM! y conserva tus ❤️ vidas.
+              </p>
+            </div>
+            <div class="mt-3.5 pt-2.5 border-t border-white/25 flex items-center justify-between text-xs font-black">
+              <span class="text-yellow-200">112 sílabas • ❤️ Vidas</span>
+              <span class="bg-white text-red-700 px-3 py-1 rounded-full shadow">Crear Sala ➡️</span>
+            </div>
+          </button>
+        </div>
 
         <!-- TÍTULO SECCIÓN: TRIVIAS MULTIJUGADOR Y MÍMICA -->
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3 px-1">
@@ -771,6 +794,17 @@
                     <span class="text-[9px] bg-orange-300 text-slate-950 font-black px-1.5 py-0.5 rounded uppercase">Nuevo</span>
                   </div>
                   <div class="text-[11px] text-indigo-200">Supervivencia con ❤️ vidas y sílabas</div>
+                </div>
+              </button>
+
+              <button type="button" id="module-btn-BOMB_SCRAMBLE" onclick="app.selectGameModule('BOMB_SCRAMBLE')" class="cursor-pointer border-2 border-white/15 bg-white/10 hover:bg-white/15 rounded-2xl p-3.5 flex items-center gap-3 text-left transition">
+                <span class="text-3xl shrink-0">🔤</span>
+                <div class="min-w-0">
+                  <div class="font-extrabold text-white text-sm flex items-center gap-1.5 flex-wrap">
+                    <span>¡Bomba de Palabras!</span>
+                    <span class="text-[9px] bg-yellow-300 text-slate-950 font-black px-1.5 py-0.5 rounded uppercase">Nuevo</span>
+                  </div>
+                  <div class="text-[11px] text-indigo-200">Arma palabras desordenadas (NISEGES → GÉNESIS)</div>
                 </div>
               </button>
             </div>
@@ -3199,6 +3233,6 @@
     </div>
   </div>
 
-  <script type="module" src="./src/app.js?v=9.0"></script>
+  <script type="module" src="./src/app.js?v=9.1"></script>
 </body>
 </html>

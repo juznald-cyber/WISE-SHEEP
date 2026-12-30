@@ -9,7 +9,8 @@ import {
   HIVE_HERD_QUESTIONS,
   HIVE_JUST_ONE_WORDS,
   WAVELENGTH_SPECTRUMS,
-  BOMB_SYLLABLES
+  BOMB_SYLLABLES,
+  BOMB_SCRAMBLE_WORDS
 } from '../data/partyGamesData.js';
 import { normalizeStopWord } from './stopEngine.js';
 import { calculateTimeScore } from './scoring.js';
@@ -460,6 +461,72 @@ export function validateSyllableWord(rawWord, syllable, usedWordsSet = new Set()
   return { valid: true, normalized: norm, reason: 'OK' };
 }
 
+// =========================================================================
+// 8. 🔤 ¡BOMBA DE PALABRAS! (Anagramas Explosivos — ej. GENESIS -> NISEGES)
+// =========================================================================
+
+/**
+ * Desordena las letras de una palabra en mayúsculas sin tildes (conservando Ñ),
+ * garantizando que el resultado nunca coincida con la palabra original.
+ */
+export function scrambleBombWord(word = '', rng = Math.random) {
+  const clean = normalizeStopWord(word).replace(/\s+/g, '').toUpperCase();
+  const letters = [...clean];
+  if (letters.length <= 1) return clean;
+
+  // Verificar que existan al menos 2 letras distintas para poder desordenar
+  if (new Set(letters).size <= 1) return clean;
+
+  for (let attempt = 0; attempt < 20; attempt++) {
+    const arr = shuffleList(letters, rng);
+    const candidate = arr.join('');
+    if (candidate !== clean) return candidate;
+  }
+
+  // Fallback determinista: rotar hasta diferir
+  for (let shift = 1; shift < letters.length; shift++) {
+    const rotated = [...letters.slice(shift), ...letters.slice(0, shift)].join('');
+    if (rotated !== clean) return rotated;
+  }
+  return letters.reverse().join('');
+}
+
+export function validateScrambledWordAnswer(rawGuess, targetWord) {
+  const guessNorm = normalizeStopWord(rawGuess).replace(/\s+/g, '');
+  const targetNorm = normalizeStopWord(targetWord).replace(/\s+/g, '');
+  if (!guessNorm) {
+    return { valid: false, reason: 'Escribe la palabra ordenada.' };
+  }
+  if (guessNorm === targetNorm) {
+    return { valid: true, normalized: guessNorm, reason: 'OK' };
+  }
+  if (guessNorm.length !== targetNorm.length) {
+    return {
+      valid: false,
+      reason: `Debe tener ${targetNorm.length} letras (escribiste ${guessNorm.length}).`
+    };
+  }
+  return { valid: false, reason: '¡Casi! Revisa el orden de las letras e intenta de nuevo.' };
+}
+
+export function calculateBombScramblePoints(fuseLeft = 0, fuseTotal = 15) {
+  const ratio = fuseTotal > 0 ? Math.max(0, Math.min(1, fuseLeft / fuseTotal)) : 0;
+  return 100 + Math.round(ratio * 100);
+}
+
+/**
+ * Hash compacto (djb2) sobre la palabra normalizada para feedback instantáneo
+ * en el celular sin exponer la palabra correcta en texto plano en Firestore.
+ */
+export function hashNormalizedWord(rawWord = '') {
+  const norm = normalizeStopWord(rawWord).replace(/\s+/g, '');
+  let h = 5381;
+  for (let i = 0; i < norm.length; i++) {
+    h = (((h << 5) + h) ^ norm.charCodeAt(i)) >>> 0;
+  }
+  return h.toString(36);
+}
+
 export {
   IMPOSTOR_WORDS,
   DRAW_WORDS,
@@ -467,5 +534,6 @@ export {
   HIVE_HERD_QUESTIONS,
   HIVE_JUST_ONE_WORDS,
   WAVELENGTH_SPECTRUMS,
-  BOMB_SYLLABLES
+  BOMB_SYLLABLES,
+  BOMB_SCRAMBLE_WORDS
 };

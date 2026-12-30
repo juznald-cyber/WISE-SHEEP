@@ -20,7 +20,7 @@ import { STOP_CATEGORIES, WORD_BLITZ_PROMPTS } from './data/stopGamesData.js';
 import { evaluateQuestionAnswers, formatResponseTime } from './services/scoring.js';
 
 const PARTY_A_MODULES = ['IMPOSTOR', 'DRAW_GUESS', 'GARTIC_PHONE'];
-const PARTY_B_MODULES = ['LIAR', 'HIVE_MIND', 'WAVELENGTH', 'BOMB_SYLLABLE'];
+const PARTY_B_MODULES = ['LIAR', 'HIVE_MIND', 'WAVELENGTH', 'BOMB_SYLLABLE', 'BOMB_SCRAMBLE'];
 const ALL_VALID_MODULES = ['MEZCLA', 'STOP', 'WORD_BLITZ', ...PARTY_A_MODULES, ...PARTY_B_MODULES, 'BIBLE', 'VERSE_ORDER', 'VENEZUELA', 'CHILE'];
 
 const PARTY_MODULE_META = {
@@ -30,7 +30,8 @@ const PARTY_MODULE_META = {
   LIAR: { icon: '🎭', name: '¡Mentiroso Creativo!', desc: 'Inventa mentiras convincentes para engañar a tus amigos y encuentra el dato real.', gradient: 'from-amber-500 via-orange-500 to-rose-600' },
   HIVE_MIND: { icon: '🧠', name: '¡Mente Colectiva!', desc: 'Modo Rebaño (coincide con la mayoría) o Pista Única (las repetidas se borran).', gradient: 'from-emerald-500 via-teal-500 to-cyan-600' },
   WAVELENGTH: { icon: '🧭', name: '¡Termómetro Mental!', desc: 'El Psíquico da una pista y todos mueven su dial 0–100 para atinarle al arco.', gradient: 'from-cyan-500 via-blue-600 to-violet-600' },
-  BOMB_SYLLABLE: { icon: '💣', name: '¡Bomba de Sílabas!', desc: 'Escribe una palabra que contenga las letras de la bomba antes del ¡BOOM!.', gradient: 'from-red-500 via-orange-500 to-amber-500' }
+  BOMB_SYLLABLE: { icon: '💣', name: '¡Bomba de Sílabas!', desc: 'Escribe una palabra que contenga las letras de la bomba antes del ¡BOOM!.', gradient: 'from-red-500 via-orange-500 to-amber-500' },
+  BOMB_SCRAMBLE: { icon: '🔤', name: '¡Bomba de Palabras!', desc: 'Arma la palabra desordenada (ej. NISEGES → GÉNESIS) en tu celular antes de que explote la bomba.', gradient: 'from-orange-500 via-rose-500 to-purple-600' }
 };
 
 export const DEFAULT_TEAMS = [
@@ -1530,6 +1531,7 @@ class WiseSheepApp {
     if (this.activeModule === 'HIVE_MIND') { this.partyB.startHiveMindMatch(); return; }
     if (this.activeModule === 'WAVELENGTH') { this.partyB.startWavelengthMatch(); return; }
     if (this.activeModule === 'BOMB_SYLLABLE') { this.partyB.startBombSyllableMatch(); return; }
+    if (this.activeModule === 'BOMB_SCRAMBLE') { this.partyB.startBombScrambleMatch(); return; }
     if (this.activeModule === 'MEZCLA') {
       this.mezcla.startMezclaMatch();
       return;
