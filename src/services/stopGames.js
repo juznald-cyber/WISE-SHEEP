@@ -19,6 +19,11 @@ import {
   STOP_SCORING,
   BLITZ_SCORING
 } from './stopEngine.js';
+import {
+  validateBlitzAnswer,
+  getBlitzPromptExamples
+} from './blitzValidator.js';
+import { ensureSpanishDictionaryLoaded } from './spanishDictionary.js';
 import { shuffleArray } from '../data/questions.js';
 import { sounds } from './sound.js';
 import { roomSync } from './firebase.js';
@@ -854,6 +859,7 @@ export class StopGamesController {
   startBlitzMatch() {
     this.stopAllTimers();
     this.readSetupConfigFromDom();
+    ensureSpanishDictionaryLoaded();
 
     let pool = this.blitzTheme === 'MIXED'
       ? [...WORD_BLITZ_PROMPTS]
@@ -1109,19 +1115,104 @@ export class StopGamesController {
     this.renderBlitzReviewBoard();
   }
 
+  setBlitzPlayerValidity(playerId, isValid) {
+    if (!this.app.isHost || this.blitzPointsCommitted) return;
+    const entry = this.blitzLastEval?.resultsByPlayer?.[playerId];
+    if (!entry || !entry.word) return;
+    sounds.playClick();
+    this.blitzOverrides[playerId] = Boolean(isValid);
+    this.renderBlitzReviewBoard();
+  }
+
+  approveAllBlitzSuspects() {
+    if (!this.app.isHost || this.blitzPointsCommitted) return;
+    const suspects = this.blitzLastEval?.suspectList || [];
+    if (suspects.length === 0) return;
+    sounds.playClick();
+    suspects.forEach(r => {
+      if (r.word) this.blitzOverrides[r.playerId] = true;
+    });
+    this.renderBlitzReviewBoard();
+  }
+
   renderBlitzReviewBoard() {
     const playerIds = Object.keys(this.app.players || {});
+    const promptId = this.blitzCurrentPrompt?.id || null;
     this.blitzLastEval = evaluateWordBlitzRound({
       submissions: this.blitzSubmissions,
       letter: this.blitzCurrentLetter,
       timeLimit: this.blitzTimeLimit,
       overrides: this.blitzOverrides,
-      playerIds
+      playerIds,
+      validateAnswer: (word, letter) => validateBlitzAnswer(word, promptId, letter)
     });
 
+    const examplesBar = document.getElementById('host-blitz-examples-bar');
+    if (examplesBar) {
+      const examples = getBlitzPromptExamples(promptId, this.blitzCurrentLetter, 6);
+      if (examples.length > 0) {
+        examplesBar.classList.remove('hidden');
+        examplesBar.innerText = `💡 Ejemplos con "${this.blitzCurrentLetter}": ${examples.join(', ')}`;
+      } else {
+        examplesBar.classList.add('hidden');
+        examplesBar.innerText = '';
+      }
+    }
+
+    const suspectPanel = document.getElementById('host-blitz-suspect-panel');
+    const suspectListEl = document.getElementById('host-blitz-suspect-list');
+    const suspectCountEl = document.getElementById('host-blitz-suspect-count');
+    const approveAllBtn = document.getElementById('btn-host-blitz-approve-all-suspects');
     const uniqueEl = document.getElementById('host-blitz-unique-list');
     const clashEl = document.getElementById('host-blitz-clash-list');
     const invalidEl = document.getElementById('host-blitz-invalid-list');
+
+    const suspects = this.blitzLastEval.suspectList || [];
+    if (suspectPanel && suspectListEl) {
+      if (suspects.length === 0) {
+        suspectPanel.classList.add('hidden');
+        suspectListEl.innerHTML = '';
+      } else {
+        suspectPanel.classList.remove('hidden');
+        if (suspectCountEl) suspectCountEl.innerText = String(suspects.length);
+        if (approveAllBtn) {
+          approveAllBtn.classList.toggle('hidden', this.blitzPointsCommitted || suspects.length < 2);
+        }
+        suspectListEl.innerHTML = suspects.map(r => {
+          const p = this.app.players[r.playerId] || { name: 'Jugador', avatar: '🐑' };
+          const safePid = r.playerId.replace(/'/g, "\\'");
+          const canAct = !this.blitzPointsCommitted;
+          return `
+            <div class="bg-rose-600/40 border-2 border-rose-300 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-white shadow-lg">
+              <div class="flex items-start gap-2.5 min-w-0">
+                <span class="text-2xl shrink-0">🔴</span>
+                <div class="min-w-0">
+                  <div class="font-black text-base sm:text-lg text-white break-words">"${this.app.escapeHtml(r.word)}"</div>
+                  <div class="text-xs text-rose-100 flex items-center gap-1.5 flex-wrap">
+                    <span>${p.avatar || '🐑'}</span>
+                    <span class="font-bold">${this.app.escapeHtml(p.name)}</span>
+                    ${r.responseTime !== null ? `<span>• ⏱️ ${formatResponseTime(r.responseTime)}</span>` : ''}
+                  </div>
+                  <div class="mt-1 inline-block text-[11px] font-bold bg-rose-950/75 border border-rose-300/60 text-rose-200 px-2 py-0.5 rounded-lg">
+                    ⚠️ ${this.app.escapeHtml(r.kbReason || 'No coincide con la base de este reto')}
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                ${canAct ? `
+                  <button type="button" onclick="app.stopGames.setBlitzPlayerValidity('${safePid}', true)" class="btn-3d px-3 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-xs border border-white">
+                    ✅ Validar
+                  </button>
+                  <button type="button" onclick="app.stopGames.setBlitzPlayerValidity('${safePid}', false)" class="btn-3d px-3 py-2 rounded-xl bg-rose-950/90 hover:bg-rose-900 text-rose-100 font-black text-xs border border-rose-300/70">
+                    ❌ Anular
+                  </button>
+                ` : '<span class="text-xs font-black text-rose-200 bg-rose-950/70 px-2.5 py-1 rounded-lg">0 pts</span>'}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
 
     if (uniqueEl) {
       if (this.blitzLastEval.uniqueList.length === 0) {
@@ -1132,8 +1223,13 @@ export class StopGamesController {
           const p = this.app.players[r.playerId] || { name: 'Jugador', avatar: '🐑' };
           const safePid = r.playerId.replace(/'/g, "\\'");
           const clickable = !this.blitzPointsCommitted;
+          const kbBadge = r.reason === 'APPROVED' && r.kbStatus === 'SUSPECT'
+            ? '<span class="bg-cyan-300 text-slate-950 font-black px-1.5 py-0.5 rounded text-[10px]">✓ Validada</span>'
+            : (r.kbStatus === 'VERIFIED'
+              ? '<span class="bg-emerald-300/25 border border-emerald-200/50 text-emerald-100 font-bold px-1.5 py-0.5 rounded text-[10px]">✓ En base</span>'
+              : '');
           return `
-            <button type="button" ${clickable ? `onclick="app.stopGames.toggleBlitzPlayerValidity('${safePid}')"` : 'disabled'} class="w-full text-left bg-emerald-500/25 hover:bg-emerald-500/35 border-2 border-emerald-300/80 rounded-2xl p-3 flex items-center justify-between gap-2 text-white shadow-lg transition">
+            <button type="button" ${clickable ? `onclick="app.stopGames.toggleBlitzPlayerValidity('${safePid}')"` : 'disabled'} class="w-full text-left bg-emerald-500/25 hover:bg-emerald-500/35 border-2 border-emerald-300/80 rounded-2xl p-3 flex items-center justify-between gap-2 text-white shadow-lg transition" title="${clickable ? 'Tocar para anular' : ''}">
               <div class="flex items-center gap-2.5 min-w-0">
                 <span class="text-xl shrink-0">${medals[idx] || `${idx + 1}°`}</span>
                 <span class="text-xl shrink-0">${p.avatar || '🐑'}</span>
@@ -1143,6 +1239,7 @@ export class StopGamesController {
                     <span class="font-bold">${this.app.escapeHtml(p.name)}</span>
                     ${r.responseTime !== null ? `<span>• ⏱️ ${formatResponseTime(r.responseTime)}</span>` : ''}
                     ${r.speedBonus > 0 ? `<span class="bg-amber-400 text-slate-950 font-black px-1.5 py-0.5 rounded text-[10px]">+${r.speedBonus} ⚡</span>` : ''}
+                    ${kbBadge}
                   </div>
                 </div>
               </div>
@@ -1210,12 +1307,14 @@ export class StopGamesController {
       window.confetti({ particleCount: 90, spread: 70, origin: { y: 0.65 } });
     }
 
+    const promptId = this.blitzCurrentPrompt?.id || null;
     const evalRes = this.blitzLastEval || evaluateWordBlitzRound({
       submissions: this.blitzSubmissions,
       letter: this.blitzCurrentLetter,
       timeLimit: this.blitzTimeLimit,
       overrides: this.blitzOverrides,
-      playerIds: Object.keys(this.app.players)
+      playerIds: Object.keys(this.app.players),
+      validateAnswer: (word, letter) => validateBlitzAnswer(word, promptId, letter)
     });
 
     const roundResults = {};

@@ -17,6 +17,7 @@ import { PartyGamesAController } from './services/partyGamesA.js';
 import { PartyGamesBController } from './services/partyGamesB.js';
 import { MEZCLA_MODES } from './services/mezclaEngine.js';
 import { STOP_CATEGORIES, WORD_BLITZ_PROMPTS } from './data/stopGamesData.js';
+import { BOMB_SCRAMBLE_WORDS } from './data/partyGamesData.js';
 import { evaluateQuestionAnswers, formatResponseTime } from './services/scoring.js';
 
 const PARTY_A_MODULES = ['IMPOSTOR', 'DRAW_GUESS', 'GARTIC_PHONE'];
@@ -380,6 +381,7 @@ class WiseSheepApp {
     setText('header-q-count', `${bibleTotal + vzlaTotal + chileTotal + verseTotal}`);
     setText('home-stop-cats-count', `${STOP_CATEGORIES.length}`);
     setText('home-blitz-prompts-count', `${WORD_BLITZ_PROMPTS.length}`);
+    setText('home-bomb-scramble-count', `${BOMB_SCRAMBLE_WORDS.length}`);
     setText('home-vzla-count', `${vzlaTotal}`);
     setText('home-chile-count', `${chileTotal}`);
     setText('home-verse-order-count', `${verseTotal}`);

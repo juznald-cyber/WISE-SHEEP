@@ -247,6 +247,7 @@ export function evaluateStopRound({
  * Evalúa una ronda de ⚡ ¡Basta Relámpago! (Palabra Única Express):
  * - Palabra válida y ÚNICA -> 500 a 950 pts por velocidad + bono Top-3 (+50/+25/+10, máx 1,000 pts)
  * - Palabra válida pero REPETIDA (💥 Choque de Mentes) -> 250 pts
+ * - Sospechosa según la base de conocimiento (🔴 marcada en rojo para cuestionar) -> 0 pts hasta que el anfitrión la valide
  * - Vacía, letra incorrecta o rechazada -> 0 pts
  */
 export function evaluateWordBlitzRound({
@@ -254,7 +255,8 @@ export function evaluateWordBlitzRound({
   letter = 'A',
   timeLimit = 20,
   overrides = {},
-  playerIds = null
+  playerIds = null,
+  validateAnswer = null
 }) {
   const safeLimit = Math.max(1, Number(timeLimit) || 20);
   const allPlayerIds = Array.from(new Set([
@@ -286,6 +288,17 @@ export function evaluateWordBlitzRound({
     const hasOverride = overrides && Object.prototype.hasOwnProperty.call(overrides, pid);
     const overrideVal = hasOverride ? Boolean(overrides[pid]) : null;
 
+    // Verificación semántica contra la base de conocimiento del reto (si se proporcionó validador)
+    let kbResult = null;
+    if (word && autoValid && typeof validateAnswer === 'function') {
+      kbResult = validateAnswer(word, letter);
+    }
+    const kbMatched = kbResult ? Boolean(kbResult.matched) : autoValid;
+    const kbStatus = !word
+      ? 'EMPTY'
+      : (!autoValid ? 'WRONG_LETTER' : (kbMatched ? 'VERIFIED' : 'SUSPECT'));
+    const kbReason = kbResult?.reason || (!autoValid && word ? `No empieza con "${letter}"` : '');
+
     let isValid = false;
     let reason = 'EMPTY';
     if (!word) {
@@ -294,12 +307,15 @@ export function evaluateWordBlitzRound({
     } else if (hasOverride) {
       isValid = overrideVal;
       reason = overrideVal ? 'APPROVED' : 'REJECTED';
-    } else if (autoValid) {
-      isValid = true;
-      reason = 'AUTO_VALID';
-    } else {
+    } else if (!autoValid) {
       isValid = false;
       reason = 'WRONG_LETTER';
+    } else if (kbStatus === 'SUSPECT') {
+      isValid = false;
+      reason = 'KB_SUSPECT';
+    } else {
+      isValid = true;
+      reason = kbResult ? 'KB_VERIFIED' : 'AUTO_VALID';
     }
 
     if (isValid && normWord) {
@@ -331,6 +347,8 @@ export function evaluateWordBlitzRound({
       overrideVal,
       isValid,
       reason,
+      kbStatus,
+      kbReason,
       serverTimeMs: sMs,
       unclampedTimeSec: Number.isFinite(rawTimeSec) ? rawTimeSec : safeLimit,
       rawTimeSec: clampedSec,
@@ -340,22 +358,35 @@ export function evaluateWordBlitzRound({
     };
   });
 
-  // Separar Únicas (competencia por velocidad) vs Repetidas (choque de mentes) vs Inválidas
+  // Separar Únicas (competencia por velocidad) vs Repetidas (choque de mentes) vs Sospechosas (rojas por revisar) vs Inválidas
   const uniqueValid = [];
   const repeatedValid = [];
+  const suspectEntries = [];
   const invalidEntries = [];
 
   for (const entry of draft) {
     if (!entry.isValid) {
-      invalidEntries.push({
-        ...entry,
-        status: entry.reason === 'EMPTY' ? 'EMPTY' : (entry.reason === 'REJECTED' ? 'REJECTED' : 'INVALID'),
-        pointsEarned: BLITZ_SCORING.INVALID_POINTS,
-        timeScore: 0,
-        speedBonus: 0,
-        speedRank: null,
-        duplicateCount: 0
-      });
+      if (entry.reason === 'KB_SUSPECT') {
+        suspectEntries.push({
+          ...entry,
+          status: 'SUSPECT',
+          pointsEarned: BLITZ_SCORING.INVALID_POINTS,
+          timeScore: 0,
+          speedBonus: 0,
+          speedRank: null,
+          duplicateCount: 0
+        });
+      } else {
+        invalidEntries.push({
+          ...entry,
+          status: entry.reason === 'EMPTY' ? 'EMPTY' : (entry.reason === 'REJECTED' ? 'REJECTED' : 'INVALID'),
+          pointsEarned: BLITZ_SCORING.INVALID_POINTS,
+          timeScore: 0,
+          speedBonus: 0,
+          speedRank: null,
+          duplicateCount: 0
+        });
+      }
     } else {
       const count = wordFreq[entry.normWord] || 1;
       if (count > 1) {
@@ -432,7 +463,7 @@ export function evaluateWordBlitzRound({
   });
 
   const resultsByPlayer = {};
-  [...scoredUnique, ...repeatedValid, ...invalidEntries].forEach(r => {
+  [...scoredUnique, ...repeatedValid, ...suspectEntries, ...invalidEntries].forEach(r => {
     resultsByPlayer[r.playerId] = r;
   });
 
@@ -442,6 +473,7 @@ export function evaluateWordBlitzRound({
     uniqueList: scoredUnique,
     repeatedList: repeatedValid,
     clashGroups: Object.values(clashMap),
+    suspectList: suspectEntries,
     invalidList: invalidEntries
   };
 }

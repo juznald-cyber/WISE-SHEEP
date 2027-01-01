@@ -275,7 +275,7 @@ export class PartyGamesBController {
       container.innerHTML = `
         <div class="space-y-4 bg-gradient-to-br from-orange-500/25 via-rose-600/25 to-purple-700/25 border-2 border-yellow-300/75 rounded-3xl p-4 sm:p-5">
           <div class="border-b border-white/15 pb-3">
-            <h4 class="font-display font-bold text-lg text-white flex items-center gap-2"><span>🔤</span> Configuración de ¡Bomba de Palabras! (Desordenadas)</h4>
+            <h4 class="font-display font-bold text-lg text-white flex items-center gap-2"><span>🔤</span> Configuración de ¡Bomba de Palabras!</h4>
             <p class="text-xs text-amber-100">Cada jugador recibe en su celular una palabra con las letras revueltas (ej. <strong>NISEGES → GÉNESIS</strong>). Si la arma a tiempo pasa la bomba al siguiente jugador; si no, ¡BOOM!.</p>
           </div>
           <div>
