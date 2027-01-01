@@ -2,7 +2,7 @@
 <html lang="es" class="min-h-full text-white">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
   <title>WISE SHEEP - Juegos Multijugador en Vivo (¡STOP!, Trivia y Más)</title>
   <meta name="description" content="Plataforma colorida de juegos multijugador en vivo desde tu celular con código PIN: ¡STOP! (Tutti Frutti), ¡Basta Relámpago!, ¡Ordena el Versículo!, Trivia Bíblica, Venezuela, Chile y Mímica." />
   <link rel="icon" type="image/jpeg" href="./logo.jpg" />
@@ -143,22 +143,45 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
-    /* Encabezado ultra compacto en celular durante juegos interactivos para evitar scroll */
+    /* Modo celular sin desplazamiento vertical: toda la partida cabe en 1 pantalla (100dvh) */
     @media (max-width: 640px) {
       body.compact-phone-header header {
-        padding-top: 0.3rem !important;
-        padding-bottom: 0.3rem !important;
+        padding: 0.25rem 0.65rem !important;
       }
       body.compact-phone-header header img {
-        width: 1.75rem !important;
-        height: 1.75rem !important;
+        width: 1.55rem !important;
+        height: 1.55rem !important;
       }
       body.compact-phone-header header p {
         display: none !important;
       }
       body.compact-phone-header header h1 {
-        font-size: 0.95rem !important;
+        font-size: 0.9rem !important;
         line-height: 1.1 !important;
+      }
+      body.compact-phone-header header .hide-on-player-phone {
+        display: none !important;
+      }
+      body.compact-phone-header header #btn-sound-toggle {
+        padding: 0.3rem 0.45rem !important;
+      }
+      body.phone-fit-game {
+        height: 100dvh;
+        max-height: 100dvh;
+        overflow: hidden !important;
+      }
+      body.phone-fit-game main#app-container {
+        flex: 1 1 0%;
+        min-height: 0 !important;
+        overflow: hidden !important;
+      }
+      body.phone-fit-game main#app-container > section:not(.hidden) {
+        height: 100% !important;
+        max-height: 100% !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+        padding: 0.4rem 0.5rem !important;
+        gap: 0.35rem !important;
       }
     }
   </style>
@@ -184,7 +207,7 @@
         <span>🗳️</span> <span class="hidden sm:inline">Votaciones</span>
       </button>
       <!-- Botón Mis Cuestionarios Personales -->
-      <button onclick="app.openCustomQuizModal()" class="px-2.5 py-1.5 rounded-xl bg-fuchsia-500/80 hover:bg-fuchsia-500 text-white text-xs font-extrabold border-2 border-fuchsia-200/50 flex items-center gap-1 transition shadow" title="Mis Cuestionarios Personales">
+      <button onclick="app.openCustomQuizModal()" class="hide-on-player-phone px-2.5 py-1.5 rounded-xl bg-fuchsia-500/80 hover:bg-fuchsia-500 text-white text-xs font-extrabold border-2 border-fuchsia-200/50 flex items-center gap-1 transition shadow" title="Mis Cuestionarios Personales">
         <span>⭐</span> <span class="hidden md:inline">Mis Quizzes</span>
       </button>
       <!-- Mute Button -->
@@ -192,11 +215,11 @@
         <span id="sound-icon">🔊</span>
       </button>
       <!-- Firebase / Settings Button -->
-      <button onclick="app.showSettingsModal()" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white transition text-sm" title="Configuración de Firebase">
+      <button onclick="app.showSettingsModal()" class="hide-on-player-phone p-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white transition text-sm" title="Configuración de Firebase">
         ⚙️
       </button>
       <!-- Questions Database Button -->
-      <button onclick="app.showQuestionsModal()" class="px-2.5 py-1.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 text-xs font-black border-2 border-white/60 flex items-center gap-1 transition shadow" title="Explorar Banco de Preguntas">
+      <button onclick="app.showQuestionsModal()" class="hide-on-player-phone px-2.5 py-1.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 text-xs font-black border-2 border-white/60 flex items-center gap-1 transition shadow" title="Explorar Banco de Preguntas">
         <span>📖</span> <span class="hidden sm:inline">Banco</span> (<span id="header-q-count">2304</span>)
       </button>
     </div>
@@ -2051,43 +2074,45 @@
     <!-- ============================================================= -->
     <!-- VIEW 8: PLAYER JOIN SCREEN (Pantalla en Celulares) -->
     <!-- ============================================================= -->
-    <section id="view-player-join" class="hidden flex-1 py-6 px-4 sm:p-6 max-w-md mx-auto w-full flex flex-col">
-      <div class="glass-card rounded-3xl p-5 sm:p-6 my-auto w-full">
-        <div class="text-center mb-5">
-          <img src="./logo.jpg" onerror="this.onerror=null; this.src='./public/logo.jpg';" alt="Logo" class="w-16 h-16 rounded-2xl border-2 border-yellow-300 mx-auto mb-2 object-cover glow-gold bg-indigo-900" />
-          <h3 class="font-display font-bold text-2xl sm:text-3xl text-white">¡Únete a la Sala! 🎉</h3>
-          <p class="text-xs text-indigo-200 mt-0.5">Ingresa el PIN de 4 dígitos de la pantalla principal</p>
+    <section id="view-player-join" class="hidden flex-1 py-2.5 px-3 sm:p-6 max-w-md mx-auto w-full flex flex-col">
+      <div class="glass-card rounded-2xl sm:rounded-3xl p-3.5 sm:p-6 my-auto w-full">
+        <div class="text-center mb-2.5 sm:mb-5">
+          <img src="./logo.jpg" onerror="this.onerror=null; this.src='./public/logo.jpg';" alt="Logo" class="w-11 h-11 sm:w-16 sm:h-16 rounded-2xl border-2 border-yellow-300 mx-auto mb-1.5 sm:mb-2 object-cover glow-gold bg-indigo-900" />
+          <h3 class="font-display font-bold text-xl sm:text-3xl text-white leading-tight">¡Únete a la Sala! 🎉</h3>
+          <p class="text-[11px] sm:text-xs text-indigo-200 mt-0.5">Ingresa el PIN de 4 dígitos de la pantalla principal</p>
         </div>
 
-        <form onsubmit="event.preventDefault(); app.joinRoomAsPlayer();" class="space-y-4">
-          <div>
-            <label class="block text-xs uppercase tracking-wider font-extrabold text-yellow-200 mb-1">Código PIN de la Sala:</label>
-            <input type="number" id="player-input-pin" required placeholder="Ej. 7429" class="w-full bg-white text-slate-900 placeholder:text-slate-400 border-2 border-white focus:border-yellow-300 rounded-2xl px-4 py-3 text-center text-2xl font-black tracking-widest outline-none shadow-inner" />
+        <form onsubmit="event.preventDefault(); app.joinRoomAsPlayer();" class="space-y-2.5 sm:space-y-4">
+          <div class="grid grid-cols-2 sm:grid-cols-1 gap-2 sm:gap-4">
+            <div>
+              <label class="block text-[11px] sm:text-xs uppercase tracking-wider font-extrabold text-yellow-200 mb-1">Código PIN:</label>
+              <input type="number" id="player-input-pin" required placeholder="Ej. 7429" class="w-full bg-white text-slate-900 placeholder:text-slate-400 border-2 border-white focus:border-yellow-300 rounded-xl sm:rounded-2xl px-2.5 py-2 sm:px-4 sm:py-3 text-center text-xl sm:text-2xl font-black tracking-widest outline-none shadow-inner" />
+            </div>
+
+            <div>
+              <label class="block text-[11px] sm:text-xs uppercase tracking-wider font-extrabold text-cyan-200 mb-1">Tu Nombre:</label>
+              <input type="text" id="player-input-name" required maxlength="15" placeholder="Ej. Camila..." class="w-full bg-white text-slate-900 placeholder:text-slate-400 border-2 border-white focus:border-cyan-300 rounded-xl sm:rounded-2xl px-2.5 py-2 sm:px-4 sm:py-3 text-center text-base sm:text-lg font-extrabold outline-none shadow-inner" />
+            </div>
           </div>
 
           <div>
-            <label class="block text-xs uppercase tracking-wider font-extrabold text-cyan-200 mb-1">Tu Nombre o Apodo:</label>
-            <input type="text" id="player-input-name" required maxlength="15" placeholder="Ej. Camila, Mateo..." class="w-full bg-white text-slate-900 placeholder:text-slate-400 border-2 border-white focus:border-cyan-300 rounded-2xl px-4 py-3 text-center text-lg font-extrabold outline-none shadow-inner" />
-          </div>
-
-          <div>
-            <label class="block text-xs uppercase tracking-wider font-extrabold text-indigo-100 mb-1.5 text-center">Elige tu Avatar:</label>
-            <div class="flex justify-center flex-wrap gap-2" id="avatar-selector"></div>
+            <label class="block text-[11px] sm:text-xs uppercase tracking-wider font-extrabold text-indigo-100 mb-1 text-center">Elige tu Avatar:</label>
+            <div class="flex justify-center flex-wrap gap-1.5 sm:gap-2" id="avatar-selector"></div>
           </div>
 
           <div id="player-team-selection-block">
-            <label class="block text-xs uppercase tracking-wider font-extrabold text-indigo-100 mb-1.5 text-center">Elige tu Equipo:</label>
-            <div id="player-teams-list" class="grid grid-cols-2 gap-2">
+            <label class="block text-[11px] sm:text-xs uppercase tracking-wider font-extrabold text-indigo-100 mb-1 text-center">Elige tu Equipo:</label>
+            <div id="player-teams-list" class="grid grid-cols-2 gap-1.5 sm:gap-2">
               <!-- Dynamically populated teams for 2 to 7 teams -->
             </div>
           </div>
 
-          <button type="submit" class="w-full btn-3d py-4 bg-gradient-to-r from-yellow-300 via-amber-400 to-orange-400 hover:from-yellow-200 hover:to-orange-300 text-slate-950 font-black text-lg rounded-2xl border-2 border-white glow-gold">
+          <button type="submit" class="w-full btn-3d py-3 sm:py-4 bg-gradient-to-r from-yellow-300 via-amber-400 to-orange-400 hover:from-yellow-200 hover:to-orange-300 text-slate-950 font-black text-base sm:text-lg rounded-2xl border-2 border-white glow-gold">
             ¡ENTRAR AHORA! 🚀
           </button>
         </form>
 
-        <button onclick="app.showHome()" class="w-full text-center text-xs font-bold text-indigo-200 hover:text-white mt-4">
+        <button onclick="app.showHome()" class="w-full text-center text-xs font-bold text-indigo-200 hover:text-white mt-2.5 sm:mt-4">
           ← Volver al Inicio
         </button>
       </div>
@@ -2096,21 +2121,21 @@
     <!-- ============================================================= -->
     <!-- VIEW 9: PLAYER LOBBY SCREEN (Esperando Inicio) -->
     <!-- ============================================================= -->
-    <section id="view-player-lobby" class="hidden flex-1 py-6 px-4 max-w-md mx-auto w-full flex flex-col items-center text-center">
-      <div class="glass-card rounded-3xl p-6 sm:p-8 w-full my-auto">
-        <div class="mb-3">
+    <section id="view-player-lobby" class="hidden flex-1 py-4 px-3 sm:py-6 sm:px-4 max-w-md mx-auto w-full flex flex-col items-center justify-center text-center">
+      <div class="glass-card rounded-2xl sm:rounded-3xl p-4 sm:p-8 w-full my-auto">
+        <div class="mb-2 sm:mb-3">
           <span id="player-lobby-module-badge" class="inline-flex items-center gap-1 text-[11px] font-extrabold px-3 py-1 rounded-full bg-indigo-600/80 border border-indigo-300/60 text-white">
             📖 Módulo Bíblico
           </span>
         </div>
-        <div class="text-6xl mb-3 animate-bounce-slow" id="player-my-avatar">🐑</div>
-        <h3 class="font-display text-3xl font-bold text-white" id="player-my-name">Corderito</h3>
-        <p class="text-xs text-yellow-200 font-extrabold mt-1" id="player-my-team-badge">Equipo Hombres 🦁</p>
+        <div class="text-5xl sm:text-6xl mb-2 sm:mb-3 animate-bounce-slow" id="player-my-avatar">🐑</div>
+        <h3 class="font-display text-2xl sm:text-3xl font-bold text-white" id="player-my-name">Corderito</h3>
+        <p class="text-xs text-yellow-200 font-extrabold mt-0.5 sm:mt-1" id="player-my-team-badge">Equipo Hombres 🦁</p>
 
-        <div class="mt-7 p-4 bg-white/15 rounded-2xl border-2 border-white/25">
-          <div class="inline-block animate-spin text-2xl mb-2">⏳</div>
-          <p class="font-extrabold text-white text-sm">¡Estás conectado a la sala!</p>
-          <p class="text-xs text-indigo-100 mt-1">Mira la pantalla principal mientras el anfitrión inicia el juego...</p>
+        <div class="mt-4 sm:mt-7 p-3 sm:p-4 bg-white/15 rounded-2xl border-2 border-white/25">
+          <div class="inline-block animate-spin text-xl sm:text-2xl mb-1 sm:mb-2">⏳</div>
+          <p class="font-extrabold text-white text-xs sm:text-sm">¡Estás conectado a la sala!</p>
+          <p class="text-[11px] sm:text-xs text-indigo-100 mt-0.5 sm:mt-1">Mira la pantalla principal mientras el anfitrión inicia el juego...</p>
         </div>
       </div>
     </section>
@@ -2118,73 +2143,73 @@
     <!-- ============================================================= -->
     <!-- VIEW 10B: PLAYER 🛑 ¡STOP! CONTROLLER (Celular) -->
     <!-- ============================================================= -->
-    <section id="view-player-stop" class="hidden flex-1 p-3 sm:p-4 max-w-md mx-auto w-full flex flex-col gap-3">
+    <section id="view-player-stop" class="hidden flex-1 p-2 sm:p-4 max-w-md mx-auto w-full flex flex-col gap-2 sm:gap-3 min-h-0">
       <!-- Top Bar del jugador en ¡STOP! -->
-      <div class="glass-card rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2 min-w-0">
-          <span id="player-stop-avatar" class="text-2xl shrink-0">🐑</span>
+      <div class="glass-card rounded-2xl px-2.5 py-1.5 sm:px-3.5 sm:py-2.5 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+          <span id="player-stop-avatar" class="text-xl sm:text-2xl shrink-0">🐑</span>
           <div class="min-w-0">
             <div id="player-stop-name" class="font-extrabold text-xs sm:text-sm text-white truncate max-w-[110px]">Jugador</div>
             <div id="player-stop-round-badge" class="text-[10px] font-bold text-yellow-200">Letra 1/5</div>
           </div>
         </div>
 
-        <div class="flex items-center gap-2.5 shrink-0">
+        <div class="flex items-center gap-2 shrink-0">
           <div class="text-right">
-            <div class="text-[10px] text-indigo-200 font-bold">Puntos</div>
+            <div class="text-[9px] sm:text-[10px] text-indigo-200 font-bold">Puntos</div>
             <div id="player-stop-score" class="font-black text-cyan-300 text-sm sm:text-base leading-none">0</div>
           </div>
-          <div class="stop-letter-orb w-12 h-12 rounded-2xl border-2 border-white flex items-center justify-center shrink-0">
-            <span id="player-stop-letter-badge" class="font-display font-bold text-2xl text-slate-950">M</span>
+          <div class="stop-letter-orb w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl border-2 border-white flex items-center justify-center shrink-0">
+            <span id="player-stop-letter-badge" class="font-display font-bold text-xl sm:text-2xl text-slate-950">M</span>
           </div>
         </div>
       </div>
 
       <!-- Estado 1: Ruleta Girando -->
-      <div id="player-stop-spinning-box" class="hidden flex-1 glass-card rounded-3xl p-8 flex flex-col items-center justify-center text-center gap-3">
-        <div class="text-6xl animate-spin">🎲</div>
-        <h4 class="font-display font-bold text-2xl text-yellow-300">¡Girando la Ruleta!</h4>
+      <div id="player-stop-spinning-box" class="hidden flex-1 min-h-0 glass-card rounded-2xl sm:rounded-3xl p-5 sm:p-8 flex flex-col items-center justify-center text-center gap-2 sm:gap-3">
+        <div class="text-5xl sm:text-6xl animate-spin">🎲</div>
+        <h4 class="font-display font-bold text-xl sm:text-2xl text-yellow-300">¡Girando la Ruleta!</h4>
         <p class="text-xs sm:text-sm text-indigo-100">Mira la pantalla principal para descubrir la letra de esta ronda...</p>
       </div>
 
       <!-- Estado 2: Formulario de Categorías + Botón ¡STOP! -->
-      <div id="player-stop-form-box" class="hidden flex-1 flex flex-col gap-3 min-h-0">
-        <div class="flex items-center justify-between px-1">
-          <span class="text-xs font-extrabold text-yellow-200">✍️ Escribe tus palabras:</span>
-          <span id="player-stop-progress" class="text-xs font-black bg-white/20 border border-white/30 text-white px-2.5 py-0.5 rounded-full">0 / 6 válidas</span>
+      <div id="player-stop-form-box" class="hidden flex-1 flex flex-col gap-1.5 sm:gap-3 min-h-0">
+        <div class="flex items-center justify-between px-1 shrink-0">
+          <span class="text-[11px] sm:text-xs font-extrabold text-yellow-200">✍️ Escribe tus palabras:</span>
+          <span id="player-stop-progress" class="text-[11px] sm:text-xs font-black bg-white/20 border border-white/30 text-white px-2 py-0.5 rounded-full">0 / 6 válidas</span>
         </div>
 
-        <div id="player-stop-inputs-list" class="space-y-2.5 flex-1 overflow-y-auto pr-0.5">
+        <div id="player-stop-inputs-list" class="grid grid-cols-2 sm:grid-cols-1 gap-1.5 sm:gap-2.5 flex-1 min-h-0 overflow-y-auto content-start pr-0.5">
           <!-- Inputs de categorías renderizados dinámicamente -->
         </div>
 
         <!-- Botones de acción pegados abajo -->
-        <div class="pt-1 space-y-2 shrink-0">
-          <button type="button" id="btn-player-call-stop" onclick="app.stopGames.submitPlayerStopAnswers(true, false)" disabled class="w-full py-3.5 rounded-2xl font-black text-sm text-indigo-200/70 bg-white/10 border-2 border-white/15 cursor-not-allowed flex items-center justify-center gap-2">
+        <div class="pt-0.5 space-y-1.5 sm:space-y-2 shrink-0">
+          <button type="button" id="btn-player-call-stop" onclick="app.stopGames.submitPlayerStopAnswers(true, false)" disabled class="w-full py-2.5 sm:py-3.5 rounded-xl sm:rounded-2xl font-black text-xs sm:text-sm text-indigo-200/70 bg-white/10 border-2 border-white/15 cursor-not-allowed flex items-center justify-center gap-1.5">
             <span id="btn-player-call-stop-label">Completa las categorías para ¡STOP!</span>
           </button>
-          <button type="button" id="btn-player-stop-send-early" onclick="app.stopGames.submitPlayerStopAnswers(false, false)" disabled class="w-full py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white font-bold text-xs opacity-40 transition">
+          <button type="button" id="btn-player-stop-send-early" onclick="app.stopGames.submitPlayerStopAnswers(false, false)" disabled class="w-full py-1.5 sm:py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white font-bold text-[11px] sm:text-xs opacity-40 transition">
             📤 Enviar mis palabras sin gritar STOP
           </button>
         </div>
       </div>
 
       <!-- Estado 3: Esperando / Revisando -->
-      <div id="player-stop-wait-box" class="hidden flex-1 glass-card rounded-3xl p-6 flex flex-col items-center justify-center text-center gap-2">
-        <div class="text-5xl animate-bounce-slow">🛑</div>
-        <h4 id="player-stop-wait-title" class="font-display font-bold text-2xl text-yellow-300">¡Palabras Enviadas!</h4>
+      <div id="player-stop-wait-box" class="hidden flex-1 min-h-0 glass-card rounded-2xl sm:rounded-3xl p-4 sm:p-6 flex flex-col items-center justify-center text-center gap-2">
+        <div class="text-4xl sm:text-5xl animate-bounce-slow">🛑</div>
+        <h4 id="player-stop-wait-title" class="font-display font-bold text-xl sm:text-2xl text-yellow-300">¡Palabras Enviadas!</h4>
         <p id="player-stop-wait-desc" class="text-xs sm:text-sm text-indigo-100">Mira la pantalla principal mientras el anfitrión valida las palabras...</p>
       </div>
 
       <!-- Estado 4: Resultado de la Letra -->
-      <div id="player-stop-result-box" class="hidden flex-1 glass-card rounded-3xl p-5 flex flex-col gap-3 text-center">
-        <div>
-          <div class="text-4xl mb-1">🎉</div>
-          <div class="text-xs uppercase tracking-widest font-black text-yellow-200">Puntaje de esta Letra</div>
-          <div id="player-stop-result-points" class="font-display font-bold text-3xl text-emerald-300 mt-0.5">+500 puntos</div>
-          <div id="player-stop-result-meta" class="text-xs font-bold text-indigo-100 mt-1">🟢 4 únicas • 🟡 2 repetidas</div>
+      <div id="player-stop-result-box" class="hidden flex-1 min-h-0 glass-card rounded-2xl sm:rounded-3xl p-3 sm:p-5 flex flex-col gap-2 sm:gap-3 text-center">
+        <div class="shrink-0">
+          <div class="text-3xl sm:text-4xl mb-0.5">🎉</div>
+          <div class="text-[10px] sm:text-xs uppercase tracking-widest font-black text-yellow-200">Puntaje de esta Letra</div>
+          <div id="player-stop-result-points" class="font-display font-bold text-2xl sm:text-3xl text-emerald-300 mt-0.5">+500 puntos</div>
+          <div id="player-stop-result-meta" class="text-[11px] sm:text-xs font-bold text-indigo-100 mt-0.5">🟢 4 únicas • 🟡 2 repetidas</div>
         </div>
-        <div id="player-stop-result-items" class="space-y-2 flex-1 overflow-y-auto">
+        <div id="player-stop-result-items" class="grid grid-cols-2 sm:grid-cols-1 gap-1.5 sm:gap-2 flex-1 min-h-0 overflow-y-auto content-start">
           <!-- Per-category badges -->
         </div>
       </div>
@@ -2193,38 +2218,41 @@
     <!-- ============================================================= -->
     <!-- VIEW 10C: PLAYER ⚡ ¡BASTA RELÁMPAGO! CONTROLLER (Celular) -->
     <!-- ============================================================= -->
-    <section id="view-player-blitz" class="hidden flex-1 p-3 sm:p-4 max-w-md mx-auto w-full flex flex-col gap-3">
+    <section id="view-player-blitz" class="hidden flex-1 p-2 sm:p-4 max-w-md mx-auto w-full flex flex-col gap-2 sm:gap-3 min-h-0">
       <!-- Top Bar -->
-      <div class="glass-card rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2 min-w-0">
-          <span id="player-blitz-avatar" class="text-2xl shrink-0">🐑</span>
+      <div class="glass-card rounded-2xl px-2.5 py-1.5 sm:px-3.5 sm:py-2.5 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+          <span id="player-blitz-avatar" class="text-xl sm:text-2xl shrink-0">🐑</span>
           <div class="min-w-0">
             <div id="player-blitz-name" class="font-extrabold text-xs sm:text-sm text-white truncate max-w-[110px]">Jugador</div>
             <div id="player-blitz-round-badge" class="text-[10px] font-bold text-amber-200">Reto 1/8</div>
           </div>
         </div>
         <div class="text-right shrink-0">
-          <div class="text-[10px] text-indigo-200 font-bold">Puntos</div>
-          <div id="player-blitz-score" class="font-black text-cyan-300 text-base leading-none">0</div>
+          <div class="text-[9px] sm:text-[10px] text-indigo-200 font-bold">Puntos</div>
+          <div id="player-blitz-score" class="font-black text-cyan-300 text-sm sm:text-base leading-none">0</div>
         </div>
       </div>
 
-      <!-- Formulario de 1 palabra rápida -->
-      <form id="player-blitz-form-box" onsubmit="event.preventDefault(); app.stopGames.submitPlayerBlitzWord(false);" class="hidden flex-1 glass-card rounded-3xl p-5 flex flex-col justify-between gap-4">
-        <div class="text-center space-y-3">
-          <div id="player-blitz-prompt-icon" class="text-5xl">🏖️</div>
-          <h4 id="player-blitz-prompt-text" class="font-display font-bold text-2xl text-white leading-snug">
-            Algo que llevas a la playa
-          </h4>
-          <div class="flex flex-col items-center pt-1">
-            <span class="text-[11px] uppercase tracking-widest font-black text-yellow-200 mb-1.5">Empieza con la letra:</span>
-            <div class="stop-letter-orb w-20 h-20 rounded-3xl border-4 border-white flex items-center justify-center">
-              <span id="player-blitz-letter-badge" class="font-display font-bold text-5xl text-slate-950">C</span>
+      <!-- Formulario de 1 palabra rápida (compacto para caber con teclado abierto) -->
+      <form id="player-blitz-form-box" onsubmit="event.preventDefault(); app.stopGames.submitPlayerBlitzWord(false);" class="hidden flex-1 min-h-0 glass-card rounded-2xl sm:rounded-3xl p-3 sm:p-5 flex flex-col justify-start sm:justify-between gap-2.5 sm:gap-4">
+        <div class="flex items-center gap-3 text-left sm:flex-col sm:text-center sm:space-y-2.5">
+          <div class="flex flex-col items-center shrink-0 sm:order-2">
+            <span class="hidden sm:inline text-[11px] uppercase tracking-widest font-black text-yellow-200 mb-1.5">Empieza con la letra:</span>
+            <div class="stop-letter-orb w-14 h-14 sm:w-20 sm:h-20 rounded-2xl sm:rounded-3xl border-2 sm:border-4 border-white flex items-center justify-center">
+              <span id="player-blitz-letter-badge" class="font-display font-bold text-3xl sm:text-5xl text-slate-950">C</span>
             </div>
+            <span class="sm:hidden text-[9px] uppercase font-black text-yellow-200 mt-0.5">Letra</span>
+          </div>
+          <div class="min-w-0 flex-1 sm:order-1">
+            <div id="player-blitz-prompt-icon" class="text-2xl sm:text-5xl leading-none mb-0.5 sm:mb-1.5">🏖️</div>
+            <h4 id="player-blitz-prompt-text" class="font-display font-bold text-base sm:text-2xl text-white leading-snug">
+              Algo que llevas a la playa
+            </h4>
           </div>
         </div>
 
-        <div class="space-y-3">
+        <div class="space-y-2 sm:space-y-3 shrink-0">
           <input
             type="text"
             id="player-blitz-input"
@@ -2233,46 +2261,46 @@
             maxlength="40"
             oninput="app.stopGames.onPlayerBlitzInput()"
             placeholder='Escribe tu palabra única...'
-            class="w-full bg-white text-slate-900 placeholder:text-slate-400 font-black text-center text-xl px-4 py-4 rounded-2xl border-4 border-white focus:border-yellow-300 outline-none shadow-xl"
+            class="w-full bg-white text-slate-900 placeholder:text-slate-400 font-black text-center text-lg sm:text-xl px-3.5 py-2.5 sm:px-4 sm:py-4 rounded-xl sm:rounded-2xl border-2 sm:border-4 border-white focus:border-yellow-300 outline-none shadow-xl"
           />
-          <div id="player-blitz-input-hint" class="text-xs font-bold text-indigo-100/80 text-center">
+          <div id="player-blitz-input-hint" class="text-[11px] sm:text-xs font-bold text-indigo-100/80 text-center">
             Tu palabra debe empezar con la letra activa
           </div>
-          <button type="submit" id="btn-player-blitz-submit" disabled class="w-full py-4 rounded-2xl font-black text-base text-indigo-200/70 bg-white/10 border-2 border-white/15 cursor-not-allowed">
+          <button type="submit" id="btn-player-blitz-submit" disabled class="w-full py-3 sm:py-4 rounded-xl sm:rounded-2xl font-black text-sm sm:text-base text-indigo-200/70 bg-white/10 border-2 border-white/15 cursor-not-allowed">
             ⚡ ¡ENVIAR PALABRA!
           </button>
         </div>
       </form>
 
       <!-- Esperando / Revisando -->
-      <div id="player-blitz-wait-box" class="hidden flex-1 glass-card rounded-3xl p-6 flex flex-col items-center justify-center text-center gap-2">
-        <div class="text-5xl animate-pulse">⚡</div>
-        <h4 id="player-blitz-wait-title" class="font-display font-bold text-2xl text-yellow-300">¡Palabra Enviada!</h4>
+      <div id="player-blitz-wait-box" class="hidden flex-1 min-h-0 glass-card rounded-2xl sm:rounded-3xl p-4 sm:p-6 flex flex-col items-center justify-center text-center gap-2">
+        <div class="text-4xl sm:text-5xl animate-pulse">⚡</div>
+        <h4 id="player-blitz-wait-title" class="font-display font-bold text-xl sm:text-2xl text-yellow-300">¡Palabra Enviada!</h4>
         <p id="player-blitz-wait-desc" class="text-xs sm:text-sm text-indigo-100">¡Ojalá nadie más haya pensado la misma palabra!</p>
       </div>
 
       <!-- Resultado del Reto -->
-      <div id="player-blitz-result-box" class="hidden flex-1 flex flex-col items-center justify-center text-center p-6 rounded-3xl border-2 border-emerald-300 bg-emerald-600/35 text-white shadow-2xl">
-        <div id="player-blitz-res-icon" class="text-6xl mb-2 animate-bounce-slow">✨</div>
-        <h4 id="player-blitz-res-title" class="font-display font-bold text-2xl text-white">¡PALABRA ÚNICA!</h4>
-        <div id="player-blitz-res-word" class="text-xl font-black text-yellow-200 mt-1">"Camiseta"</div>
-        <div id="player-blitz-res-points" class="font-display font-bold text-3xl text-emerald-300 mt-2">+950 puntos</div>
-        <div id="player-blitz-res-meta" class="text-xs font-bold text-white/90 mt-2"></div>
+      <div id="player-blitz-result-box" class="hidden flex-1 min-h-0 flex flex-col items-center justify-center text-center p-4 sm:p-6 rounded-2xl sm:rounded-3xl border-2 border-emerald-300 bg-emerald-600/35 text-white shadow-2xl">
+        <div id="player-blitz-res-icon" class="text-5xl sm:text-6xl mb-1.5 sm:mb-2 animate-bounce-slow">✨</div>
+        <h4 id="player-blitz-res-title" class="font-display font-bold text-xl sm:text-2xl text-white">¡PALABRA ÚNICA!</h4>
+        <div id="player-blitz-res-word" class="text-lg sm:text-xl font-black text-yellow-200 mt-1">"Camiseta"</div>
+        <div id="player-blitz-res-points" class="font-display font-bold text-2xl sm:text-3xl text-emerald-300 mt-1.5 sm:mt-2">+950 puntos</div>
+        <div id="player-blitz-res-meta" class="text-xs font-bold text-white/90 mt-1.5 sm:mt-2"></div>
       </div>
     </section>
 
     <!-- ============================================================= -->
     <!-- VIEW 10D: PLAYER 🎨 ¡MEZCLA! PAD TÁCTIL (Celular en la Mesa) -->
     <!-- ============================================================= -->
-    <section id="view-player-mezcla" class="hidden flex-1 p-3 max-w-md mx-auto w-full flex flex-col gap-2.5 min-h-[calc(100dvh-76px)]">
+    <section id="view-player-mezcla" class="hidden flex-1 p-2 sm:p-3 max-w-md mx-auto w-full flex flex-col gap-2 min-h-0">
       <!-- Barra compacta superior con recordatorio de TU color -->
-      <div class="glass-card rounded-2xl px-3.5 py-2 flex items-center justify-between gap-2 shrink-0">
-        <span id="player-mezcla-my-color-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border-2 bg-red-500 text-white border-red-200 font-black text-xs shadow">
+      <div class="glass-card rounded-2xl px-3 py-1.5 sm:px-3.5 sm:py-2 flex items-center justify-between gap-2 shrink-0">
+        <span id="player-mezcla-my-color-pill" class="inline-flex items-center gap-1.5 px-3 py-0.5 sm:py-1 rounded-full border-2 bg-red-500 text-white border-red-200 font-black text-xs shadow">
           Tu color: ▲ Rojo
         </span>
         <div class="flex items-center gap-1.5">
           <span class="text-[10px] uppercase font-bold text-indigo-200">Pts:</span>
-          <span id="player-mezcla-score" class="font-black text-cyan-300 text-base">0</span>
+          <span id="player-mezcla-score" class="font-black text-cyan-300 text-sm sm:text-base">0</span>
         </div>
       </div>
 
@@ -2284,139 +2312,139 @@
         onpointerdown="app.mezcla.onPlayerPadPointerDown(event)"
         onpointerup="app.mezcla.onPlayerPadPointerUp(event)"
         onpointercancel="app.mezcla.onPlayerPadPointerUp(event)"
-        class="flex-1 rounded-[2rem] border-4 border-white/25 bg-indigo-950/85 text-white flex flex-col items-center justify-center text-center p-6 shadow-2xl select-none min-h-[380px]"
+        class="flex-1 min-h-0 rounded-[1.5rem] sm:rounded-[2rem] border-4 border-white/25 bg-indigo-950/85 text-white flex flex-col items-center justify-center text-center p-4 sm:p-6 shadow-2xl select-none"
       >
-        <div class="text-6xl mb-3">🎨</div>
-        <div class="font-display font-bold text-2xl">Preparando tablero de ¡MEZCLA!...</div>
+        <div class="text-5xl sm:text-6xl mb-2 sm:mb-3">🎨</div>
+        <div class="font-display font-bold text-xl sm:text-2xl">Preparando tablero de ¡MEZCLA!...</div>
       </div>
     </section>
 
     <!-- ============================================================= -->
     <!-- VIEW 9E: PLAYER PARTY GAMES (Celular para Juegos de Fiesta) -->
     <!-- ============================================================= -->
-    <section id="view-player-party" class="hidden flex-1 p-2 sm:p-4 max-w-lg mx-auto w-full flex flex-col">
-      <div id="player-party-root" class="flex-1 flex flex-col justify-start gap-2"></div>
+    <section id="view-player-party" class="hidden flex-1 p-2 sm:p-4 max-w-lg mx-auto w-full flex flex-col min-h-0">
+      <div id="player-party-root" class="flex-1 min-h-0 flex flex-col justify-start gap-1.5 sm:gap-2"></div>
     </section>
 
     <!-- ============================================================= -->
     <!-- VIEW 10: PLAYER GAME CONTROLLER (Trivia) -->
     <!-- ============================================================= -->
-    <section id="view-player-game" class="hidden flex-1 p-3 md:p-6 max-w-md mx-auto w-full flex flex-col justify-between">
-      <div class="flex items-center justify-between glass-card px-3.5 py-2.5 rounded-2xl mb-3">
+    <section id="view-player-game" class="hidden flex-1 p-2 md:p-6 max-w-md mx-auto w-full flex flex-col justify-between min-h-0">
+      <div class="flex items-center justify-between glass-card px-2.5 py-1.5 sm:px-3.5 sm:py-2.5 rounded-2xl mb-1.5 sm:mb-3 shrink-0">
         <div class="flex items-center gap-1.5 min-w-0">
-          <span id="player-game-avatar" class="text-xl shrink-0">🐑</span>
+          <span id="player-game-avatar" class="text-lg sm:text-xl shrink-0">🐑</span>
           <span id="player-game-name" class="font-extrabold text-xs sm:text-sm text-white truncate max-w-[85px] sm:max-w-[110px]">Jugador</span>
         </div>
-        <span id="player-game-round-badge" class="text-[10px] sm:text-xs font-black text-slate-950 bg-yellow-300 px-2.5 py-0.5 rounded-lg shrink-0">Ronda 1/3</span>
+        <span id="player-game-round-badge" class="text-[10px] sm:text-xs font-black text-slate-950 bg-yellow-300 px-2 py-0.5 rounded-lg shrink-0">Ronda 1/3</span>
         <div class="flex items-center gap-1 shrink-0">
           <span class="text-[10px] text-indigo-200 font-bold">Pts:</span>
           <span id="player-game-score" class="font-black text-cyan-300 text-sm sm:text-base">0</span>
         </div>
       </div>
 
-      <div id="player-waiting-state" class="hidden flex-1 flex flex-col items-center justify-center text-center p-6 glass-card rounded-3xl mb-3">
-        <div class="text-4xl mb-3 animate-pulse" id="player-state-icon">✅</div>
-        <h4 class="text-xl font-bold text-white mb-1" id="player-state-title">¡Respuesta Enviada!</h4>
-        <p class="text-xs text-slate-400" id="player-state-desc">Esperando a los demás o que termine el tiempo...</p>
+      <div id="player-waiting-state" class="hidden flex-1 min-h-0 flex flex-col items-center justify-center text-center p-4 sm:p-6 glass-card rounded-2xl sm:rounded-3xl mb-1.5 sm:mb-3">
+        <div class="text-3xl sm:text-4xl mb-2 sm:mb-3 animate-pulse" id="player-state-icon">✅</div>
+        <h4 class="text-lg sm:text-xl font-bold text-white mb-1" id="player-state-title">¡Respuesta Enviada!</h4>
+        <p class="text-xs text-slate-300" id="player-state-desc">Esperando a los demás o que termine el tiempo...</p>
       </div>
 
-      <div id="player-buttons-grid" class="grid grid-cols-2 gap-3 flex-1">
-        <button onclick="app.submitPlayerAnswer(0)" id="btn-answer-0" class="btn-3d bg-red-600 active:bg-red-700 rounded-3xl flex flex-col items-center justify-center p-4 text-white shadow-xl">
-          <span class="text-5xl font-black mb-1">▲</span>
+      <div id="player-buttons-grid" class="grid grid-cols-2 gap-2 sm:gap-3 flex-1 min-h-0">
+        <button onclick="app.submitPlayerAnswer(0)" id="btn-answer-0" class="btn-3d bg-red-600 active:bg-red-700 rounded-2xl sm:rounded-3xl flex flex-col items-center justify-center p-2.5 sm:p-4 text-white shadow-xl">
+          <span class="text-4xl sm:text-5xl font-black mb-0.5 sm:mb-1">▲</span>
           <span id="player-btn-label-0" class="text-xs font-bold text-red-100 uppercase tracking-wider">Rojo</span>
         </button>
-        <button onclick="app.submitPlayerAnswer(1)" id="btn-answer-1" class="btn-3d bg-blue-600 active:bg-blue-700 rounded-3xl flex flex-col items-center justify-center p-4 text-white shadow-xl">
-          <span class="text-5xl font-black mb-1">◆</span>
+        <button onclick="app.submitPlayerAnswer(1)" id="btn-answer-1" class="btn-3d bg-blue-600 active:bg-blue-700 rounded-2xl sm:rounded-3xl flex flex-col items-center justify-center p-2.5 sm:p-4 text-white shadow-xl">
+          <span class="text-4xl sm:text-5xl font-black mb-0.5 sm:mb-1">◆</span>
           <span id="player-btn-label-1" class="text-xs font-bold text-blue-100 uppercase tracking-wider">Azul</span>
         </button>
-        <button onclick="app.submitPlayerAnswer(2)" id="btn-answer-2" class="btn-3d bg-amber-500 active:bg-amber-600 rounded-3xl flex flex-col items-center justify-center p-4 text-white shadow-xl">
-          <span class="text-5xl font-black mb-1">●</span>
+        <button onclick="app.submitPlayerAnswer(2)" id="btn-answer-2" class="btn-3d bg-amber-500 active:bg-amber-600 rounded-2xl sm:rounded-3xl flex flex-col items-center justify-center p-2.5 sm:p-4 text-white shadow-xl">
+          <span class="text-4xl sm:text-5xl font-black mb-0.5 sm:mb-1">●</span>
           <span id="player-btn-label-2" class="text-xs font-bold text-amber-100 uppercase tracking-wider">Amarillo</span>
         </button>
-        <button onclick="app.submitPlayerAnswer(3)" id="btn-answer-3" class="btn-3d bg-emerald-600 active:bg-emerald-700 rounded-3xl flex flex-col items-center justify-center p-4 text-white shadow-xl">
-          <span class="text-5xl font-black mb-1">■</span>
+        <button onclick="app.submitPlayerAnswer(3)" id="btn-answer-3" class="btn-3d bg-emerald-600 active:bg-emerald-700 rounded-2xl sm:rounded-3xl flex flex-col items-center justify-center p-2.5 sm:p-4 text-white shadow-xl">
+          <span class="text-4xl sm:text-5xl font-black mb-0.5 sm:mb-1">■</span>
           <span id="player-btn-label-3" class="text-xs font-bold text-emerald-100 uppercase tracking-wider">Verde</span>
         </button>
       </div>
 
       <!-- Constructor Táctil para ¡Ordena el Versículo! (Celular del Jugador) -->
-      <div id="player-verse-builder" class="hidden flex-1 flex flex-col gap-2.5 min-h-0">
-        <div class="bg-emerald-950/50 border border-emerald-500/40 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+      <div id="player-verse-builder" class="hidden flex-1 flex flex-col gap-1.5 sm:gap-2.5 min-h-0">
+        <div class="bg-emerald-950/50 border border-emerald-500/40 rounded-xl sm:rounded-2xl px-2.5 py-1.5 sm:px-3.5 sm:py-2.5 flex items-center justify-between gap-2 shrink-0">
           <div class="min-w-0">
-            <div class="text-[10px] uppercase tracking-wider font-extrabold text-emerald-300">🧩 Ordena el Versículo</div>
-            <div id="player-verse-ref" class="font-black text-sm sm:text-base text-white truncate">📖 Filipenses 4:13</div>
+            <div class="text-[9px] sm:text-[10px] uppercase tracking-wider font-extrabold text-emerald-300">🧩 Ordena el Versículo</div>
+            <div id="player-verse-ref" class="font-black text-xs sm:text-base text-white truncate">📖 Filipenses 4:13</div>
           </div>
-          <span id="player-verse-progress" class="shrink-0 text-xs font-black bg-slate-900 border border-emerald-500/40 text-emerald-300 px-2.5 py-1 rounded-xl">
+          <span id="player-verse-progress" class="shrink-0 text-[11px] sm:text-xs font-black bg-slate-900 border border-emerald-500/40 text-emerald-300 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-xl">
             0 / 5
           </span>
         </div>
 
         <!-- Zona de armado -->
-        <div class="bg-slate-900/95 border-2 border-dashed border-cyan-500/50 rounded-2xl p-3 flex flex-col gap-2 min-h-[112px]">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[10px] uppercase tracking-wider font-bold text-cyan-300">✍️ Tu orden (toca una pieza para quitarla):</span>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" onclick="app.undoLastVersePiece()" id="btn-verse-undo" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold border border-slate-700 transition disabled:opacity-40">
+        <div class="bg-slate-900/95 border-2 border-dashed border-cyan-500/50 rounded-xl sm:rounded-2xl p-2 sm:p-3 flex flex-col gap-1 sm:gap-2 min-h-[68px] sm:min-h-[112px] max-h-[34%] overflow-y-auto shrink-0">
+          <div class="flex items-center justify-between gap-1.5 shrink-0">
+            <span class="text-[9px] sm:text-[10px] uppercase tracking-wider font-bold text-cyan-300 truncate">✍️ Tu orden (toca para quitar):</span>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="app.undoLastVersePiece()" id="btn-verse-undo" class="px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[10px] sm:text-[11px] font-bold border border-slate-700 transition disabled:opacity-40">
                 ↩️ Quitar
               </button>
-              <button type="button" onclick="app.clearVerseSelection()" id="btn-verse-clear" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-rose-900/70 text-slate-200 text-[11px] font-bold border border-slate-700 transition disabled:opacity-40">
+              <button type="button" onclick="app.clearVerseSelection()" id="btn-verse-clear" class="px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-lg bg-slate-800 hover:bg-rose-900/70 text-slate-200 text-[10px] sm:text-[11px] font-bold border border-slate-700 transition disabled:opacity-40">
                 🗑️ Limpiar
               </button>
             </div>
           </div>
-          <div id="player-verse-selected" class="flex flex-wrap gap-1.5 items-start content-start min-h-[54px]">
+          <div id="player-verse-selected" class="flex flex-wrap gap-1 sm:gap-1.5 items-start content-start min-h-[36px] sm:min-h-[54px]">
             <!-- Piezas elegidas en orden -->
           </div>
         </div>
 
         <!-- Bandeja de fragmentos desordenados (posiciones fijas para no moverse al tocar rápido) -->
-        <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-3 flex-1 flex flex-col gap-2">
-          <div class="text-[10px] uppercase tracking-wider font-bold text-amber-300">
+        <div class="bg-slate-900/70 border border-slate-800 rounded-xl sm:rounded-2xl p-2 sm:p-3 flex-1 min-h-0 overflow-y-auto flex flex-col gap-1.5 sm:gap-2">
+          <div class="text-[9px] sm:text-[10px] uppercase tracking-wider font-bold text-amber-300 shrink-0">
             👇 Toca los fragmentos en el orden correcto:
           </div>
-          <div id="player-verse-pool" class="flex flex-wrap gap-2 items-start content-start">
+          <div id="player-verse-pool" class="flex flex-wrap gap-1.5 sm:gap-2 items-start content-start">
             <!-- Fragmentos desordenados -->
           </div>
         </div>
 
         <!-- Botón Enviar -->
-        <button type="button" id="btn-submit-verse-order" onclick="app.submitPlayerVerseOrder()" disabled class="btn-3d w-full py-3.5 rounded-2xl font-black text-sm sm:text-base transition flex items-center justify-center gap-2 bg-slate-800 text-slate-400 border border-slate-700 cursor-not-allowed">
+        <button type="button" id="btn-submit-verse-order" onclick="app.submitPlayerVerseOrder()" disabled class="btn-3d w-full py-2.5 sm:py-3.5 rounded-xl sm:rounded-2xl font-black text-xs sm:text-base transition flex items-center justify-center gap-2 bg-slate-800 text-slate-400 border border-slate-700 cursor-not-allowed shrink-0">
           <span>🧩</span> <span id="btn-submit-verse-label">Selecciona todas las piezas...</span>
         </button>
       </div>
 
-      <div id="player-feedback-panel" class="hidden mt-3 p-4 rounded-2xl text-center border-2">
-        <div class="text-xl sm:text-2xl font-black mb-0.5" id="player-feedback-title">¡CORRECTO! 🎉</div>
-        <div class="text-base font-extrabold" id="player-feedback-points">+950 puntos</div>
-        <div class="text-[11px] font-semibold opacity-90 mt-1" id="player-feedback-meta"></div>
-        <div id="player-feedback-verse" class="hidden mt-2 pt-2 border-t border-white/15 text-xs text-slate-100 leading-relaxed"></div>
+      <div id="player-feedback-panel" class="hidden mt-1.5 sm:mt-3 p-3 sm:p-4 rounded-2xl text-center border-2 shrink-0">
+        <div class="text-lg sm:text-2xl font-black mb-0.5" id="player-feedback-title">¡CORRECTO! 🎉</div>
+        <div class="text-sm sm:text-base font-extrabold" id="player-feedback-points">+950 puntos</div>
+        <div class="text-[11px] font-semibold opacity-90 mt-0.5 sm:mt-1" id="player-feedback-meta"></div>
+        <div id="player-feedback-verse" class="hidden mt-1.5 pt-1.5 border-t border-white/15 text-[11px] sm:text-xs text-slate-100 leading-snug max-h-[18dvh] overflow-y-auto"></div>
       </div>
     </section>
 
     <!-- ============================================================= -->
     <!-- VIEW 11: PLAYER VOTING SCREEN (Votar por un compañero en el celular) -->
     <!-- ============================================================= -->
-    <section id="view-player-voting" class="hidden flex-1 p-4 md:p-6 max-w-md mx-auto w-full flex flex-col justify-between">
-      <div class="text-center mb-4">
-        <span class="bg-amber-500/20 text-amber-300 border border-amber-500/40 px-3 py-1 rounded-full text-xs font-bold inline-flex items-center gap-1">
+    <section id="view-player-voting" class="hidden flex-1 p-2.5 md:p-6 max-w-md mx-auto w-full flex flex-col justify-between min-h-0">
+      <div class="text-center mb-2 sm:mb-4 shrink-0">
+        <span class="bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[11px] sm:text-xs font-bold inline-flex items-center gap-1">
           <span>🗳️</span> ¡HORA DE VOTAR!
         </span>
-        <h3 id="player-voting-question" class="text-lg font-extrabold text-white mt-2 leading-snug">
+        <h3 id="player-voting-question" class="text-base sm:text-lg font-extrabold text-white mt-1.5 sm:mt-2 leading-snug">
           ¿Quién es el compañero más espiritual?
         </h3>
-        <p class="text-xs text-slate-400 mt-1">Toca a tu candidato favorito para emitir tu voto:</p>
+        <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">Toca a tu candidato favorito:</p>
       </div>
 
       <!-- Estado: Ya votó -->
-      <div id="player-vote-done-box" class="hidden flex-1 flex flex-col items-center justify-center text-center p-6 bg-slate-900 border border-amber-500/40 rounded-3xl mb-4">
-        <div class="text-5xl mb-2 animate-bounce-slow">🗳️</div>
-        <h4 class="text-xl font-black text-white mb-1">¡Voto Registrado!</h4>
+      <div id="player-vote-done-box" class="hidden flex-1 min-h-0 flex flex-col items-center justify-center text-center p-4 sm:p-6 bg-slate-900 border border-amber-500/40 rounded-2xl sm:rounded-3xl mb-2 sm:mb-4">
+        <div class="text-4xl sm:text-5xl mb-1.5 sm:mb-2 animate-bounce-slow">🗳️</div>
+        <h4 class="text-lg sm:text-xl font-black text-white mb-1">¡Voto Registrado!</h4>
         <p class="text-xs text-amber-300 font-semibold" id="player-vote-choice-text">Votaste por: ---</p>
-        <p class="text-xs text-slate-400 mt-2">Mira la pantalla del anfitrión para ver quién se lleva la corona...</p>
+        <p class="text-xs text-slate-400 mt-1.5">Mira la pantalla del anfitrión para ver quién se lleva la corona...</p>
       </div>
 
       <!-- Lista Táctil de Candidatos -->
-      <div id="player-candidates-list" class="space-y-2.5 flex-1 overflow-y-auto mb-4">
+      <div id="player-candidates-list" class="grid grid-cols-2 sm:grid-cols-1 gap-1.5 sm:gap-2.5 flex-1 min-h-0 overflow-y-auto content-start mb-1 sm:mb-4">
         <!-- Rendered dynamically -->
       </div>
     </section>
@@ -2424,49 +2452,49 @@
     <!-- ============================================================= -->
     <!-- VIEW 12: PLAYER FINAL PODIUM (En el Celular del Jugador) -->
     <!-- ============================================================= -->
-    <section id="view-player-podium" class="hidden flex-1 py-6 px-4 max-w-md mx-auto w-full flex flex-col items-center text-center">
-      <div class="glass-card border-yellow-300/90 rounded-3xl p-6 sm:p-8 w-full relative overflow-hidden glow-gold my-auto">
-        <div class="text-6xl mb-3 animate-bounce-slow" id="player-final-icon">👑</div>
-        <h3 class="text-3xl font-black text-white mb-1">¡Partida Finalizada!</h3>
-        <p id="player-podium-subtitle" class="text-xs text-slate-400 mb-6">Gracias por jugar y aprender de las Escrituras</p>
+    <section id="view-player-podium" class="hidden flex-1 py-2 px-3 sm:py-6 sm:px-4 max-w-md mx-auto w-full flex flex-col items-center justify-center text-center min-h-0">
+      <div class="glass-card border-yellow-300/90 rounded-2xl sm:rounded-3xl p-3.5 sm:p-8 w-full relative overflow-hidden glow-gold my-auto">
+        <div class="text-4xl sm:text-6xl mb-1 sm:mb-3 animate-bounce-slow" id="player-final-icon">👑</div>
+        <h3 class="text-2xl sm:text-3xl font-black text-white mb-0.5 sm:mb-1 leading-tight">¡Partida Finalizada!</h3>
+        <p id="player-podium-subtitle" class="text-[11px] sm:text-xs text-slate-300 mb-2.5 sm:mb-6">Gracias por jugar y aprender de las Escrituras</p>
 
         <!-- Puesto Personal -->
-        <div class="bg-gradient-to-r from-amber-500/20 via-yellow-500/30 to-amber-500/20 border-2 border-amber-400 rounded-2xl p-5 mb-5 shadow-lg">
-          <div class="text-xs uppercase tracking-widest text-amber-300 font-bold mb-1">Tu Resultado Final:</div>
-          <div id="player-final-rank" class="text-3xl font-black text-amber-400">
+        <div class="bg-gradient-to-r from-amber-500/20 via-yellow-500/30 to-amber-500/20 border-2 border-amber-400 rounded-xl sm:rounded-2xl p-2.5 sm:p-5 mb-2.5 sm:mb-5 shadow-lg">
+          <div class="text-[10px] sm:text-xs uppercase tracking-widest text-amber-300 font-bold mb-0.5">Tu Resultado Final:</div>
+          <div id="player-final-rank" class="text-xl sm:text-3xl font-black text-amber-400 leading-tight">
             ¡Quedaste en el 1° Lugar! 🥇
           </div>
-          <div id="player-final-score" class="text-xl font-extrabold text-cyan-300 mt-1">
+          <div id="player-final-score" class="text-base sm:text-xl font-extrabold text-cyan-300 mt-0.5 sm:mt-1">
             4,850 puntos
           </div>
         </div>
 
-        <div id="player-final-team-banner" class="hidden p-3.5 rounded-2xl text-xs font-bold mb-4 border"></div>
+        <div id="player-final-team-banner" class="hidden p-2 sm:p-3.5 rounded-xl sm:rounded-2xl text-[11px] sm:text-xs font-bold mb-2 sm:mb-4 border"></div>
 
         <!-- Estadísticas Personales de Aciertos vs Fallos -->
-        <div class="grid grid-cols-2 gap-3 mb-4">
-          <div class="bg-emerald-950/60 border border-emerald-500/50 p-3 rounded-2xl text-center">
-            <span class="text-2xl mb-0.5 block">✅</span>
-            <span class="text-[10px] uppercase tracking-wider text-emerald-300 font-bold block">Acertadas</span>
-            <div id="player-stat-correct" class="text-2xl font-black text-emerald-400">0</div>
+        <div class="grid grid-cols-2 gap-2 sm:gap-3 mb-2 sm:mb-4">
+          <div class="bg-emerald-950/60 border border-emerald-500/50 p-2 sm:p-3 rounded-xl sm:rounded-2xl text-center">
+            <span class="text-lg sm:text-2xl block">✅</span>
+            <span class="text-[9px] sm:text-[10px] uppercase tracking-wider text-emerald-300 font-bold block">Acertadas</span>
+            <div id="player-stat-correct" class="text-xl sm:text-2xl font-black text-emerald-400 leading-tight">0</div>
           </div>
-          <div class="bg-red-950/60 border border-red-500/50 p-3 rounded-2xl text-center">
-            <span class="text-2xl mb-0.5 block">❌</span>
-            <span class="text-[10px] uppercase tracking-wider text-red-300 font-bold block">No Acertadas</span>
-            <div id="player-stat-incorrect" class="text-2xl font-black text-red-400">0</div>
+          <div class="bg-red-950/60 border border-red-500/50 p-2 sm:p-3 rounded-xl sm:rounded-2xl text-center">
+            <span class="text-lg sm:text-2xl block">❌</span>
+            <span class="text-[9px] sm:text-[10px] uppercase tracking-wider text-red-300 font-bold block">No Acertadas</span>
+            <div id="player-stat-incorrect" class="text-xl sm:text-2xl font-black text-red-400 leading-tight">0</div>
           </div>
         </div>
 
-        <div class="bg-slate-800/80 border border-slate-700/80 p-3 rounded-xl text-xs text-slate-300 mb-4 flex items-center justify-between">
+        <div class="bg-slate-800/80 border border-slate-700/80 p-2 sm:p-3 rounded-xl text-[11px] sm:text-xs text-slate-300 mb-2 sm:mb-4 flex items-center justify-between">
           <span>🎯 Precisión de respuestas:</span>
-          <span id="player-stat-accuracy" class="font-extrabold text-cyan-300 text-sm">0%</span>
+          <span id="player-stat-accuracy" class="font-extrabold text-cyan-300 text-xs sm:text-sm">0%</span>
         </div>
 
-        <div class="flex items-center justify-center gap-2 text-xs text-slate-300 bg-slate-800/80 py-2 px-4 rounded-xl mb-6">
+        <div class="flex items-center justify-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs text-slate-300 bg-slate-800/80 py-1.5 sm:py-2 px-3 sm:px-4 rounded-xl mb-3 sm:mb-6">
           <span>🔥</span> <span id="player-final-streak">Racha de aciertos: 0 seguidas</span>
         </div>
 
-        <button onclick="app.showHome()" class="w-full btn-3d py-3.5 bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-extrabold text-base rounded-2xl shadow-lg">
+        <button onclick="app.showHome()" class="w-full btn-3d py-2.5 sm:py-3.5 bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-extrabold text-sm sm:text-base rounded-xl sm:rounded-2xl shadow-lg">
           🏠 Volver al Inicio
         </button>
       </div>
@@ -2659,52 +2687,52 @@
     <!-- ============================================================= -->
     <!-- VIEW 12: CHARADES — PANTALLA DE PREPARACIÓN DE TURNO -->
     <!-- ============================================================= -->
-    <section id="view-charades-ready" class="hidden flex-1 flex flex-col p-4 sm:p-8 max-w-3xl mx-auto w-full justify-center relative">
-      <div class="flex items-center justify-between mb-4 gap-2">
-        <span id="ch-ready-round-badge" class="bg-slate-800 border border-slate-700 px-3.5 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm text-amber-300">
+    <section id="view-charades-ready" class="hidden flex-1 flex flex-col p-3 sm:p-8 max-w-3xl mx-auto w-full justify-between sm:justify-center relative min-h-0">
+      <div class="flex items-center justify-between mb-1.5 sm:mb-4 gap-2 shrink-0">
+        <span id="ch-ready-round-badge" class="bg-slate-800 border border-slate-700 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-xl font-extrabold text-xs sm:text-sm text-amber-300">
           Ronda 1 de 3
         </span>
-        <button type="button" onclick="app.charades.openSetup()" class="text-xs text-slate-400 hover:text-white bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-xl">
+        <button type="button" onclick="app.charades.openSetup()" class="text-xs text-slate-400 hover:text-white bg-slate-900 border border-slate-800 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl">
           ⚙️ Configurar
         </button>
       </div>
 
       <!-- Mini Marcador en Vivo -->
-      <div id="ch-ready-scoreboard" class="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-5"></div>
+      <div id="ch-ready-scoreboard" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 sm:gap-2 mb-2 sm:mb-5 shrink-0"></div>
 
       <!-- Tarjeta Protagonista del Equipo en Turno -->
-      <div id="ch-ready-team-card" class="bg-gradient-to-br from-blue-600 to-indigo-700 border-2 border-white/30 rounded-3xl p-6 sm:p-8 text-center shadow-2xl mb-5">
-        <div class="text-xs uppercase tracking-widest text-white/80 font-extrabold mb-1">¡TURNO DEL EQUIPO!</div>
-        <div id="ch-ready-team-icon" class="text-6xl sm:text-7xl mb-2">🦁</div>
-        <h2 id="ch-ready-team-name" class="text-3xl sm:text-5xl font-black text-white tracking-tight mb-3">Hombres</h2>
-        <div class="inline-flex items-center gap-2 bg-black/30 border border-white/25 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold text-white">
+      <div id="ch-ready-team-card" class="bg-gradient-to-br from-blue-600 to-indigo-700 border-2 border-white/30 rounded-2xl sm:rounded-3xl p-3.5 sm:p-8 text-center shadow-2xl mb-2 sm:mb-5 shrink-0">
+        <div class="text-[10px] sm:text-xs uppercase tracking-widest text-white/80 font-extrabold mb-0.5 sm:mb-1">¡TURNO DEL EQUIPO!</div>
+        <div id="ch-ready-team-icon" class="text-4xl sm:text-7xl mb-1 sm:mb-2 leading-none">🦁</div>
+        <h2 id="ch-ready-team-name" class="text-2xl sm:text-5xl font-black text-white tracking-tight mb-1.5 sm:mb-3 leading-tight">Hombres</h2>
+        <div class="inline-flex items-center gap-1.5 bg-black/30 border border-white/25 px-3 py-1 sm:px-4 sm:py-1.5 rounded-full text-xs sm:text-sm font-bold text-white">
           <span>⏱️</span> <span id="ch-ready-time-badge">60 segundos</span>
         </div>
       </div>
 
       <!-- Regla Activa del Turno -->
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 mb-4 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-          <span id="ch-ready-rule-icon" class="text-3xl sm:text-4xl shrink-0">🎭</span>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl sm:rounded-2xl p-2.5 sm:p-5 mb-2 sm:mb-4 flex items-center justify-between gap-2 sm:gap-3 shrink-0">
+        <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+          <span id="ch-ready-rule-icon" class="text-2xl sm:text-4xl shrink-0">🎭</span>
           <div class="min-w-0">
-            <div class="text-[10px] uppercase tracking-widest text-pink-400 font-black">Regla de este turno</div>
-            <div id="ch-ready-rule-name" class="font-black text-base sm:text-lg text-white">Solo Mímica</div>
-            <div id="ch-ready-rule-desc" class="text-xs text-slate-300">¡Solo gestos y actuación! Prohibido hablar o hacer sonidos.</div>
+            <div class="text-[9px] sm:text-[10px] uppercase tracking-widest text-pink-400 font-black">Regla de este turno</div>
+            <div id="ch-ready-rule-name" class="font-black text-sm sm:text-lg text-white leading-tight">Solo Mímica</div>
+            <div id="ch-ready-rule-desc" class="text-[11px] sm:text-xs text-slate-300 leading-snug">¡Solo gestos y actuación! Prohibido hablar o hacer sonidos.</div>
           </div>
         </div>
-        <button type="button" id="ch-btn-reroll-rule" onclick="app.charades.rerollRouletteRule()" class="hidden shrink-0 px-3 py-2 bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs rounded-xl btn-3d">
-          🎲 Girar otra
+        <button type="button" id="ch-btn-reroll-rule" onclick="app.charades.rerollRouletteRule()" class="hidden shrink-0 px-2.5 py-1.5 sm:px-3 sm:py-2 bg-purple-600 hover:bg-purple-500 text-white font-bold text-[11px] sm:text-xs rounded-xl btn-3d">
+          🎲 Otra
         </button>
       </div>
 
       <!-- Aviso de Posición del Adivinador -->
-      <div class="bg-amber-950/40 border border-amber-500/40 rounded-2xl p-3.5 mb-6 flex items-center gap-3 text-xs sm:text-sm text-amber-100">
-        <span class="text-2xl shrink-0">🙈</span>
-        <span><strong>¡Atención!</strong> El integrante que va a <strong>adivinar</strong> debe ponerse de espaldas a la pantalla (o no mirarla). Su equipo le comunicará la palabra o acción.</span>
+      <div class="bg-amber-950/40 border border-amber-500/40 rounded-xl sm:rounded-2xl p-2.5 sm:p-3.5 mb-2 sm:mb-6 flex items-center gap-2 sm:gap-3 text-[11px] sm:text-sm text-amber-100 shrink-0 leading-snug">
+        <span class="text-xl sm:text-2xl shrink-0">🙈</span>
+        <span><strong>¡Atención!</strong> Quien va a <strong>adivinar</strong> no debe mirar la pantalla. Su equipo le comunicará la palabra.</span>
       </div>
 
-      <button type="button" onclick="app.charades.startTurnCountdown()" class="w-full btn-3d py-5 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-black text-xl sm:text-2xl rounded-2xl shadow-2xl glow-gold flex items-center justify-center gap-2">
-        <span>▶️</span> ¡LISTOS! INICIAR CUENTA (3, 2, 1)
+      <button type="button" onclick="app.charades.startTurnCountdown()" class="w-full btn-3d py-3 sm:py-5 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-black text-base sm:text-2xl rounded-xl sm:rounded-2xl shadow-2xl glow-gold flex items-center justify-center gap-2 shrink-0">
+        <span>▶️</span> ¡LISTOS! INICIAR (3, 2, 1)
       </button>
 
       <!-- Overlay Cuenta Regresiva 3-2-1 -->
@@ -2717,55 +2745,55 @@
     <!-- ============================================================= -->
     <!-- VIEW 13: CHARADES — TURNO EN VIVO (RELOJ Y TARJETA GIGANTE) -->
     <!-- ============================================================= -->
-    <section id="view-charades-play" class="hidden flex-1 flex flex-col p-4 sm:p-6 max-w-5xl mx-auto w-full justify-between relative">
+    <section id="view-charades-play" class="hidden flex-1 flex flex-col p-2.5 sm:p-6 max-w-5xl mx-auto w-full justify-between relative min-h-0">
       <!-- Barra Superior -->
-      <div>
-        <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
-          <div class="flex items-center gap-2 flex-wrap">
-            <span id="ch-play-team-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold border border-blue-500 bg-blue-600/30 text-white">
+      <div class="shrink-0">
+        <div class="flex items-center justify-between gap-1.5 sm:gap-2 mb-1.5 sm:mb-3 flex-wrap">
+          <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+            <span id="ch-play-team-pill" class="inline-flex items-center gap-1 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[11px] sm:text-xs font-extrabold border border-blue-500 bg-blue-600/30 text-white">
               🦁 Hombres • R1/3
             </span>
-            <span id="ch-play-rule-pill" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-pink-600/20 border border-pink-400/40 text-pink-200">
+            <span id="ch-play-rule-pill" class="inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[10px] sm:text-[11px] font-bold bg-pink-600/20 border border-pink-400/40 text-pink-200">
               🎭 Solo Mímica
             </span>
           </div>
 
-          <div class="flex items-center gap-2 sm:gap-3">
-            <div class="flex items-center gap-2 bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold">
+          <div class="flex items-center gap-1.5 sm:gap-3">
+            <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 px-2 py-1 sm:px-3 sm:py-1.5 rounded-xl text-xs sm:text-sm font-extrabold">
               <span class="text-emerald-400">✅ <span id="ch-play-correct-count">0</span></span>
               <span class="text-slate-600">|</span>
               <span class="text-amber-300">⏭️ <span id="ch-play-pass-count">0</span></span>
             </div>
-            <button type="button" onclick="app.charades.togglePause()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold" title="Pausar (Esc)">
-              ⏸️ Pausa
+            <button type="button" onclick="app.charades.togglePause()" class="px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold" title="Pausar (Esc)">
+              ⏸️
             </button>
-            <div id="ch-play-timer" class="px-4 py-1.5 rounded-2xl border-2 border-cyan-400 bg-slate-900 font-black text-2xl sm:text-3xl text-white tabular-nums shadow-lg">
+            <div id="ch-play-timer" class="px-3 py-1 sm:px-4 sm:py-1.5 rounded-xl sm:rounded-2xl border-2 border-cyan-400 bg-slate-900 font-black text-xl sm:text-3xl text-white tabular-nums shadow-lg">
               60s
             </div>
           </div>
         </div>
 
         <!-- Barra de Tiempo Animada -->
-        <div class="w-full bg-slate-800 h-3 rounded-full overflow-hidden mb-4">
+        <div class="w-full bg-slate-800 h-2 sm:h-3 rounded-full overflow-hidden mb-2 sm:mb-4">
           <div id="ch-play-timer-bar" class="h-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-blue-500 w-full transition-all duration-300"></div>
         </div>
       </div>
 
       <!-- Tarjeta Gigante de Palabra o Acción -->
-      <div id="ch-play-card-box" class="flex-1 bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/70 border-2 border-slate-700 rounded-3xl p-6 sm:p-10 shadow-2xl flex flex-col items-center justify-center text-center my-2 min-h-[240px] sm:min-h-[300px] transition-all">
-        <div class="flex items-center justify-center gap-2 mb-4 flex-wrap">
-          <span id="ch-play-category" class="px-3.5 py-1 rounded-full bg-indigo-900/80 border border-indigo-400/50 text-indigo-200 text-xs sm:text-sm font-extrabold">
+      <div id="ch-play-card-box" class="flex-1 min-h-0 bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/70 border-2 border-slate-700 rounded-2xl sm:rounded-3xl p-4 sm:p-10 shadow-2xl flex flex-col items-center justify-center text-center my-1 sm:my-2 sm:min-h-[300px] transition-all">
+        <div class="flex items-center justify-center gap-1.5 sm:gap-2 mb-2.5 sm:mb-4 flex-wrap">
+          <span id="ch-play-category" class="px-2.5 py-0.5 sm:px-3.5 sm:py-1 rounded-full bg-indigo-900/80 border border-indigo-400/50 text-indigo-200 text-[11px] sm:text-sm font-extrabold">
             🎵 Música y Canciones
           </span>
-          <span id="ch-play-kind" class="px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[11px] font-black uppercase tracking-wider">
+          <span id="ch-play-kind" class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[10px] sm:text-[11px] font-black uppercase tracking-wider">
             ACCIÓN
           </span>
-          <span id="ch-play-diff" class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[11px] font-black uppercase tracking-wider">
+          <span id="ch-play-diff" class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[10px] sm:text-[11px] font-black uppercase tracking-wider">
             🌱 Fácil
           </span>
         </div>
 
-        <h2 id="ch-play-word" class="text-4xl sm:text-6xl md:text-7xl font-black text-white leading-tight tracking-tight max-w-4xl break-words">
+        <h2 id="ch-play-word" class="text-3xl sm:text-6xl md:text-7xl font-black text-white leading-tight tracking-tight max-w-4xl break-words">
           Tocar la batería
         </h2>
 
@@ -2775,17 +2803,17 @@
       </div>
 
       <!-- Botones Gigantes de Acción -->
-      <div class="grid grid-cols-2 gap-3 sm:gap-5 mt-4">
-        <button type="button" id="ch-btn-pass" onclick="app.charades.markPass()" class="btn-3d bg-gradient-to-br from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 border border-amber-300/40 py-5 sm:py-7 px-4 rounded-3xl flex flex-col items-center justify-center text-white shadow-xl">
-          <span class="text-3xl sm:text-4xl mb-1">⏭️</span>
-          <span class="font-black text-xl sm:text-2xl tracking-wide">PASAR</span>
-          <span id="ch-btn-pass-sub" class="text-[11px] text-amber-100/90 mt-0.5 font-semibold">Siguiente tarjeta (← / P)</span>
+      <div class="grid grid-cols-2 gap-2.5 sm:gap-5 mt-2 sm:mt-4 shrink-0">
+        <button type="button" id="ch-btn-pass" onclick="app.charades.markPass()" class="btn-3d bg-gradient-to-br from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 border border-amber-300/40 py-3.5 sm:py-7 px-3 sm:px-4 rounded-2xl sm:rounded-3xl flex flex-col items-center justify-center text-white shadow-xl">
+          <span class="text-2xl sm:text-4xl mb-0.5 sm:mb-1">⏭️</span>
+          <span class="font-black text-lg sm:text-2xl tracking-wide">PASAR</span>
+          <span id="ch-btn-pass-sub" class="hidden sm:inline text-[11px] text-amber-100/90 mt-0.5 font-semibold">Siguiente tarjeta (← / P)</span>
         </button>
 
-        <button type="button" onclick="app.charades.markCorrect()" class="btn-3d bg-gradient-to-br from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-500 border border-emerald-300/50 py-5 sm:py-7 px-4 rounded-3xl flex flex-col items-center justify-center text-white shadow-xl glow-gold">
-          <span class="text-3xl sm:text-4xl mb-1">✅</span>
-          <span class="font-black text-xl sm:text-2xl tracking-wide">¡ACERTÓ! (+1)</span>
-          <span class="text-[11px] text-emerald-100/90 mt-0.5 font-semibold">¡Sumar punto! (Espacio / →)</span>
+        <button type="button" onclick="app.charades.markCorrect()" class="btn-3d bg-gradient-to-br from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-500 border border-emerald-300/50 py-3.5 sm:py-7 px-3 sm:px-4 rounded-2xl sm:rounded-3xl flex flex-col items-center justify-center text-white shadow-xl glow-gold">
+          <span class="text-2xl sm:text-4xl mb-0.5 sm:mb-1">✅</span>
+          <span class="font-black text-lg sm:text-2xl tracking-wide">¡ACERTÓ! (+1)</span>
+          <span class="hidden sm:inline text-[11px] text-emerald-100/90 mt-0.5 font-semibold">¡Sumar punto! (Espacio / →)</span>
         </button>
       </div>
 
@@ -2813,31 +2841,31 @@
     <!-- ============================================================= -->
     <!-- VIEW 14: CHARADES — RESUMEN DEL TURNO Y CORRECCIÓN RÁPIDA -->
     <!-- ============================================================= -->
-    <section id="view-charades-summary" class="hidden flex-1 flex flex-col p-4 sm:p-6 max-w-3xl mx-auto w-full justify-center">
-      <div class="bg-slate-900/95 border border-slate-800 rounded-3xl p-5 sm:p-7 shadow-2xl space-y-5">
-        <div class="text-center border-b border-slate-800 pb-4">
-          <div class="text-4xl mb-1">⏰</div>
-          <h2 id="ch-summary-title" class="text-2xl sm:text-3xl font-black text-white">¡Tiempo!</h2>
-          <div id="ch-summary-score" class="text-4xl sm:text-5xl font-black bg-gradient-to-r from-emerald-400 to-cyan-300 bg-clip-text text-transparent mt-1">+0 puntos</div>
-          <p id="ch-summary-meta" class="text-xs sm:text-sm text-slate-300 mt-1">✅ 0 aciertos • ⏭️ 0 pases</p>
+    <section id="view-charades-summary" class="hidden flex-1 flex flex-col p-2.5 sm:p-6 max-w-3xl mx-auto w-full justify-center min-h-0">
+      <div class="bg-slate-900/95 border border-slate-800 rounded-2xl sm:rounded-3xl p-3.5 sm:p-7 shadow-2xl flex-1 sm:flex-initial min-h-0 flex flex-col gap-2.5 sm:gap-5">
+        <div class="text-center border-b border-slate-800 pb-2.5 sm:pb-4 shrink-0">
+          <div class="text-3xl sm:text-4xl mb-0.5">⏰</div>
+          <h2 id="ch-summary-title" class="text-xl sm:text-3xl font-black text-white leading-tight">¡Tiempo!</h2>
+          <div id="ch-summary-score" class="text-3xl sm:text-5xl font-black bg-gradient-to-r from-emerald-400 to-cyan-300 bg-clip-text text-transparent mt-0.5">+0 puntos</div>
+          <p id="ch-summary-meta" class="text-xs sm:text-sm text-slate-300 mt-0.5">✅ 0 aciertos • ⏭️ 0 pases</p>
         </div>
 
         <!-- Revisión Interactiva de Tarjetas -->
-        <div>
-          <div class="flex items-center justify-between mb-2">
-            <h4 class="text-xs uppercase tracking-wider font-extrabold text-slate-400">Tarjetas de este turno</h4>
-            <span class="text-[11px] text-cyan-300 font-semibold">👆 Toca cualquiera para corregir</span>
+        <div class="flex-1 min-h-0 flex flex-col">
+          <div class="flex items-center justify-between mb-1.5 shrink-0">
+            <h4 class="text-[11px] sm:text-xs uppercase tracking-wider font-extrabold text-slate-400">Tarjetas de este turno</h4>
+            <span class="text-[10px] sm:text-[11px] text-cyan-300 font-semibold">👆 Toca para corregir</span>
           </div>
-          <div id="ch-summary-log" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+          <div id="ch-summary-log" class="space-y-1.5 sm:space-y-2 flex-1 min-h-0 sm:max-h-60 overflow-y-auto pr-1"></div>
         </div>
 
         <!-- Marcador Acumulado -->
-        <div>
-          <h4 class="text-xs uppercase tracking-wider font-extrabold text-slate-400 mb-2">Marcador General por Equipos</h4>
-          <div id="ch-summary-scoreboard" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        <div class="shrink-0">
+          <h4 class="text-[11px] sm:text-xs uppercase tracking-wider font-extrabold text-slate-400 mb-1.5">Marcador por Equipos</h4>
+          <div id="ch-summary-scoreboard" class="grid grid-cols-2 gap-1.5 sm:gap-2"></div>
         </div>
 
-        <button type="button" id="ch-btn-next-turn" onclick="app.charades.advanceAfterSummary()" class="w-full btn-3d py-4 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-black text-base sm:text-lg rounded-2xl flex items-center justify-center gap-2 glow-blue">
+        <button type="button" id="ch-btn-next-turn" onclick="app.charades.advanceAfterSummary()" class="w-full btn-3d py-3 sm:py-4 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-black text-sm sm:text-lg rounded-xl sm:rounded-2xl flex items-center justify-center gap-2 glow-blue shrink-0">
           <span>Siguiente Turno</span> <span>➡️</span>
         </button>
       </div>
@@ -2846,36 +2874,36 @@
     <!-- ============================================================= -->
     <!-- VIEW 15: CHARADES — GRAN PODIO FINAL Y DESEMPATE -->
     <!-- ============================================================= -->
-    <section id="view-charades-podium" class="hidden flex-1 flex flex-col p-4 sm:p-8 max-w-3xl mx-auto w-full justify-center text-center">
-      <div class="bg-slate-900/95 border-2 border-amber-400/50 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
-        <div>
-          <div class="text-6xl mb-2 animate-bounce">🏆</div>
-          <h2 id="ch-podium-headline" class="text-3xl sm:text-4xl font-black text-amber-300 tracking-tight">¡EQUIPO CAMPEÓN!</h2>
-          <p id="ch-podium-subtitle" class="text-sm sm:text-base text-slate-200 mt-1"></p>
+    <section id="view-charades-podium" class="hidden flex-1 flex flex-col p-2.5 sm:p-8 max-w-3xl mx-auto w-full justify-center text-center min-h-0">
+      <div class="bg-slate-900/95 border-2 border-amber-400/50 rounded-2xl sm:rounded-3xl p-4 sm:p-8 shadow-2xl flex-1 sm:flex-initial min-h-0 flex flex-col gap-3 sm:gap-6">
+        <div class="shrink-0">
+          <div class="text-4xl sm:text-6xl mb-1 sm:mb-2 animate-bounce">🏆</div>
+          <h2 id="ch-podium-headline" class="text-2xl sm:text-4xl font-black text-amber-300 tracking-tight leading-tight">¡EQUIPO CAMPEÓN!</h2>
+          <p id="ch-podium-subtitle" class="text-xs sm:text-base text-slate-200 mt-0.5"></p>
         </div>
 
         <!-- Caja de Desempate Súbito (visible solo si hay empate en el 1er lugar) -->
-        <div id="ch-podium-tie-box" class="hidden bg-gradient-to-r from-amber-950/80 via-pink-950/70 to-indigo-950/80 border-2 border-amber-400 rounded-2xl p-4 space-y-2.5">
-          <div class="text-sm font-black text-amber-300">⚡ ¡No podemos quedarnos empatados!</div>
-          <p class="text-xs text-slate-200">Jueguen una ronda relámpago de desempate de 30 segundos solo entre los equipos empatados.</p>
-          <button type="button" id="ch-btn-tiebreaker" class="w-full btn-3d py-3 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-sm rounded-xl glow-gold">
-            ⚡ ¡JUGAR DESEMPATE RÁPIDO (30s)!
+        <div id="ch-podium-tie-box" class="hidden bg-gradient-to-r from-amber-950/80 via-pink-950/70 to-indigo-950/80 border-2 border-amber-400 rounded-xl sm:rounded-2xl p-3 sm:p-4 space-y-2 shrink-0">
+          <div class="text-xs sm:text-sm font-black text-amber-300">⚡ ¡No podemos quedarnos empatados!</div>
+          <p class="text-[11px] sm:text-xs text-slate-200">Ronda relámpago de desempate de 30 segundos entre los equipos empatados.</p>
+          <button type="button" id="ch-btn-tiebreaker" class="w-full btn-3d py-2.5 sm:py-3 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-xs sm:text-sm rounded-xl glow-gold">
+            ⚡ ¡JUGAR DESEMPATE (30s)!
           </button>
         </div>
 
         <!-- Clasificación Final -->
-        <div id="ch-podium-ranking" class="space-y-3"></div>
+        <div id="ch-podium-ranking" class="space-y-2 sm:space-y-3 flex-1 min-h-0 overflow-y-auto"></div>
 
         <!-- Botones Finales -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2">
-          <button type="button" onclick="app.charades.replaySameSettings()" class="btn-3d py-3.5 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-black text-sm rounded-2xl">
-            🔄 Jugar Otra Vez
+        <div class="grid grid-cols-3 gap-1.5 sm:gap-2.5 pt-1 shrink-0">
+          <button type="button" onclick="app.charades.replaySameSettings()" class="btn-3d py-2.5 sm:py-3.5 px-1 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-black text-xs sm:text-sm rounded-xl sm:rounded-2xl">
+            🔄 Repetir
           </button>
-          <button type="button" onclick="app.charades.openSetup()" class="btn-3d py-3.5 bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-500 hover:to-purple-500 text-white font-bold text-sm rounded-2xl">
-            ⚙️ Cambiar Categorías
+          <button type="button" onclick="app.charades.openSetup()" class="btn-3d py-2.5 sm:py-3.5 px-1 bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-500 hover:to-purple-500 text-white font-bold text-xs sm:text-sm rounded-xl sm:rounded-2xl">
+            ⚙️ Temas
           </button>
-          <button type="button" onclick="app.showHome()" class="btn-3d py-3.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-sm rounded-2xl">
-            🏠 Volver al Inicio
+          <button type="button" onclick="app.showHome()" class="btn-3d py-2.5 sm:py-3.5 px-1 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs sm:text-sm rounded-xl sm:rounded-2xl">
+            🏠 Inicio
           </button>
         </div>
       </div>
@@ -3270,6 +3298,6 @@
     </div>
   </div>
 
-  <script type="module" src="./src/app.js?v=9.3"></script>
+  <script type="module" src="./src/app.js?v=9.4"></script>
 </body>
 </html>

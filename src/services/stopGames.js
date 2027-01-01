@@ -21,7 +21,8 @@ import {
 } from './stopEngine.js';
 import {
   validateBlitzAnswer,
-  getBlitzPromptExamples
+  getBlitzPromptExamples,
+  pickSmartLetterForBlitzPrompt
 } from './blitzValidator.js';
 import { ensureSpanishDictionaryLoaded } from './spanishDictionary.js';
 import { shuffleArray } from '../data/questions.js';
@@ -895,7 +896,7 @@ export class StopGamesController {
     this.blitzArrivalSeq = 0;
 
     const promptObj = this.blitzDeck[roundIndex] || WORD_BLITZ_PROMPTS[0];
-    const letter = pickRandomLetter(this.blitzUsedLetters, this.blitzIncludeHardLetters);
+    const letter = pickSmartLetterForBlitzPrompt(promptObj.id, this.blitzUsedLetters, this.blitzIncludeHardLetters);
     this.blitzCurrentPrompt = promptObj;
     this.blitzCurrentLetter = letter;
     this.blitzUsedLetters.push(letter);
@@ -1591,9 +1592,9 @@ export class StopGamesController {
               ? '<span class="bg-amber-400 text-slate-950 font-black px-2 py-0.5 rounded-lg text-[11px]">+50</span>'
               : '<span class="bg-rose-500 text-white font-black px-2 py-0.5 rounded-lg text-[11px]">0</span>';
           return `
-            <div class="bg-white/10 border border-white/15 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
+            <div class="bg-white/10 border border-white/15 rounded-xl px-2.5 py-1.5 sm:px-3 sm:py-2 flex items-center justify-between gap-1.5 sm:gap-2 text-xs">
               <div class="min-w-0 text-left">
-                <div class="text-[10px] text-indigo-200 font-bold">${it.icon} ${this.app.escapeHtml(it.category)}</div>
+                <div class="text-[10px] text-indigo-200 font-bold truncate">${it.icon} ${this.app.escapeHtml(it.category)}</div>
                 <div class="font-extrabold text-white truncate">${it.word ? this.app.escapeHtml(it.word) : '— vacío —'}</div>
               </div>
               ${badge}
@@ -1722,15 +1723,15 @@ export class StopGamesController {
       if (myRes?.status === 'UNIQUE') {
         if (iconEl) iconEl.innerText = myRes.speedRank === 1 ? '🥇' : '✨';
         if (titleEl) titleEl.innerText = myRes.speedRank === 1 ? '¡PALABRA ÚNICA Y LA MÁS RÁPIDA!' : '¡PALABRA ÚNICA! 🎉';
-        if (resBox) resBox.className = 'flex-1 flex flex-col items-center justify-center text-center p-6 rounded-3xl border-2 border-emerald-300 bg-emerald-600/35 text-white shadow-2xl';
+        if (resBox) resBox.className = 'flex-1 min-h-0 flex flex-col items-center justify-center text-center p-4 sm:p-6 rounded-2xl sm:rounded-3xl border-2 border-emerald-300 bg-emerald-600/35 text-white shadow-2xl';
       } else if (myRes?.status === 'REPEATED') {
         if (iconEl) iconEl.innerText = '💥';
         if (titleEl) titleEl.innerText = '¡CHOQUE DE MENTES! (Repetida)';
-        if (resBox) resBox.className = 'flex-1 flex flex-col items-center justify-center text-center p-6 rounded-3xl border-2 border-amber-300 bg-amber-500/30 text-white shadow-2xl';
+        if (resBox) resBox.className = 'flex-1 min-h-0 flex flex-col items-center justify-center text-center p-4 sm:p-6 rounded-2xl sm:rounded-3xl border-2 border-amber-300 bg-amber-500/30 text-white shadow-2xl';
       } else {
         if (iconEl) iconEl.innerText = '😅';
         if (titleEl) titleEl.innerText = myRes?.word ? 'Palabra No Válida' : 'Sin Respuesta';
-        if (resBox) resBox.className = 'flex-1 flex flex-col items-center justify-center text-center p-6 rounded-3xl border-2 border-rose-300 bg-rose-600/30 text-white shadow-2xl';
+        if (resBox) resBox.className = 'flex-1 min-h-0 flex flex-col items-center justify-center text-center p-4 sm:p-6 rounded-2xl sm:rounded-3xl border-2 border-rose-300 bg-rose-600/30 text-white shadow-2xl';
       }
 
       if (wordEl) wordEl.innerText = myRes?.word ? `"${myRes.word}"` : '—';
@@ -1771,13 +1772,13 @@ export class StopGamesController {
     const letter = this.playerStopLetter || 'A';
 
     listEl.innerHTML = this.playerStopCategories.map((cat, idx) => `
-      <div class="bg-white/15 border-2 border-white/25 rounded-2xl p-3 shadow-md transition" id="pstop-card-${idx}">
-        <div class="flex items-center justify-between gap-2 mb-1.5">
-          <label for="pstop-input-${idx}" class="text-xs font-extrabold text-white flex items-center gap-1.5">
-            <span class="text-lg">${cat.icon || '🏷️'}</span>
-            <span>${this.app.escapeHtml(cat.name)}</span>
+      <div class="bg-white/15 border-2 border-white/25 rounded-xl sm:rounded-2xl p-2 sm:p-3 shadow-md transition" id="pstop-card-${idx}">
+        <div class="flex items-center justify-between gap-1 mb-1 sm:mb-1.5">
+          <label for="pstop-input-${idx}" class="text-[11px] sm:text-xs font-extrabold text-white flex items-center gap-1 min-w-0">
+            <span class="text-sm sm:text-lg shrink-0">${cat.icon || '🏷️'}</span>
+            <span class="truncate">${this.app.escapeHtml(cat.name)}</span>
           </label>
-          <span id="pstop-status-${idx}" class="text-[11px] font-bold text-indigo-100/70">Con "${letter}"</span>
+          <span id="pstop-status-${idx}" class="text-[10px] sm:text-[11px] font-bold text-indigo-100/70 shrink-0">"${letter}"</span>
         </div>
         <input
           type="text"
@@ -1786,8 +1787,8 @@ export class StopGamesController {
           autocapitalize="words"
           maxlength="40"
           oninput="app.stopGames.onPlayerStopInput(${idx})"
-          placeholder="${this.app.escapeHtml(cat.placeholder || `Palabra con ${letter}...`)}"
-          class="w-full bg-white text-slate-900 placeholder:text-slate-400 font-bold text-base px-3.5 py-2.5 rounded-xl border-2 border-transparent focus:border-amber-400 outline-none shadow-inner"
+          placeholder="${this.app.escapeHtml(cat.placeholder || `Con ${letter}...`)}"
+          class="w-full bg-white text-slate-900 placeholder:text-slate-400 font-bold text-sm sm:text-base px-2.5 py-1.5 sm:px-3.5 sm:py-2.5 rounded-lg sm:rounded-xl border-2 border-transparent focus:border-amber-400 outline-none shadow-inner"
         />
       </div>
     `).join('');
@@ -1804,22 +1805,22 @@ export class StopGamesController {
 
     if (!val) {
       if (statusEl) {
-        statusEl.innerText = `Con "${letter}"`;
-        statusEl.className = 'text-[11px] font-bold text-indigo-100/70';
+        statusEl.innerText = `"${letter}"`;
+        statusEl.className = 'text-[10px] sm:text-[11px] font-bold text-indigo-100/70 shrink-0';
       }
-      if (cardEl) cardEl.className = 'bg-white/15 border-2 border-white/25 rounded-2xl p-3 shadow-md transition';
+      if (cardEl) cardEl.className = 'bg-white/15 border-2 border-white/25 rounded-xl sm:rounded-2xl p-2 sm:p-3 shadow-md transition';
     } else if (startsWithLetter(val, letter)) {
       if (statusEl) {
-        statusEl.innerText = '✅ ¡Lista!';
-        statusEl.className = 'text-[11px] font-black text-emerald-300';
+        statusEl.innerText = '✅';
+        statusEl.className = 'text-[11px] font-black text-emerald-300 shrink-0';
       }
-      if (cardEl) cardEl.className = 'bg-emerald-500/25 border-2 border-emerald-300 rounded-2xl p-3 shadow-md transition';
+      if (cardEl) cardEl.className = 'bg-emerald-500/25 border-2 border-emerald-300 rounded-xl sm:rounded-2xl p-2 sm:p-3 shadow-md transition';
     } else {
       if (statusEl) {
-        statusEl.innerText = `⚠️ Empieza con ${letter}`;
-        statusEl.className = 'text-[11px] font-black text-amber-300';
+        statusEl.innerText = `⚠️${letter}`;
+        statusEl.className = 'text-[10px] sm:text-[11px] font-black text-amber-300 shrink-0';
       }
-      if (cardEl) cardEl.className = 'bg-amber-500/20 border-2 border-amber-300/80 rounded-2xl p-3 shadow-md transition';
+      if (cardEl) cardEl.className = 'bg-amber-500/20 border-2 border-amber-300/80 rounded-xl sm:rounded-2xl p-2 sm:p-3 shadow-md transition';
     }
 
     this.updatePlayerStopProgress();
@@ -1849,10 +1850,10 @@ export class StopGamesController {
     if (stopBtn && stopBtnLabel) {
       stopBtn.disabled = !canCallStop;
       if (canCallStop) {
-        stopBtn.className = 'btn-3d w-full py-4 rounded-2xl font-black text-lg text-white bg-gradient-to-r from-red-500 via-rose-500 to-orange-500 hover:from-red-400 hover:to-orange-400 border-2 border-yellow-200 shadow-2xl animate-pulse flex items-center justify-center gap-2';
+        stopBtn.className = 'btn-3d w-full py-2.5 sm:py-4 rounded-xl sm:rounded-2xl font-black text-base sm:text-lg text-white bg-gradient-to-r from-red-500 via-rose-500 to-orange-500 hover:from-red-400 hover:to-orange-400 border-2 border-yellow-200 shadow-2xl animate-pulse flex items-center justify-center gap-2';
         stopBtnLabel.innerText = '🛑 ¡GRITAR STOP! (+50 BONO)';
       } else {
-        stopBtn.className = 'w-full py-3.5 rounded-2xl font-black text-sm text-indigo-200/70 bg-white/10 border-2 border-white/15 cursor-not-allowed flex items-center justify-center gap-2';
+        stopBtn.className = 'w-full py-2.5 sm:py-3.5 rounded-xl sm:rounded-2xl font-black text-xs sm:text-sm text-indigo-200/70 bg-white/10 border-2 border-white/15 cursor-not-allowed flex items-center justify-center gap-2';
         const left = total - validCount;
         stopBtnLabel.innerText = left === 1
           ? 'Te falta 1 palabra válida para ¡STOP!'
@@ -1935,11 +1936,11 @@ export class StopGamesController {
     if (!val) {
       if (hintEl) {
         hintEl.innerText = `Tu palabra debe empezar con la letra "${letter}"`;
-        hintEl.className = 'text-xs font-bold text-indigo-100/80 text-center';
+        hintEl.className = 'text-[11px] sm:text-xs font-bold text-indigo-100/80 text-center';
       }
       if (btn) {
         btn.disabled = true;
-        btn.className = 'w-full py-4 rounded-2xl font-black text-base text-indigo-200/70 bg-white/10 border-2 border-white/15 cursor-not-allowed';
+        btn.className = 'w-full py-3 sm:py-4 rounded-xl sm:rounded-2xl font-black text-sm sm:text-base text-indigo-200/70 bg-white/10 border-2 border-white/15 cursor-not-allowed';
       }
       return;
     }
@@ -1948,19 +1949,19 @@ export class StopGamesController {
     if (hintEl) {
       if (ok) {
         hintEl.innerText = `✅ ¡Perfecto! Empieza con "${letter}" — ¡Envíala rápido!`;
-        hintEl.className = 'text-xs font-black text-emerald-300 text-center';
+        hintEl.className = 'text-[11px] sm:text-xs font-black text-emerald-300 text-center';
       } else {
         hintEl.innerText = `⚠️ Debe empezar con la letra "${letter}" (mínimo 2 letras)`;
-        hintEl.className = 'text-xs font-black text-amber-300 text-center';
+        hintEl.className = 'text-[11px] sm:text-xs font-black text-amber-300 text-center';
       }
     }
 
     if (btn) {
       btn.disabled = !ok;
       if (ok) {
-        btn.className = 'btn-3d w-full py-4 rounded-2xl font-black text-lg text-slate-950 bg-gradient-to-r from-amber-300 via-yellow-400 to-orange-400 hover:from-amber-200 hover:to-orange-300 border-2 border-white shadow-2xl';
+        btn.className = 'btn-3d w-full py-3 sm:py-4 rounded-xl sm:rounded-2xl font-black text-base sm:text-lg text-slate-950 bg-gradient-to-r from-amber-300 via-yellow-400 to-orange-400 hover:from-amber-200 hover:to-orange-300 border-2 border-white shadow-2xl';
       } else {
-        btn.className = 'w-full py-4 rounded-2xl font-black text-base text-indigo-200/70 bg-white/10 border-2 border-white/15 cursor-not-allowed';
+        btn.className = 'w-full py-3 sm:py-4 rounded-xl sm:rounded-2xl font-black text-sm sm:text-base text-indigo-200/70 bg-white/10 border-2 border-white/15 cursor-not-allowed';
       }
     }
   }

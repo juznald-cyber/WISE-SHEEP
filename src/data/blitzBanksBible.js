@@ -7,8 +7,8 @@ export const BLITZ_BANKS_BIBLE = {
     'abisai', 'abner', 'abraham', 'abram', 'absalon', 'acab', 'acan', 'acaz', 'acazias', 'adan',
     'adonias', 'agabo', 'agar', 'ageo', 'ahab', 'ahimelec', 'ahithofel', 'aman', 'amasias', 'amnon',
     'amon', 'amos', 'amram', 'ana', 'anani', 'aod', 'arauna', 'artajerjes', 'asa', 'asaf', 'aser',
-    'asuer', 'asuero', 'atalia', 'azarias', 'baal', 'baasa', 'balaam', 'balac', 'barac', 'baruc',
-    'belen', 'belsasar', 'benaias', 'benjamin', 'berzilai', 'betuel', 'betsabe', 'bildad', 'bilha',
+    'asuer', 'asuero', 'atalia', 'azarias', 'baasa', 'balaam', 'balac', 'barac', 'baruc',
+    'belsasar', 'benaias', 'benjamin', 'berzilai', 'betuel', 'betsabe', 'bildad', 'bilha',
     'booz', 'cain', 'caleb', 'cam', 'carmi', 'cedequias', 'ciro', 'core', 'cus', 'dalila', 'dan',
     'daniel', 'dario', 'datan', 'david', 'debora', 'dina', 'doeg', 'ebed melec', 'edom', 'efrain',
     'efron', 'eglon', 'ehud', 'ela', 'elcana', 'eleazar', 'eli', 'eliab', 'elias', 'elieser',
@@ -77,7 +77,7 @@ export const BLITZ_BANKS_BIBLE = {
   ],
 
   BIBLE_PLACES: [
-    'abel', 'acaya', 'aceldama', 'ai', 'alegria', 'alejandria', 'amon', 'anatot', 'antioquia',
+    'abel', 'acaya', 'aceldama', 'ai', 'alejandria', 'amon', 'anatot', 'antioquia',
     'arabia', 'aram', 'ararat', 'areopago', 'arimatea', 'armagedon', 'arnon', 'asdod', 'asia',
     'asiria', 'atenas', 'azoto', 'babel', 'babilonia', 'basan', 'beerseba', 'belen', 'berea',
     'besor', 'betabara', 'betania', 'betel', 'betesda', 'betfage', 'betsaida', 'bitinia', 'bozra',
@@ -100,7 +100,7 @@ export const BLITZ_BANKS_BIBLE = {
     'neguev', 'nilo', 'ninive', 'nob', 'ofir', 'olivos', 'padan aram', 'pafos', 'palestina',
     'panfilia', 'paraiso', 'patmos', 'peniel', 'penuel', 'perea', 'pergamo', 'perge', 'persia',
     'pison', 'pisidia', 'piton', 'ponto', 'ptolemaida', 'querit', 'quiriat', 'rama', 'rameses',
-    'ramot', 'refidim', 'regio', 'ribia', 'rio', 'rio eufrates', 'rio jordan', 'rio nilo', 'rodas',
+    'ramot', 'refidim', 'ribia', 'rio', 'rio eufrates', 'rio jordan', 'rio nilo', 'rodas',
     'roma', 'saba', 'salamina', 'salem', 'salim', 'samaria', 'samos', 'sardis', 'sarepta', 'saron',
     'seba', 'seir', 'seleucia', 'sicar', 'sidon', 'silo', 'siloe', 'sin', 'sinai', 'sion',
     'siracusa', 'siria', 'siquem', 'smirna', 'sodoma', 'sucot', 'sunem', 'sur', 'susa', 'tabor',
@@ -292,14 +292,14 @@ export const BLITZ_BANKS_BIBLE = {
   ],
 
   BIBLE_CHRISTIAN_ARTISTS: [
-    'aaron', 'abel zavala', 'adoracion', 'alex campos', 'alex zurdo', 'aline barros', 'aliento',
+    'abel zavala', 'alex campos', 'alex zurdo', 'aline barros',
     'alvaro lopez', 'anette moreno', 'averly morillo', 'barak', 'benjamin rivera', 'blanca',
     'brandon lake', 'bethel', 'bethel music', 'calveti', 'casting crowns', 'cece winans',
-    'chris tomlin', 'christine d clario', 'coalo zamorano', 'conquistando fronteras', 'coro',
-    'cristine d clario', 'cumbia cristiana', 'daniel calveti', 'danilo montero', 'danny berrios',
-    'david quinlan', 'dios', 'edgar lira', 'elevation', 'elevation worship', 'en espiritu y en verdad',
-    'evan craft', 'fernel monroy', 'for king and country', 'funky', 'gadiel espinoza', 'gaitas',
-    'generacion 12', 'gilberto daza', 'grace', 'grupo barak', 'grupo grace', 'hermanos',
+    'chris tomlin', 'christine d clario', 'coalo zamorano', 'conquistando fronteras',
+    'cristine d clario', 'daniel calveti', 'danilo montero', 'danny berrios',
+    'david quinlan', 'edgar lira', 'elevation', 'elevation worship', 'en espiritu y en verdad',
+    'evan craft', 'fernel monroy', 'for king and country', 'funky', 'gadiel espinoza',
+    'generacion 12', 'gilberto daza', 'grupo barak', 'grupo grace',
     'hillsong', 'hillsong united', 'hillsong worship', 'ingrid rosario', 'israel houghton',
     'ivan 2filoz', 'jaime murrell', 'jesus adrian romero', 'jesus culture', 'job gonzalez',
     'jonathan y sarah jerez', 'josue del cid', 'juan carlos alvarado', 'juan luis guerra',
@@ -310,7 +310,7 @@ export const BLITZ_BANKS_BIBLE = {
     'montesanto', 'musiko', 'nancy amancio', 'new wine', 'newsboys', 'oasis', 'oasis ministry',
     'oscar medina', 'paul wilbur', 'phil wickham', 'planetshakers', 'rabito', 'redimi2',
     'rene gonzalez', 'rescate', 'ricardo montaner', 'roberto orellana', 'rojo', 'romy ram',
-    'samuel hernandez', 'sarai rivera', 'sara', 'shawn mcdonald', 'skillet', 'stanislao marino',
+    'samuel hernandez', 'sarai rivera', 'shawn mcdonald', 'skillet', 'stanislao marino',
     'su presencia', 'switchfoot', 'tercer cielo', 'tobymac', 'torre fuerte', 'un corazon',
     'upperroom', 'vico c', 'vida real', 'willy gonzalez', 'yuri', 'zach williams'
   ],
@@ -406,5 +406,226 @@ export const BLITZ_BANKS_BIBLE = {
     'ismael', 'jeremias', 'joas', 'jonatan', 'jose', 'josias', 'juan', 'manases', 'marcos',
     'maria', 'mefiboset', 'miriam', 'moises', 'naaman', 'rebeca', 'samuel', 'sadrac', 'mesac',
     'abednego', 'timoteo'
+  ],
+
+  // =========================================================================
+  // BANCOS BÍBLICOS ESTRICTOS (Precisión por categoría)
+  // =========================================================================
+
+  BIBLE_KINGS_PROPHETS_LEADERS: [
+    'aaron', 'abdias', 'abimelec', 'abraham', 'abram', 'absalon', 'acab', 'acaz', 'acazias',
+    'ageo', 'ahab', 'ahias', 'amasias', 'amos', 'ana', 'andres', 'aod', 'apolos', 'artajerjes',
+    'asa', 'asuero', 'atalia', 'augusto', 'azarias', 'baasa', 'balaam', 'balac', 'barac', 'bartolome',
+    'belsasar', 'bernabe', 'caifas', 'caleb', 'cedequias', 'cesar', 'ciro', 'daniel', 'dario',
+    'david', 'debora', 'ehud', 'eleazar', 'eli', 'elias', 'eliseo', 'enoc', 'esdras', 'esteban',
+    'ester', 'ezequias', 'ezequiel', 'faraon', 'felipe', 'finees', 'gad', 'gamaliel', 'gedeon',
+    'habacuc', 'hageo', 'herodes', 'hiram', 'hulda', 'isaac', 'isaias', 'jacob', 'jacobo', 'jair',
+    'jefte', 'jehu', 'jeremias', 'jeroboam', 'jesus', 'jetro', 'joab', 'joacaz', 'joacim', 'joas',
+    'joel', 'jonas', 'jonatan', 'joram', 'josafat', 'jose', 'josias', 'josue', 'jotam', 'juan',
+    'juan el bautista', 'juda', 'judas tadeo', 'laban', 'levi', 'lucas', 'malaquias', 'manases',
+    'marcos', 'mardoqueo', 'mateo', 'matias', 'melquisedec', 'micaias', 'miqueas', 'miriam',
+    'moises', 'nabucodonosor', 'nahum', 'natan', 'nehemias', 'nimrod', 'noe', 'ocozias', 'omri',
+    'oseas', 'otoniel', 'ozias', 'pablo', 'pedro', 'pilato', 'reina de saba', 'roboam', 'sadoc',
+    'salomon', 'samgar', 'samuel', 'sanson', 'santiago', 'saul', 'saulo', 'sedequias', 'senaquerib',
+    'silas', 'simon', 'sofonias', 'tadeo', 'tiberio', 'timoteo', 'tito', 'tomas', 'uzias',
+    'zacarias', 'zorobabel'
+  ],
+
+  BIBLE_OBJECTS_ONLY: [
+    'alabastro', 'alforja', 'altar', 'ancla', 'anillo', 'antorcha', 'arado', 'arca', 'arco',
+    'armadura', 'arpa', 'azote', 'balanza', 'bandera', 'barca', 'barco', 'baston', 'biblia',
+    'bocina', 'brasa', 'cadena', 'caja', 'calamo', 'caliz', 'calzado', 'canasta', 'candelabro',
+    'candelero', 'cantaro', 'capa', 'carro', 'carruaje', 'carta', 'casco', 'cayado', 'cerrojo',
+    'cesta', 'cesto', 'cetro', 'cilicio', 'cinturon', 'cirio', 'citara', 'clavo', 'clavos', 'cofre',
+    'collar', 'columna', 'copa', 'coraza', 'cordon', 'corona', 'corona de espinas', 'cortina',
+    'cruz', 'cuchillo', 'cuerda', 'cuerno', 'cuna', 'daga', 'denario', 'diadema', 'dinero', 'dracma',
+    'efod', 'epistola', 'escalera', 'escoba', 'escudo', 'espada', 'espejo', 'esponja', 'estaca',
+    'estandarte', 'estatua', 'faja', 'filacterias', 'flauta', 'flecha', 'fogon', 'frasco', 'freno',
+    'hacha', 'hilo', 'honda', 'horno', 'hoz', 'idolo', 'imagen', 'inciensario', 'instrumento',
+    'jabalina', 'jarra', 'jarro', 'joya', 'ladrillo', 'lampara', 'lanza', 'latigo', 'lavacro',
+    'lazo', 'libro', 'lienzo', 'llave', 'llaves', 'manto', 'martillo', 'mastil', 'maza', 'mesa',
+    'mitra', 'molino', 'moneda', 'muro', 'nave', 'odre', 'olla', 'pandero', 'pañal', 'pañuelo',
+    'pectoral', 'pedernal', 'pendon', 'pergamino', 'pesebre', 'piedra', 'pilar', 'plato', 'pluma',
+    'propiciatorio', 'puerta', 'pulpito', 'puñal', 'red', 'remo', 'rollo', 'ropa', 'rueda', 'sabana',
+    'saco', 'saeta', 'salterio', 'sandalia', 'sandalias', 'sello', 'shofar', 'silla', 'soga',
+    'sudario', 'tabla', 'tablas', 'talento', 'tambor', 'tamboril', 'tapiz', 'taza', 'tienda',
+    'timon', 'tinaja', 'tinta', 'toalla', 'trampa', 'trompeta', 'trono', 'tunica', 'vara', 'vasija',
+    'vaso', 'vela', 'velero', 'velo', 'venda', 'ventana', 'vestido', 'vestidura', 'yelmo', 'yugo',
+    'yunque', 'zapato', 'zurron'
+  ],
+
+  BIBLE_FOODS_PLANTS: [
+    'acacia', 'aceite', 'aceituna', 'agua', 'ajo', 'almendra', 'almendro', 'aloe', 'anis', 'arbol',
+    'azafran', 'balsamo', 'becerro', 'cabra', 'cabrito', 'calabacera', 'calabaza', 'canela', 'caña',
+    'carne', 'carnero', 'casia', 'cebada', 'cebolla', 'cedro', 'cilantro', 'cipres', 'cizaña',
+    'codorniz', 'comida', 'comino', 'cordero', 'datil', 'ebano', 'encina', 'eneldo', 'espiga',
+    'espina', 'espinas', 'espinos', 'flor', 'fruto', 'gofer', 'granada', 'granado', 'grano', 'guiso',
+    'haba', 'habas', 'harina', 'hierba', 'higo', 'higuera', 'hisopo', 'hoja', 'huevo', 'incienso',
+    'junco', 'langosta', 'leche', 'lenteja', 'lentejas', 'levadura', 'lino', 'lirio', 'mana',
+    'mantequilla', 'manzana', 'masa', 'melon', 'menta', 'miel', 'mirra', 'mirto', 'mostaza', 'nardo',
+    'nuez', 'oliva', 'olivo', 'palma', 'palmera', 'paloma', 'pampano', 'pan', 'pan sin levadura',
+    'panal', 'pasas', 'pasto', 'peces', 'pepino', 'pescado', 'pez', 'pino', 'pistacho', 'planta',
+    'puerro', 'queso', 'racimo', 'raiz', 'rama', 'roble', 'rosa', 'sal', 'sandia', 'sarmiento',
+    'sauce', 'semilla', 'sicomoro', 'sopa', 'torta', 'trigo', 'uva', 'vid', 'vinagre', 'vino',
+    'viña', 'zarza'
+  ],
+
+  BIBLE_FRUITS_SEEDS_TREES: [
+    'acacia', 'aceituna', 'almendra', 'almendro', 'aloe', 'arbol', 'cedro', 'cipres', 'cizaña',
+    'datil', 'ebano', 'encina', 'espiga', 'espina', 'espino', 'fruto', 'gofer', 'granada', 'granado',
+    'grano', 'higo', 'higuera', 'junco', 'lenteja', 'lino', 'lirio', 'manzana', 'melon', 'mirto',
+    'mostaza', 'nuez', 'oliva', 'olivo', 'palma', 'palmera', 'pampano', 'pasas', 'pino', 'pistacho',
+    'planta', 'racimo', 'raiz', 'rama', 'roble', 'rosa', 'sandia', 'sarmiento', 'sauce', 'semilla',
+    'sicomoro', 'trigo', 'uva', 'vid', 'viña', 'zarza'
+  ],
+
+  BIBLE_TABERNACLE_TEMPLE: [
+    'acacia', 'aceite', 'agua', 'alabastro', 'altar', 'altar de bronce', 'altar de incienso', 'anillo',
+    'arca', 'arca del pacto', 'atrio', 'barra', 'brasa', 'bronce', 'candelabro', 'candelero', 'cedro',
+    'ceniza', 'cobre', 'columna', 'copa', 'cortina', 'cuerno', 'efod', 'esmeralda', 'estaca',
+    'fuente', 'fuego', 'gema', 'hierro', 'holocausto', 'inciensario', 'incienso', 'jaspe', 'lampara',
+    'lavacro', 'lino', 'lugar santo', 'lugar santisimo', 'madera', 'mana', 'marmol', 'mecha', 'mesa',
+    'mesa de los panes', 'mitra', 'muro', 'ofrenda', 'onix', 'oro', 'pan', 'panes de la proposicion',
+    'patio', 'pectoral', 'piedra', 'piel', 'pilar', 'plata', 'portal', 'portico', 'propiciatorio',
+    'puerta', 'purpura', 'querubin', 'querubines', 'rubi', 'sacerdote', 'sacrificio', 'sangre',
+    'santuario', 'sardio', 'sello', 'tabernaculo', 'tabla', 'tablas', 'tapiz', 'taza', 'tela',
+    'templo', 'tesoro', 'tienda', 'topacio', 'trompeta', 'tunica', 'vara', 'vara de aaron', 'vasija',
+    'vaso', 'velo', 'vestidura', 'zafiro'
+  ],
+
+  BIBLE_METALS_JEWELS_TREASURES: [
+    'acero', 'agata', 'alabastro', 'amatista', 'anillo', 'arete', 'azufre', 'berilo', 'brazalete',
+    'bronce', 'cadena', 'cetro', 'cobre', 'cofre', 'collar', 'corona', 'cristal', 'denario',
+    'diadema', 'diamante', 'dinero', 'dracma', 'esmeralda', 'estaño', 'gema', 'hierro', 'jacinto',
+    'jaspe', 'joya', 'marfil', 'metal', 'mina', 'moneda', 'onix', 'oro', 'pectoral', 'pendiente',
+    'perla', 'piedra preciosa', 'plata', 'plomo', 'pulsera', 'reliquia', 'riqueza', 'rubi', 'sardio',
+    'sello', 'siclo', 'talento', 'tesoro', 'topacio', 'turquesa', 'zafiro'
+  ],
+
+  BIBLE_CLOTHING: [
+    'anillo', 'arete', 'baston', 'brazalete', 'broche', 'calzado', 'capa', 'casco', 'cilicio',
+    'cinto', 'cinturon', 'collar', 'coraza', 'corona', 'diadema', 'efod', 'faja', 'filacterias',
+    'joya', 'lana', 'lino', 'manto', 'mitra', 'pañal', 'pañuelo', 'pectoral', 'pendiente', 'piel',
+    'prenda', 'pulsera', 'purpura', 'ropa', 'sabana', 'saco', 'sandalia', 'sandalias', 'seda',
+    'sombrero', 'sudario', 'tela', 'tocado', 'traje', 'tunica', 'turbante', 'velo', 'venda',
+    'vestido', 'vestidura', 'vestimenta', 'yelmo', 'zapato'
+  ],
+
+  BIBLE_SPICES_OILS_PERFUMES: [
+    'aceite', 'aceite de oliva', 'aceite de uncion', 'ajo', 'aloe', 'anis', 'aroma', 'azafran',
+    'balsamo', 'canela', 'casia', 'cedro', 'cilantro', 'clavo', 'comino', 'eneldo', 'esencia',
+    'especia', 'especias', 'fragancia', 'galbano', 'hisopo', 'incienso', 'laurel', 'lavanda',
+    'menta', 'mirra', 'mirto', 'mostaza', 'nardo', 'oleo', 'oliva', 'olivo', 'perfume', 'resina',
+    'romero', 'rosa', 'sal', 'sandalo', 'uncion', 'unguento'
+  ],
+
+  BIBLE_INSTRUMENTS_WORSHIP: [
+    'acordeon', 'armonica', 'arpa', 'bajo', 'bateria', 'bocina', 'bombo', 'bongo', 'cajon',
+    'campana', 'campanilla', 'castañuelas', 'citara', 'clarinete', 'conga', 'contrabajo', 'corneta',
+    'corno', 'cuatro', 'cuerno', 'flauta', 'guitarra', 'guitarra electrica', 'laud', 'lira',
+    'mandolina', 'maracas', 'marimba', 'oboe', 'organo', 'pandereta', 'pandero', 'piano', 'platillos',
+    'quena', 'salterio', 'saxo', 'saxofon', 'shofar', 'sintetizador', 'tambor', 'tamboril', 'teclado',
+    'timbal', 'timbales', 'triangulo', 'trombon', 'trompa', 'trompeta', 'tuba', 'ukelele', 'viola',
+    'violin', 'violonchelo', 'xilofono'
+  ],
+
+  BIBLE_BRAVE_FAITH_PEOPLE: [
+    'aaron', 'abel', 'abednego', 'abigail', 'abraham', 'abram', 'ana', 'andres', 'apolos', 'aquila',
+    'bartimeo', 'bartolome', 'bernabe', 'booz', 'caleb', 'centurion', 'cornelio', 'daniel', 'david',
+    'debora', 'dorcas', 'elias', 'eliseo', 'elisabet', 'enoc', 'esdras', 'esteban', 'ester', 'esther',
+    'eunice', 'ezequias', 'febe', 'felipe', 'finees', 'gedeon', 'habacuc', 'isaac',
+    'isaias', 'jacob', 'jacobo', 'jael', 'jairo', 'jefte', 'jeremias', 'jesus', 'job', 'jocabed',
+    'joel', 'jonas', 'jonatan', 'josafat', 'jose', 'jose de arimatea', 'josias', 'josue', 'juan',
+    'juan el bautista', 'judas tadeo', 'lazaro', 'lidia', 'loida', 'lucas', 'marcos', 'mardoqueo',
+    'maria', 'maria magdalena', 'marta', 'mateo', 'matias', 'melquisedec', 'mesac', 'miriam',
+    'moises', 'naaman', 'natanael', 'natan', 'nehemias', 'nicodemo', 'noe', 'noemi', 'pablo',
+    'pedro', 'priscila', 'rahab', 'rebeca', 'rut', 'ruth', 'sadrac', 'salomon', 'samaritana',
+    'samuel', 'sanson', 'santiago', 'sara', 'saulo', 'silas', 'simeon', 'simon', 'tabita', 'tadeo',
+    'timoteo', 'tito', 'tomas', 'zacarias', 'zaqueo', 'zorobabel'
+  ],
+
+  BIBLE_REPENTED_PEOPLE: [
+    'bartimeo', 'carcelero', 'cornelio', 'david', 'eunuco', 'hermanos de jose', 'hijo prodigo',
+    'isaias', 'jacob', 'job', 'jonas', 'jose', 'ladron', 'levi', 'manases', 'marcos', 'maria',
+    'maria magdalena', 'mateo', 'moises', 'naaman', 'nabucodonosor', 'nicodemo', 'ninive', 'onesimo',
+    'pablo', 'pedro', 'publicano', 'rahab', 'rut', 'samaritana', 'sanson', 'saulo', 'simon',
+    'simon pedro', 'tomas', 'zaqueo'
+  ],
+
+  BIBLE_CHURCH_ACTIVITIES: [
+    'abrazar', 'adoracion', 'adorar', 'agradecer', 'alabanza', 'alabar', 'aleluya', 'alentar',
+    'amar', 'amen', 'aplaudir', 'aprender', 'ayudar', 'ayunar', 'ayuno', 'bautismo', 'bautizar',
+    'bautizo', 'bendecir', 'biblia', 'caminar', 'cancion', 'cantar', 'cantico', 'canto', 'celebrar',
+    'celula', 'cena', 'clamar', 'compartir', 'comunion', 'confesar', 'congregarse', 'consejeria',
+    'consolar', 'coro', 'culto', 'danzar', 'danza', 'dar', 'dar gracias', 'devocional', 'diezmar',
+    'diezmo', 'discipulado', 'discipular', 'edificar', 'enseñanza', 'enseñar', 'escuchar', 'estudiar',
+    'estudio', 'eucaristia', 'evangelio', 'evangelismo', 'evangelizar', 'exaltar', 'exhortar',
+    'glorificar', 'gozarse', 'himno', 'honrar', 'interceder', 'intercesion', 'invitar', 'invocar',
+    'juntarse', 'lectura', 'leer', 'levantar manos', 'liturgia', 'loar', 'meditar', 'ministrar',
+    'misa', 'mision', 'musica', 'ofrenda', 'ofrendar', 'oir', 'oracion', 'orar', 'palabra', 'pan',
+    'pedir', 'perdonar', 'predicacion', 'predicar', 'proclamar', 'reflexionar', 'regocijarse',
+    'reunion', 'reunirse', 'reverenciar', 'rezar', 'rogar', 'salmo', 'saludar', 'santa cena',
+    'sermon', 'servicio', 'servir', 'sonreir', 'suplicar', 'testificar', 'testimonio', 'tocar',
+    'uncion', 'unir', 'vigilia', 'vino', 'visitar'
+  ],
+
+  BIBLE_WORSHIP_WORDS: [
+    'adoracion', 'adorar', 'alabar', 'alabanza', 'alegria', 'aleluya', 'altisimo', 'amado', 'amen',
+    'amor', 'angel', 'angeles', 'aplauso', 'arpa', 'bandera', 'bendecir', 'bendicion', 'bendito',
+    'bondad', 'caminos', 'cancion', 'cantar', 'cantico', 'canto', 'celebrar', 'cielo', 'clamar',
+    'corazon', 'cordero', 'coro', 'corona', 'creador', 'cristo', 'cruz', 'danza', 'danzar', 'digno',
+    'dios', 'emanuel', 'espiritu', 'eterno', 'exaltar', 'fe', 'fiel', 'fidelidad', 'fortaleza',
+    'fuego', 'gloria', 'glorificar', 'glorioso', 'gozo', 'gracia', 'grande', 'gracias', 'gratitud',
+    'guitarra', 'hermoso', 'himno', 'honor', 'honra', 'hosanna', 'incienso', 'jehova', 'jesus',
+    'jesucristo', 'jubilo', 'justicia', 'justo', 'libertad', 'loar', 'luz', 'majestad', 'majestuoso',
+    'manos', 'maranata', 'maravilloso', 'melodia', 'mesias', 'milagro', 'misericordia', 'musica',
+    'nombre', 'ofrenda', 'oracion', 'orar', 'padre', 'palabra', 'palmas', 'pandero', 'pastor', 'paz',
+    'perdon', 'piano', 'poder', 'poderoso', 'presencia', 'proclamar', 'promesa', 'pueblo', 'puro',
+    'redentor', 'refugio', 'regocijo', 'reina', 'reino', 'resurreccion', 'rey', 'roca', 'salmo',
+    'salvacion', 'salvador', 'sangre', 'sanidad', 'santidad', 'santo', 'señor', 'shalom', 'shofar',
+    'soberano', 'todopoderoso', 'triunfo', 'trompeta', 'trono', 'uncion', 'verdad', 'victoria',
+    'vida', 'voz', 'yahve'
+  ],
+
+  BIBLE_GOD_ATTRIBUTES: [
+    'admirable', 'altisimo', 'amable', 'amado', 'amor', 'amoroso', 'benigno', 'bondad', 'bondadoso',
+    'bueno', 'clemente', 'compasion', 'compasivo', 'creador', 'digno', 'dulce', 'eterno', 'excelso',
+    'fiel', 'fidelidad', 'firme', 'fortaleza', 'fuerte', 'generoso', 'gloria', 'glorioso', 'gracia',
+    'grande', 'grandeza', 'hermoso', 'humilde', 'incomparable', 'infinito', 'inmutable', 'invisible',
+    'justicia', 'justo', 'leal', 'libertador', 'luz', 'majestad', 'majestuoso', 'manso', 'maravilloso',
+    'misericordia', 'misericordioso', 'omnipotente', 'omnipresente', 'omnisciente', 'paciencia',
+    'paciente', 'paz', 'perfecto', 'piadoso', 'poder', 'poderoso', 'protector', 'proveedor', 'pureza',
+    'puro', 'recto', 'redentor', 'refugio', 'sabiduria', 'sabio', 'salvador', 'sanador', 'santidad',
+    'santo', 'servicio', 'servicial', 'soberano', 'supremo', 'tierno', 'todopoderoso', 'unico',
+    'valiente', 'veraz', 'verdad', 'verdadero', 'vida', 'viviente'
+  ],
+
+  BIBLE_GOD_REFUGE_WORDS: [
+    'abrigo', 'alas', 'albergue', 'amparo', 'ancla', 'apoyo', 'arca', 'armadura', 'asilo', 'ayuda',
+    'ayudador', 'baluarte', 'brazo', 'calma', 'castillo', 'cerca', 'ciudadela', 'cobertura',
+    'consuelo', 'cuidado', 'defensa', 'defensor', 'descanso', 'escudo', 'escondedero', 'esperanza',
+    'firmeza', 'fortaleza', 'fuerte', 'guarida', 'guia', 'hogar', 'libertador', 'luz', 'manto',
+    'morada', 'muralla', 'muro', 'nido', 'padre', 'pastor', 'paz', 'peña', 'peñasco', 'piedra',
+    'pilar', 'poder', 'proteccion', 'protector', 'puerta', 'puerto', 'refugio', 'reposo', 'resguardo',
+    'respaldo', 'roca', 'salvacion', 'salvador', 'santuario', 'seguridad', 'seguro', 'sombra',
+    'socorro', 'sosten', 'tienda', 'torre', 'torre fuerte', 'tranquilidad', 'trinchera', 'yelmo'
+  ],
+
+  BIBLE_MISSIONS_EVANGELISM: [
+    'alcance', 'almas', 'amar', 'amor', 'anunciar', 'apostol', 'apoyo', 'avivamiento', 'ayuda',
+    'bautismo', 'bautizar', 'bendecir', 'biblia', 'buenas nuevas', 'calle', 'camino', 'campo',
+    'carta', 'celula', 'ciudad', 'compartir', 'compasion', 'comunidad', 'conquistar', 'conversion',
+    'corazon', 'creer', 'cristo', 'cruz', 'cultura', 'dar', 'dios', 'discipulado', 'discipular',
+    'discipulo', 'don', 'dones', 'edificar', 'enseñar', 'enviado', 'enviar', 'envio', 'esperanza',
+    'espiritu', 'evangelio', 'evangelismo', 'evangelista', 'evangelizar', 'fe', 'folleto', 'fruto',
+    'gente', 'gracia', 'gran comision', 'grupo', 'hablar', 'hechos', 'hospitales', 'idiomas',
+    'iglesia', 'ir', 'jesus', 'jovenes', 'lenguas', 'libertad', 'llamado', 'llamar', 'luz', 'mapa',
+    'mensaje', 'mensajero', 'milagro', 'ministerio', 'misericordia', 'mision', 'misionero', 'mundo',
+    'naciones', 'niños', 'obra', 'ofrenda', 'oracion', 'orar', 'pablo', 'palabra', 'pasaporte',
+    'pastor', 'paz', 'pedro', 'perdon', 'pescador', 'plantar', 'pobres', 'poder', 'predicacion',
+    'predicador', 'predicar', 'proclamar', 'projimo', 'pueblo', 'pueblos', 'reino', 'rescate',
+    'sal', 'salvacion', 'sanidad', 'seguir', 'sembrar', 'semilla', 'servicio', 'servir', 'siervo',
+    'testificar', 'testigo', 'testimonio', 'tierra', 'traduccion', 'tratado', 'tribus', 'verdad',
+    'viajar', 'viaje', 'vida', 'visita', 'visitar', 'voluntariado', 'voz'
   ]
 };

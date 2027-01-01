@@ -1701,13 +1701,13 @@ export class MezclaGameController {
     if (tile.kind === 'COLOR') {
       const c = tile.color || MEZCLA_COLORS[0];
       padEl.style.backgroundColor = c.hex;
-      padEl.className = `flex-1 rounded-[2rem] border-4 ${c.borderClass} ${c.textClass} flex flex-col items-center justify-center text-center p-6 shadow-2xl select-none cursor-pointer active:scale-95 transition-transform`;
+      padEl.className = `flex-1 min-h-0 rounded-[1.5rem] sm:rounded-[2rem] border-4 ${c.borderClass} ${c.textClass} flex flex-col items-center justify-center text-center p-3 sm:p-6 shadow-2xl select-none cursor-pointer active:scale-95 transition-transform`;
       padEl.innerHTML = `
-        <div class="text-xs font-black uppercase tracking-widest px-3.5 py-1 rounded-full bg-black/25 text-white mb-4">
+        <div class="text-[11px] sm:text-xs font-black uppercase tracking-widest px-3 py-1 rounded-full bg-black/25 text-white mb-2 sm:mb-4">
           ⚡ ¡TOCA SI ES TU COLOR!
         </div>
-        <div class="text-[8rem] leading-none font-black drop-shadow-xl">${c.symbol}</div>
-        <div class="font-display font-bold text-3xl mt-4 tracking-wide uppercase">${c.name}</div>
+        <div class="text-7xl sm:text-[8rem] leading-none font-black drop-shadow-xl">${c.symbol}</div>
+        <div class="font-display font-bold text-2xl sm:text-3xl mt-2 sm:mt-4 tracking-wide uppercase">${c.name}</div>
       `;
       return;
     }
@@ -1715,25 +1715,25 @@ export class MezclaGameController {
     if (tile.kind === 'BOMB') {
       const c = tile.color || MEZCLA_COLORS[0];
       padEl.style.backgroundColor = c.hex;
-      padEl.className = `flex-1 rounded-[2rem] border-4 border-yellow-200 ${c.textClass} flex flex-col items-center justify-center text-center p-6 shadow-2xl select-none cursor-pointer animate-pulse`;
+      padEl.className = `flex-1 min-h-0 rounded-[1.5rem] sm:rounded-[2rem] border-4 border-yellow-200 ${c.textClass} flex flex-col items-center justify-center text-center p-3 sm:p-6 shadow-2xl select-none cursor-pointer animate-pulse`;
       padEl.innerHTML = `
-        <div class="text-xs font-black uppercase tracking-widest px-3.5 py-1 rounded-full bg-black/35 text-yellow-200 mb-3">
+        <div class="text-[11px] sm:text-xs font-black uppercase tracking-widest px-3 py-1 rounded-full bg-black/35 text-yellow-200 mb-2 sm:mb-3">
           💣 ¡PASA LA BOMBA! (${c.name})
         </div>
-        <div class="text-8xl drop-shadow-xl">💣</div>
-        <div class="text-6xl font-black mt-2 drop-shadow">${c.symbol}</div>
-        <div class="font-display font-bold text-2xl mt-3 bg-black/25 text-white px-4 py-1.5 rounded-2xl">¡TOCA RÁPIDO!</div>
+        <div class="text-6xl sm:text-8xl drop-shadow-xl">💣</div>
+        <div class="text-5xl sm:text-6xl font-black mt-1 sm:mt-2 drop-shadow">${c.symbol}</div>
+        <div class="font-display font-bold text-xl sm:text-2xl mt-2 sm:mt-3 bg-black/25 text-white px-4 py-1 rounded-2xl">¡TOCA RÁPIDO!</div>
       `;
       return;
     }
 
     if (tile.kind === 'TRAP') {
       padEl.style.backgroundColor = '#0f0a2c';
-      padEl.className = 'flex-1 rounded-[2rem] border-4 border-rose-500 text-rose-300 flex flex-col items-center justify-center text-center p-6 shadow-2xl select-none cursor-pointer';
+      padEl.className = 'flex-1 min-h-0 rounded-[1.5rem] sm:rounded-[2rem] border-4 border-rose-500 text-rose-300 flex flex-col items-center justify-center text-center p-3 sm:p-6 shadow-2xl select-none cursor-pointer';
       padEl.innerHTML = `
-        <div class="text-8xl animate-bounce">☠️</div>
-        <div class="font-display font-bold text-3xl text-rose-400 mt-3">¡TRAMPA!</div>
-        <div class="text-sm font-black text-rose-200 mt-1">¡NO TOQUES ESTE CELULAR! (-50 pts)</div>
+        <div class="text-6xl sm:text-8xl animate-bounce">☠️</div>
+        <div class="font-display font-bold text-2xl sm:text-3xl text-rose-400 mt-2 sm:mt-3">¡TRAMPA!</div>
+        <div class="text-xs sm:text-sm font-black text-rose-200 mt-1">¡NO TOQUES ESTE CELULAR! (-50 pts)</div>
       `;
       return;
     }
@@ -1741,55 +1741,55 @@ export class MezclaGameController {
     if (tile.kind === 'HOLD') {
       const c = tile.color || MEZCLA_COLORS[0];
       padEl.style.backgroundColor = c.hex;
-      padEl.className = `flex-1 rounded-[2rem] border-4 ${c.borderClass} ${c.textClass} flex flex-col items-center justify-center text-center p-6 shadow-2xl select-none cursor-pointer relative overflow-hidden`;
+      padEl.className = `flex-1 min-h-0 rounded-[1.5rem] sm:rounded-[2rem] border-4 ${c.borderClass} ${c.textClass} flex flex-col items-center justify-center text-center p-3 sm:p-6 shadow-2xl select-none cursor-pointer relative overflow-hidden`;
       padEl.innerHTML = `
-        <div class="text-xs font-black uppercase tracking-widest px-3.5 py-1 rounded-full bg-black/25 text-white mb-4">
+        <div class="text-[11px] sm:text-xs font-black uppercase tracking-widest px-3 py-1 rounded-full bg-black/25 text-white mb-2 sm:mb-4">
           🤝 ¡MANTÉN PRESIONADO SIN SOLTAR!
         </div>
-        <div class="relative w-48 h-48 flex items-center justify-center">
-          <svg class="w-48 h-48 -rotate-90" viewBox="0 0 120 120">
+        <div class="relative w-36 h-36 sm:w-48 sm:h-48 flex items-center justify-center">
+          <svg class="w-36 h-36 sm:w-48 sm:h-48 -rotate-90" viewBox="0 0 120 120">
             <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(0,0,0,0.22)" stroke-width="10" />
             <circle id="player-mezcla-hold-ring" cx="60" cy="60" r="52" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" />
           </svg>
           <div class="absolute inset-0 flex flex-col items-center justify-center">
-            <span class="text-7xl font-black drop-shadow">${c.symbol}</span>
+            <span class="text-5xl sm:text-7xl font-black drop-shadow">${c.symbol}</span>
           </div>
         </div>
-        <div class="font-display font-bold text-2xl mt-3 uppercase">${c.name}</div>
-        <div id="player-mezcla-hold-pct" class="text-xs font-black bg-black/25 text-white px-3 py-1 rounded-full mt-2">Mantén el dedo aquí...</div>
+        <div class="font-display font-bold text-xl sm:text-2xl mt-2 sm:mt-3 uppercase">${c.name}</div>
+        <div id="player-mezcla-hold-pct" class="text-xs font-black bg-black/25 text-white px-3 py-1 rounded-full mt-1.5 sm:mt-2">Mantén el dedo aquí...</div>
       `;
       return;
     }
 
     if (tile.kind === 'EXPLODED' || tile.kind === 'ELIMINATED') {
       padEl.style.backgroundColor = '#b91c1c';
-      padEl.className = 'flex-1 rounded-[2rem] border-4 border-yellow-300 text-white flex flex-col items-center justify-center text-center p-6 shadow-2xl select-none';
+      padEl.className = 'flex-1 min-h-0 rounded-[1.5rem] sm:rounded-[2rem] border-4 border-yellow-300 text-white flex flex-col items-center justify-center text-center p-3 sm:p-6 shadow-2xl select-none';
       padEl.innerHTML = `
-        <div class="text-8xl mb-2">💥</div>
-        <div class="font-display font-bold text-2xl sm:text-3xl">${this.app.escapeHtml(tile.message || '¡BOOM!')}</div>
+        <div class="text-6xl sm:text-8xl mb-2">💥</div>
+        <div class="font-display font-bold text-xl sm:text-3xl">${this.app.escapeHtml(tile.message || '¡BOOM!')}</div>
       `;
       return;
     }
 
     if (tile.kind === 'SAFE') {
       padEl.style.backgroundColor = '#047857';
-      padEl.className = 'flex-1 rounded-[2rem] border-4 border-emerald-200 text-white flex flex-col items-center justify-center text-center p-6 shadow-2xl select-none';
+      padEl.className = 'flex-1 min-h-0 rounded-[1.5rem] sm:rounded-[2rem] border-4 border-emerald-200 text-white flex flex-col items-center justify-center text-center p-3 sm:p-6 shadow-2xl select-none';
       padEl.innerHTML = `
-        <div class="text-7xl mb-2">✅</div>
-        <div class="font-display font-bold text-2xl">${this.app.escapeHtml(tile.message || '¡Listo!')}</div>
+        <div class="text-5xl sm:text-7xl mb-2">✅</div>
+        <div class="font-display font-bold text-xl sm:text-2xl">${this.app.escapeHtml(tile.message || '¡Listo!')}</div>
       `;
       return;
     }
 
     // IDLE o WAIT
     padEl.style.backgroundColor = '';
-    padEl.className = 'flex-1 rounded-[2rem] border-4 border-white/20 bg-indigo-950/85 text-indigo-100 flex flex-col items-center justify-center text-center p-6 shadow-2xl select-none';
+    padEl.className = 'flex-1 min-h-0 rounded-[1.5rem] sm:rounded-[2rem] border-4 border-white/20 bg-indigo-950/85 text-indigo-100 flex flex-col items-center justify-center text-center p-3 sm:p-6 shadow-2xl select-none';
     padEl.innerHTML = `
-      <div class="text-6xl opacity-45 mb-3">${tile.kind === 'WAIT' ? '🤫' : '👀'}</div>
-      <div class="font-display font-bold text-xl sm:text-2xl text-white">
+      <div class="text-5xl sm:text-6xl opacity-45 mb-2 sm:mb-3">${tile.kind === 'WAIT' ? '🤫' : '👀'}</div>
+      <div class="font-display font-bold text-lg sm:text-2xl text-white">
         ${this.app.escapeHtml(tile.message || 'Mira todos los celulares en la mesa...')}
       </div>
-      <div class="mt-4 inline-flex items-center gap-2 px-4 py-1.5 rounded-full ${myColor.bgClass} ${myColor.textClass} font-black text-xs border-2 ${myColor.borderClass}">
+      <div class="mt-3 sm:mt-4 inline-flex items-center gap-2 px-4 py-1.5 rounded-full ${myColor.bgClass} ${myColor.textClass} font-black text-xs border-2 ${myColor.borderClass}">
         <span>Busca:</span> <span>${myColor.symbol} ${myColor.name}</span>
       </div>
     `;

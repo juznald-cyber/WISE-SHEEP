@@ -6,7 +6,8 @@ import { BLITZ_BANKS_CLASSIC } from '../data/blitzBanksClassic.js';
 import { BLITZ_BANKS_BIBLE } from '../data/blitzBanksBible.js';
 import { BLITZ_BANKS_LATINO } from '../data/blitzBanksLatino.js';
 import { BLITZ_PROMPT_MAP } from '../data/blitzPromptMap.js';
-import { normalizeStopWord, normalizeLetter, startsWithLetter } from './stopEngine.js';
+import { STOP_STANDARD_LETTERS, STOP_ALL_LETTERS } from '../data/stopGamesData.js';
+import { normalizeStopWord, normalizeLetter, startsWithLetter, pickRandomLetter } from './stopEngine.js';
 import { levenshteinDistance } from './partyEngine.js';
 import { isSpanishDictionaryReady, isValidSpanishWord } from './spanishDictionary.js';
 
@@ -106,6 +107,7 @@ export function getPromptKnowledgeIndex(promptId) {
     compactSet,
     byLetterCompact,
     examplesByLetter,
+    strictGender: Boolean(cfg.strictGender),
     totalTerms: exactSet.size
   };
 
@@ -117,7 +119,7 @@ export function getPromptKnowledgeIndex(promptId) {
  * Genera variantes morfológicas en español (singular/plural, género, diminutivos y verbos)
  * conservando siempre la primera letra intacta.
  */
-function generateSpanishMorphVariants(normStr) {
+function generateSpanishMorphVariants(normStr, { strictGender = false } = {}) {
   const variants = new Set();
   if (!normStr) return variants;
   variants.add(normStr);
@@ -146,19 +148,21 @@ function generateSpanishMorphVariants(normStr) {
     }
   }
 
-  // 2. Variaciones de género (-o/-a, -os/-as, -or/-ora, -on/-ona)
-  const baseList = Array.from(variants);
-  for (const w of baseList) {
-    if (w.length >= 4) {
-      if (w.endsWith('a')) {
-        add(w.slice(0, -1) + 'o');
-        if (w.endsWith('ora') || w.endsWith('ona') || w.endsWith('esa')) {
-          add(w.slice(0, -1));
+  // 2. Variaciones de género (-o/-a, -os/-as, -or/-ora, -on/-ona) — omitido en nombres propios / géneros estrictos
+  if (!strictGender) {
+    const baseList = Array.from(variants);
+    for (const w of baseList) {
+      if (w.length >= 4) {
+        if (w.endsWith('a')) {
+          add(w.slice(0, -1) + 'o');
+          if (w.endsWith('ora') || w.endsWith('ona') || w.endsWith('esa')) {
+            add(w.slice(0, -1));
+          }
+        } else if (w.endsWith('o')) {
+          add(w.slice(0, -1) + 'a');
+        } else if (w.endsWith('or') || w.endsWith('on')) {
+          add(w + 'a');
         }
-      } else if (w.endsWith('o')) {
-        add(w.slice(0, -1) + 'a');
-      } else if (w.endsWith('or') || w.endsWith('on')) {
-        add(w + 'a');
       }
     }
   }
@@ -214,12 +218,14 @@ function looksLikeGibberish(compactWord) {
 
 function matchAgainstIndex(normText, index) {
   const compact = normText.replace(/\s+/g, '');
+  const morphOpts = { strictGender: index.strictGender };
+
   if (index.exactSet.has(normText) || index.compactSet.has(compact)) {
     return { matched: true, matchedTerm: normText, matchType: 'EXACT' };
   }
 
   // Probar variantes morfológicas sobre el texto completo
-  for (const variant of generateSpanishMorphVariants(normText)) {
+  for (const variant of generateSpanishMorphVariants(normText, morphOpts)) {
     const vCompact = variant.replace(/\s+/g, '');
     if (index.exactSet.has(variant) || index.compactSet.has(vCompact)) {
       return { matched: true, matchedTerm: variant, matchType: 'MORPH' };
@@ -232,7 +238,7 @@ function matchAgainstIndex(normText, index) {
   if (tokens.length >= 2) {
     if (tokens.length >= 3) {
       const firstTwo = `${tokens[0]} ${tokens[1]}`;
-      for (const variant of generateSpanishMorphVariants(firstTwo)) {
+      for (const variant of generateSpanishMorphVariants(firstTwo, morphOpts)) {
         const vCompact = variant.replace(/\s+/g, '');
         if (index.exactSet.has(variant) || index.compactSet.has(vCompact)) {
           return { matched: true, matchedTerm: variant, matchType: 'HEAD_PHRASE' };
@@ -242,7 +248,7 @@ function matchAgainstIndex(normText, index) {
 
     const head = tokens[0];
     if (head.length >= 3 && !LEADING_STOPWORDS.has(head)) {
-      for (const variant of generateSpanishMorphVariants(head)) {
+      for (const variant of generateSpanishMorphVariants(head, morphOpts)) {
         if (index.exactSet.has(variant) || index.compactSet.has(variant)) {
           return { matched: true, matchedTerm: variant, matchType: 'HEAD_WORD' };
         }
@@ -250,10 +256,14 @@ function matchAgainstIndex(normText, index) {
     }
   }
 
-  // Tolerancia de 1 error tipográfico al escribir rápido (palabras >= 6 letras, misma letra inicial)
+  // Tolerancia de 1 error tipográfico al escribir rápido (palabras >= 6 letras, misma letra inicial).
+  // Solo aplica si la palabra escrita NO es ya otra palabra real distinta del diccionario español
+  // (evita falsos positivos como "camisa" coincidiendo con "camila" por 1 letra de diferencia).
   const firstLetter = compact[0];
   const sameLetterPool = index.byLetterCompact.get(firstLetter) || [];
-  if (compact.length >= 6) {
+  const isDistinctRealWord = (word) => isSpanishDictionaryReady() && isValidSpanishWord(word);
+
+  if (compact.length >= 6 && !isDistinctRealWord(compact)) {
     for (const candidate of sameLetterPool) {
       if (Math.abs(candidate.length - compact.length) <= 1 && candidate.length >= 6) {
         if (levenshteinDistance(compact, candidate) <= 1) {
@@ -262,7 +272,7 @@ function matchAgainstIndex(normText, index) {
       }
     }
   }
-  if (tokens.length >= 2 && tokens[0].length >= 6 && !LEADING_STOPWORDS.has(tokens[0])) {
+  if (tokens.length >= 2 && tokens[0].length >= 6 && !LEADING_STOPWORDS.has(tokens[0]) && !isDistinctRealWord(tokens[0])) {
     const head = tokens[0];
     for (const candidate of sameLetterPool) {
       if (Math.abs(candidate.length - head.length) <= 1 && candidate.length >= 6) {
@@ -393,4 +403,40 @@ export function getBlitzKnowledgeStats() {
     banksCount: Object.keys(ALL_BLITZ_BANKS).length,
     uniqueTermsCount: globalSet.size
   };
+}
+
+/**
+ * Elige una letra inteligente para un reto específico de ¡Basta Relámpago!,
+ * priorizando letras que realmente tienen respuestas válidas en la base de ese reto
+ * (evita combinaciones imposibles como "Un saludo amistoso con la letra R").
+ */
+export function pickSmartLetterForBlitzPrompt(promptId, usedLetters = [], includeHardLetters = false) {
+  const pool = includeHardLetters ? STOP_ALL_LETTERS : STOP_STANDARD_LETTERS;
+  const usedSet = new Set((usedLetters || []).map(l => String(l || '').toUpperCase()));
+  const index = getPromptKnowledgeIndex(promptId);
+
+  if (!index) {
+    return pickRandomLetter(usedLetters, includeHardLetters);
+  }
+
+  const unused = pool.filter(l => !usedSet.has(l));
+  const searchPool = unused.length > 0 ? unused : pool;
+
+  const rich = searchPool.filter(l => (index.examplesByLetter.get(normalizeLetter(l))?.length || 0) >= 2);
+  if (rich.length > 0) {
+    return rich[Math.floor(Math.random() * rich.length)];
+  }
+
+  const valid = searchPool.filter(l => (index.examplesByLetter.get(normalizeLetter(l))?.length || 0) >= 1);
+  if (valid.length > 0) {
+    return valid[Math.floor(Math.random() * valid.length)];
+  }
+
+  // Si todas las letras con ejemplos ya salieron en rondas previas, permitir reutilizar una letra jugable
+  const anyPlayable = pool.filter(l => (index.examplesByLetter.get(normalizeLetter(l))?.length || 0) >= 1);
+  if (anyPlayable.length > 0) {
+    return anyPlayable[Math.floor(Math.random() * anyPlayable.length)];
+  }
+
+  return pickRandomLetter(usedLetters, includeHardLetters);
 }

@@ -596,7 +596,23 @@ class WiseSheepApp {
     if (target) target.classList.remove('hidden');
     this.currentView = viewId;
     if (typeof document !== 'undefined' && document.body) {
-      document.body.classList.toggle('compact-phone-header', viewId === 'view-player-party');
+      const phoneFitViews = new Set([
+        'view-player-lobby',
+        'view-player-game',
+        'view-player-stop',
+        'view-player-blitz',
+        'view-player-mezcla',
+        'view-player-party',
+        'view-player-voting',
+        'view-player-podium',
+        'view-charades-ready',
+        'view-charades-play',
+        'view-charades-summary',
+        'view-charades-podium'
+      ]);
+      const isPhoneFit = phoneFitViews.has(viewId);
+      document.body.classList.toggle('compact-phone-header', isPhoneFit || viewId === 'view-player-join');
+      document.body.classList.toggle('phone-fit-game', isPhoneFit);
     }
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
@@ -3543,7 +3559,7 @@ class WiseSheepApp {
 
           if (isCorrect && pointsEarned > 0) {
             if (isFirstRevealForQuestion) sounds.playCorrect();
-            feedback.className = 'mt-3 p-4 rounded-2xl text-center border-2 border-emerald-500 bg-emerald-950/80 text-emerald-200';
+            feedback.className = 'mt-1.5 sm:mt-3 p-3 sm:p-4 rounded-2xl text-center border-2 border-emerald-500 bg-emerald-950/80 text-emerald-200 shrink-0';
 
             if (speedRank === 1) {
               title.innerText = '⚡ ¡CORRECTO Y EL MÁS RÁPIDO! 🥇';
@@ -3572,7 +3588,7 @@ class WiseSheepApp {
             }
           } else {
             if (isFirstRevealForQuestion) sounds.playWrong();
-            feedback.className = 'mt-3 p-4 rounded-2xl text-center border-2 border-red-500 bg-red-950/80 text-red-200';
+            feedback.className = 'mt-1.5 sm:mt-3 p-3 sm:p-4 rounded-2xl text-center border-2 border-red-500 bg-red-950/80 text-red-200 shrink-0';
             title.innerText = isVerseOrder ? '¡ORDEN INCORRECTO! 😅' : '¡CASI! 😅';
             points.innerText = isVerseOrder ? '0 puntos en este versículo' : '0 puntos en esta pregunta';
             if (meta) {
@@ -3625,11 +3641,11 @@ class WiseSheepApp {
 
       const candidates = roomData.candidates || [];
       listEl.innerHTML = candidates.map(c => `
-        <button onclick="app.submitPlayerVote('${c.id}', '${c.name.replace(/'/g, "\\'")}')" class="btn-3d w-full p-3.5 bg-slate-900 hover:bg-slate-800 active:bg-amber-600 border border-slate-700 active:border-amber-400 rounded-2xl flex items-center gap-3 text-left shadow-md transition">
-          <span class="text-3xl">${c.avatar}</span>
-          <div class="truncate">
-            <div class="font-extrabold text-base text-white truncate">${this.escapeHtml(c.name)}</div>
-            <div class="text-[11px] text-slate-400 font-medium">Toca para votar por este compañero</div>
+        <button onclick="app.submitPlayerVote('${c.id}', '${c.name.replace(/'/g, "\\'")}')" class="btn-3d w-full p-2.5 sm:p-3.5 bg-slate-900 hover:bg-slate-800 active:bg-amber-600 border border-slate-700 active:border-amber-400 rounded-xl sm:rounded-2xl flex items-center gap-2 sm:gap-3 text-left shadow-md transition">
+          <span class="text-2xl sm:text-3xl shrink-0">${c.avatar}</span>
+          <div class="truncate min-w-0">
+            <div class="font-extrabold text-sm sm:text-base text-white truncate">${this.escapeHtml(c.name)}</div>
+            <div class="text-[10px] sm:text-[11px] text-slate-400 font-medium truncate">Toca para votar</div>
           </div>
         </button>
       `).join('');
@@ -3839,11 +3855,11 @@ class WiseSheepApp {
 
     if (selEl) {
       if (selected.length === 0) {
-        selEl.innerHTML = '<span class="text-xs text-slate-500 italic py-2">Toca los fragmentos de abajo para armar el versículo aquí...</span>';
+        selEl.innerHTML = '<span class="text-[11px] sm:text-xs text-slate-500 italic py-1 sm:py-2">Toca los fragmentos de abajo para armar el versículo aquí...</span>';
       } else {
         selEl.innerHTML = selected.map((chunkIdx, pos) => `
-          <button type="button" onclick="app.removeVerseSelectedPiece(${pos})" class="inline-flex items-center gap-1.5 bg-emerald-600/30 hover:bg-rose-600/40 active:scale-95 border border-emerald-400/70 text-white font-bold text-xs sm:text-sm px-2.5 py-1.5 rounded-xl shadow transition">
-            <span class="w-4 h-4 rounded bg-emerald-400 text-slate-950 font-black text-[10px] flex items-center justify-center shrink-0">${pos + 1}</span>
+          <button type="button" onclick="app.removeVerseSelectedPiece(${pos})" class="inline-flex items-center gap-1 bg-emerald-600/30 hover:bg-rose-600/40 active:scale-95 border border-emerald-400/70 text-white font-bold text-[11px] sm:text-sm px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-lg sm:rounded-xl shadow transition">
+            <span class="w-4 h-4 rounded bg-emerald-400 text-slate-950 font-black text-[9px] sm:text-[10px] flex items-center justify-center shrink-0">${pos + 1}</span>
             <span>${this.escapeHtml(chunks[chunkIdx])}</span>
           </button>
         `).join('');
@@ -3855,13 +3871,13 @@ class WiseSheepApp {
         const isUsed = usedSet.has(idx);
         if (isUsed) {
           return `
-            <button type="button" disabled class="border border-dashed border-slate-700 bg-slate-900/40 text-slate-600 font-semibold text-xs sm:text-sm px-3 py-2 rounded-xl opacity-30 line-through pointer-events-none select-none">
+            <button type="button" disabled class="border border-dashed border-slate-700 bg-slate-900/40 text-slate-600 font-semibold text-[11px] sm:text-sm px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-lg sm:rounded-xl opacity-30 line-through pointer-events-none select-none">
               ${this.escapeHtml(chunk)}
             </button>
           `;
         }
         return `
-          <button type="button" onclick="app.tapVersePoolPiece(${idx})" class="btn-3d bg-slate-800 hover:bg-indigo-700 active:bg-emerald-600 border-2 border-indigo-400/50 text-white font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow-md transition">
+          <button type="button" onclick="app.tapVersePoolPiece(${idx})" class="btn-3d bg-slate-800 hover:bg-indigo-700 active:bg-emerald-600 border-2 border-indigo-400/50 text-white font-bold text-[11px] sm:text-sm px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-lg sm:rounded-xl shadow-md transition">
             ${this.escapeHtml(chunk)}
           </button>
         `;
@@ -3873,10 +3889,10 @@ class WiseSheepApp {
     if (submitBtn && submitLabel) {
       submitBtn.disabled = !isReady;
       if (isReady) {
-        submitBtn.className = 'btn-3d w-full py-3.5 rounded-2xl font-black text-sm sm:text-base transition flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white glow-gold';
+        submitBtn.className = 'btn-3d w-full py-2.5 sm:py-3.5 rounded-xl sm:rounded-2xl font-black text-xs sm:text-base transition flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white glow-gold shrink-0';
         submitLabel.innerText = '¡ENVIAR VERSÍCULO AHORA! 🚀';
       } else {
-        submitBtn.className = 'btn-3d w-full py-3.5 rounded-2xl font-black text-sm sm:text-base transition flex items-center justify-center gap-2 bg-slate-800 text-slate-400 border border-slate-700 cursor-not-allowed';
+        submitBtn.className = 'btn-3d w-full py-2.5 sm:py-3.5 rounded-xl sm:rounded-2xl font-black text-xs sm:text-base transition flex items-center justify-center gap-2 bg-slate-800 text-slate-400 border border-slate-700 cursor-not-allowed shrink-0';
         submitLabel.innerText = remaining === 1
           ? 'Te falta 1 pieza...'
           : `Te faltan ${remaining} piezas...`;

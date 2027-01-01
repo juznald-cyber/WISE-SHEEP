@@ -394,27 +394,47 @@ export const BLITZ_BANKS_LATINO = {
     'trago', 'vacilon', 'velada', 'verbena'
   ],
 
+  LATINO_GREETINGS: [
+    'abrazo', 'alo', 'aloha', 'bendiciones', 'bienvenida', 'bienvenido', 'bienvenidos', 'buen dia',
+    'buena', 'buena onda', 'buenas', 'buenas noches', 'buenas tardes', 'buenas vibras',
+    'buenos dias', 'che', 'como amaneciste', 'como andan', 'como andas', 'como esta', 'como estan',
+    'como estas', 'como le va', 'como seguimos', 'como te va', 'como va', 'cuanto tiempo',
+    'dichosos los ojos', 'dime', 'dimelo', 'dios te bendiga', 'encantada', 'encantado', 'epa',
+    'epale', 'ey', 'feliz dia', 'feliz noche', 'feliz tarde', 'gusto en verte', 'habla', 'hablame',
+    'hey', 'hola', 'hola amigo', 'hola amiga', 'hola pana', 'hola que tal', 'holi', 'holis',
+    'mi gente', 'mucho gusto', 'oiga', 'ola', 'orale', 'oye', 'paz', 'pura vida',
+    'que bola', 'que cuentas', 'que dice', 'que fue', 'que hay', 'que hubo', 'que hubole',
+    'que mas', 'que mas pues', 'que milagro', 'que onda', 'que pasa', 'que se dice', 'que tal',
+    'que xopa', 'quibo', 'quiubo', 'saludo', 'saludos', 'salve', 'tanto tiempo', 'todo bien',
+    'todo chevere', 'todo piola', 'todo tranquilo', 'un abrazo', 'un gusto', 'wena', 'wena onda',
+    'wenas'
+  ],
+
+  LATINO_AFFECTIONATE_NICKNAMES: [
+    'abuelita', 'abuelo', 'amiga', 'amigo', 'amiguis', 'amor', 'amorcito', 'apa', 'beba', 'bebe',
+    'bebito', 'bicho', 'bonita', 'bonito', 'bro', 'broder', 'broki', 'cabro', 'cabros', 'camarada',
+    'campeon', 'cariño', 'carnal', 'catire', 'causa', 'causita', 'chama', 'chamo', 'chango', 'chata',
+    'chato', 'chava', 'chavo', 'che', 'chica', 'chico', 'china', 'chinito', 'chino', 'chiquis',
+    'chiquita', 'chiquito', 'chula', 'chulo', 'cielo', 'comadre', 'compa', 'compadre', 'compañero',
+    'compi', 'compita', 'corazon', 'corazoncito', 'cosita', 'crack', 'cuate', 'cuchitura', 'cuñado',
+    'flaca', 'flaco', 'gorda', 'gordi', 'gordis', 'gordita', 'gordito', 'gordo', 'guapa', 'guapo',
+    'guero', 'guey', 'hermana', 'hermanita', 'hermanito', 'hermano', 'hija', 'hijita', 'hijito',
+    'hijo', 'idolo', 'jefa', 'jefe', 'linda', 'lindo', 'llave', 'loca', 'loco', 'lolo', 'luz',
+    'maestro', 'maje', 'mama', 'mami', 'mamita', 'man', 'mana', 'manita', 'manito', 'mano',
+    'mi amor', 'mi cielo', 'mi reina', 'mi rey', 'mi vida', 'mija', 'mijita', 'mijito', 'mijo',
+    'mono', 'mor', 'morena', 'moreno', 'muchacho', 'muñeca', 'muñeco', 'negra', 'negrita', 'negrito',
+    'negro', 'nena', 'nene', 'nenita', 'niña', 'niño', 'ñaña', 'ñaño', 'ñero', 'pana', 'panita',
+    'papa', 'papi', 'papito', 'parce', 'parcero', 'pata', 'peque', 'perro', 'pibe', 'pitufo',
+    'polola', 'pololo', 'preciosura', 'prima', 'primo', 'princesa', 'principe', 'querida', 'querido',
+    'reina', 'reinita', 'rey', 'reyna', 'sobrino', 'socio', 'sol', 'tata', 'tesoro', 'tia', 'tio',
+    'vale', 'vida', 'vieja', 'viejita', 'viejito', 'viejo', 'weon', 'wey', 'yunta'
+  ],
+
   LATINO_AFFECTIONATE_GREETINGS: [
-    'abuelo', 'abuelita', 'aloha', 'amiga', 'amigo', 'amiguis', 'amor', 'amorcito', 'apa', 'bebe',
-    'beba', 'bebito', 'bicho', 'bienvenido', 'bo', 'bonita', 'bonito', 'bro', 'broder',
-    'buen dia', 'buenas', 'buenas noches', 'buenas tardes', 'buenos dias', 'cabro', 'camarada',
-    'campeon', 'cariño', 'carnal', 'catire', 'causa', 'chama', 'chamo', 'chango', 'chata',
-    'chato', 'chava', 'chavo', 'che', 'chica', 'chico', 'china', 'chino', 'chiquita', 'chiquito',
-    'chula', 'chulo', 'cielo', 'comadre', 'como andas', 'como estas', 'como te va', 'compa',
-    'compadre', 'compañero', 'compi', 'corazon', 'crack', 'cuate', 'cuñado', 'dios te bendiga',
-    'epa', 'epale', 'familia', 'flaca', 'flaco', 'gorda', 'gordi', 'gordita', 'gordito', 'gordo',
-    'guapa', 'guapo', 'guero', 'guey', 'habla', 'hermana', 'hermanita', 'hermanito', 'hermano',
-    'hija', 'hijita', 'hijito', 'hijo', 'hola', 'holis', 'idolo', 'jefe', 'jefa', 'linda',
-    'lindo', 'llave', 'loca', 'loco', 'lolo', 'luz', 'maestro', 'maje', 'mama', 'mami', 'mamita',
-    'man', 'mana', 'manita', 'manito', 'mano', 'mi amor', 'mi cielo', 'mi rey', 'mi reina',
-    'mi vida', 'mija', 'mijita', 'mijito', 'mijo', 'mono', 'mor', 'morena', 'moreno', 'muchacho',
-    'muñeca', 'nena', 'nene', 'negra', 'negrita', 'negrito', 'negro', 'niña', 'niño', 'ñaña',
-    'ñaño', 'oiga', 'ola', 'pana', 'panita', 'papa', 'papi', 'papito', 'parce', 'parcero', 'pata',
-    'peque', 'perro', 'pibe', 'polola', 'pololo', 'preciosura', 'prima', 'primo', 'princesa',
-    'principe', 'que hubo', 'que hubole', 'que mas', 'que onda', 'que pasa', 'que tal', 'querida',
-    'querido', 'reina', 'rey', 'saludos', 'sobrino', 'socio', 'sol', 'tata', 'tesoro', 'tia',
-    'tio', 'todo bien', 'vale', 'vida', 'vieja', 'viejita', 'viejito', 'viejo', 'wena', 'weon',
-    'wey', 'yunta'
+    'amiga', 'amigo', 'amor', 'bebe', 'bro', 'buenas', 'buenos dias', 'cabro', 'cariño', 'chamo',
+    'como estas', 'compa', 'corazon', 'epa', 'epale', 'flaco', 'gordo', 'hermano', 'hola', 'linda',
+    'mami', 'mano', 'mi amor', 'mijo', 'pana', 'papi', 'parce', 'pata', 'pibe', 'que hubo',
+    'que mas', 'que onda', 'que tal', 'reina', 'rey', 'saludos', 'socio', 'todo bien', 'viejo', 'wena'
   ],
 
   LATINO_TRADITIONS_FESTIVALS: [
@@ -486,5 +506,367 @@ export const BLITZ_BANKS_LATINO = {
     'tarde', 'tarea', 'taza', 'te', 'telefono', 'tele', 'temprano', 'tiempo', 'tiende', 'toalla',
     'todo', 'toma', 'trapo', 'trabajo', 'tupper', 'ultimo', 'vago', 'vamos', 'vaso', 've',
     'ven', 'ventana', 'verdad', 'verdura', 'vestite', 'vida', 'zapatillas', 'zapatos'
+  ],
+
+  // =========================================================================
+  // BANCOS LATINOS ESTRICTOS Y ESPECIALIZADOS
+  // =========================================================================
+
+  LATINO_ARTISTS_BANDS: [
+    'abel pintos', 'alberto plaza', 'alejandro fernandez', 'alejandro sanz', 'alex ubago',
+    'americo', 'ana gabriel', 'andres calamaro', 'angeles azules', 'anitta', 'anuel',
+    'aterciopelados', 'aventura', 'bacilos', 'bad bunny', 'becky g', 'beto cuevas', 'bizarrap',
+    'cafe tacvba', 'caifanes', 'calle 13', 'camila', 'camilo', 'camilo sesto', 'canserbero',
+    'caramelos de cianuro', 'carlos baute', 'carlos gardel', 'carlos vives', 'celia cruz', 'cerati',
+    'chambao', 'chancho en piedra', 'charly garcia', 'chayanne', 'chico trujillo', 'chino y nacho',
+    'christian nodal', 'cnco', 'cuarteto de nos', 'daddy yankee', 'damas gratis', 'danny ocean',
+    'diego torres', 'dimension latina', 'don omar', 'duki', 'el puma', 'elvis crespo',
+    'enanitos verdes', 'enrique iglesias', 'evaluna', 'fania', 'feid', 'fito paez', 'fonseca',
+    'francisca valenzuela', 'franco de vita', 'gepe', 'gilberto santa rosa', 'gloria estefan',
+    'gloria trevi', 'gondwana', 'grupo niche', 'guaco', 'gustavo cerati', 'hector lavoe',
+    'hombres g', 'illapu', 'inti illimani', 'j balvin', 'jarabe de palo', 'javiera mena',
+    'jesse y joy', 'joaquin sabina', 'jorge drexler', 'jorge gonzalez', 'jose feliciano',
+    'jose jose', 'jose luis perales', 'jose luis rodriguez', 'juan gabriel', 'juan luis guerra',
+    'juanes', 'julieta venegas', 'karina', 'karol g', 'kudai', 'la ley', 'la oreja de van gogh',
+    'lali', 'lasso', 'laura pausini', 'los amigos invisibles', 'los angeles negros',
+    'los autenticos decadentes', 'los bunkers', 'los cadillacs', 'los fabulosos cadillacs',
+    'los jaivas', 'los prisioneros', 'los tres', 'los vasquez', 'lucero', 'luis fonsi',
+    'luis miguel', 'maluma', 'mana', 'manuel turizo', 'marc anthony', 'marco antonio solis',
+    'mau y ricky', 'mecano', 'micro tdh', 'miranda', 'molotov', 'mon laferte', 'morat',
+    'myriam hernandez', 'nacho', 'natalia lafourcade', 'nicki nicole', 'nino bravo',
+    'noche de brujas', 'oscar d leon', 'oscar de leon', 'ozuna', 'pablo alboran', 'pablo milanes',
+    'paulina rubio', 'pedro infante', 'peso pluma', 'pimpinela', 'quilapayun', 'rauw alejandro',
+    'rawayana', 'rbd', 'reik', 'residente', 'ricardo arjona', 'ricardo montaner', 'ricky martin',
+    'roberto carlos', 'romeo santos', 'rosalia', 'ruben blades', 'sebastian yatra', 'selena',
+    'servando y florentino', 'shakira', 'silvio rodriguez', 'simon diaz', 'sin bandera',
+    'soda stereo', 'sonora dinamita', 'thalia', 'tini', 'tito puente', 'tranzas', 'vicente fernandez',
+    'victor jara', 'victor manuelle', 'violeta parra', 'willie colon', 'wisin', 'wisin y yandel',
+    'yandel', 'yordano', 'zoe'
+  ],
+
+  LATINO_ROCK_POP_BANDS: [
+    'aterciopelados', 'bacilos', 'beto cuevas', 'cafe tacvba', 'caifanes', 'calle 13', 'camila',
+    'camilo', 'caramelos de cianuro', 'carlos baute', 'cerati', 'chambao', 'chancho en piedra',
+    'charly garcia', 'chayanne', 'cnco', 'cuarteto de nos', 'danny ocean', 'diego torres',
+    'enanitos verdes', 'enrique iglesias', 'evaluna', 'fito paez', 'francisca valenzuela',
+    'franco de vita', 'gepe', 'gloria trevi', 'gondwana', 'gustavo cerati', 'hombres g',
+    'jarabe de palo', 'javiera mena', 'jesse y joy', 'jorge gonzalez', 'juanes', 'julieta venegas',
+    'kudai', 'la ley', 'la oreja de van gogh', 'lali', 'lasso', 'los amigos invisibles',
+    'los autenticos decadentes', 'los bunkers', 'los cadillacs', 'los fabulosos cadillacs',
+    'los jaivas', 'los prisioneros', 'los tres', 'los vasquez', 'luis fonsi', 'luis miguel',
+    'mana', 'mau y ricky', 'mecano', 'miranda', 'molotov', 'mon laferte', 'morat', 'natalia lafourcade',
+    'pablo alboran', 'paulina rubio', 'rawayana', 'rbd', 'reik', 'ricardo arjona', 'ricardo montaner',
+    'ricky martin', 'sebastian yatra', 'shakira', 'sin bandera', 'soda stereo', 'thalia', 'tini',
+    'tranzas', 'yordano', 'zoe'
+  ],
+
+  LATINO_COFFEE_STYLES: [
+    'americano', 'bombon', 'cafe', 'cafe con leche', 'cafe frio', 'cafe helado', 'cafe negro',
+    'cafe solo', 'cafecito', 'capuchino', 'carajillo', 'claro', 'colado', 'con leche', 'cortadito',
+    'cortado', 'de olla', 'descafeinado', 'doble', 'espresso', 'expreso', 'frappe', 'frappuccino',
+    'frio', 'guayoyo', 'helado', 'instantaneo', 'irlandes', 'lagrima', 'largo', 'latte', 'leche',
+    'lungo', 'macchiato', 'manchado', 'marron', 'marron claro', 'marron oscuro', 'marroncito',
+    'mocaccino', 'mocha', 'moka', 'negrito', 'negro', 'nescafe', 'oscuro', 'pasado', 'perico',
+    'pintado', 'ristretto', 'solo', 'tetero', 'tinto', 'torrado', 'vienes'
+  ],
+
+  HERBS_INFUSIONS: [
+    'agua de hierbas', 'agua de jamaica', 'ajenjo', 'albahaca', 'anis', 'arnica', 'boldo',
+    'borraja', 'calendula', 'canela', 'cedron', 'clavo de olor', 'coca', 'cola de caballo',
+    'diente de leon', 'eneldo', 'eucalipto', 'flor de jamaica', 'gordolobo', 'guayaba',
+    'hierba buena', 'hierba luisa', 'hierbabuena', 'hinojo', 'infusion', 'jamaica', 'jengibre',
+    'laurel', 'lavanda', 'limon', 'limoncillo', 'llanten', 'malojillo', 'malva', 'manzanilla',
+    'mate', 'matico', 'mejorana', 'melisa', 'menta', 'miel', 'muña', 'naranjo', 'oregano', 'ortiga',
+    'paico', 'pasiflora', 'perejil', 'poleo', 'romero', 'rosa mosqueta', 'ruda', 'salvia', 'sauco',
+    'te', 'te blanco', 'te chai', 'te de limon', 'te de manzanilla', 'te negro', 'te rojo',
+    'te verde', 'tilo', 'tomillo', 'toronjil', 'valeriana', 'verbena', 'yerba buena', 'yerba luisa',
+    'yerba mate', 'zacate limon'
+  ],
+
+  LATINO_PUBLIC_TRANSPORT: [
+    'autobus', 'biotren', 'bus', 'buseta', 'cabify', 'camion', 'camioncito', 'carrito', 'carro',
+    'chiva', 'coaster', 'colectivo', 'combi', 'coster', 'didi', 'ferri', 'ferry', 'furgon',
+    'guagua', 'jeep', 'lancha', 'linea', 'metro', 'metrobus', 'metrocable', 'micro', 'microbus',
+    'mototaxi', 'omnibus', 'pesero', 'por puesto', 'red', 'ruta', 'subte', 'taxi', 'teleferico',
+    'transantiago', 'transmilenio', 'tranvia', 'tren', 'trolebus', 'tuktuk', 'uber', 'van', 'wawa'
+  ],
+
+  LATINO_CLOTHING_REGIONAL: [
+    'alpargata', 'alpargatas', 'bata', 'bermuda', 'blusa', 'boina', 'bota', 'botas', 'braga',
+    'bufanda', 'buzo', 'calcetines', 'calza', 'calzas', 'calzon', 'camisa', 'camiseta', 'campera',
+    'capa', 'casaca', 'chal', 'chalas', 'chaleco', 'chamanto', 'chamarra', 'championes', 'chanclas',
+    'chaqueta', 'cholas', 'chomba', 'chompa', 'chullo', 'chupalla', 'cinturon', 'cotiza', 'falda',
+    'franela', 'franelilla', 'gorra', 'gorro', 'guantes', 'huarache', 'huipil', 'jean', 'jeans',
+    'liquilique', 'malla', 'medias', 'mono', 'ojotas', 'overol', 'pantalon', 'pañuelo', 'parka',
+    'pijama', 'playera', 'polar', 'polera', 'poleron', 'pollera', 'polo', 'poncho', 'rebozo',
+    'remera', 'ropa', 'ruana', 'saco', 'sandalia', 'short', 'sombrero', 'sueter', 'tenis', 'traje',
+    'vestido', 'zapatilla', 'zapato'
+  ],
+
+  LATINO_FOOTWEAR: [
+    'alpargata', 'alpargatas', 'bota', 'botas', 'botin', 'botines', 'caites', 'calzado', 'chalas',
+    'championes', 'chanclas', 'chancletas', 'cholas', 'cotiza', 'cotizas', 'crocs', 'escarpines',
+    'gomas', 'guayos', 'huarache', 'huaraches', 'mocasin', 'ojotas', 'pantuflas', 'sandalia',
+    'sandalias', 'tacos', 'tacones', 'tenis', 'zapatilla', 'zapatillas', 'zapato', 'zapatos',
+    'zueco', 'zuecos'
+  ],
+
+  CHILE_TYPICAL_ALL: [
+    'achuntar', 'aconcagua', 'aguita', 'alerce', 'alexis', 'alfajor', 'altiro', 'al tiro', 'ancud',
+    'andes', 'antofagasta', 'aperrar', 'araucaria', 'araucania', 'arica', 'asado', 'atacama',
+    'bacan', 'barros jarpa', 'barros luco', 'berlin', 'biobio', 'boldo', 'borgoña', 'brazo de reina',
+    'brigido', 'cabro', 'cabros', 'cachai', 'cachar', 'cahuin', 'calbuco', 'caldillo',
+    'caldillo de congrio', 'caleta', 'caluga', 'cancato', 'carbonada', 'carioca', 'carrete',
+    'castro', 'cazuela', 'chacarero', 'chalas', 'chamanto', 'chamullo', 'chancho en piedra',
+    'chapalele', 'charango', 'charqui', 'charquican', 'chilenismo', 'chillan', 'chiloe',
+    'chinchilla', 'chinchinero', 'choclo', 'choripan', 'choritos', 'chorrillana', 'chumbeque',
+    'chungungo', 'chupalla', 'churrasco', 'cochayuyo', 'coigue', 'cola de mono', 'colemono',
+    'coliza', 'colo colo', 'completo', 'completo italiano', 'concepcion', 'condor', 'congrio',
+    'copiapo', 'copihue', 'copucha', 'coquimbo', 'cordillera', 'coyhaique', 'cuatico', 'cuchufli',
+    'cueca', 'cuico', 'curanto', 'curico', 'dieciocho', 'dobladita', 'emboque', 'empanada',
+    'empanada de pino', 'empolvado', 'fiestas patrias', 'filete', 'flayte', 'fome', 'fonda',
+    'frutillar', 'gabriela mistral', 'gamba', 'guagua', 'guanaco', 'guata', 'guatero', 'hallulla',
+    'huaso', 'huemul', 'huesillo', 'humita', 'iquique', 'isla de pascua', 'italiano', 'kuchen',
+    'kultrun', 'la serena', 'lata', 'leche asada', 'leche nevada', 'llaima', 'llanquihue', 'locos',
+    'lomito', 'longaniza', 'los bunkers', 'los jaivas', 'los prisioneros', 'luca', 'lucas', 'machas',
+    'magallanes', 'maipo', 'manjar', 'mapocho', 'marraqueta', 'mechada', 'mendocino', 'merluza',
+    'merquen', 'micro', 'milcao', 'moai', 'mote', 'mote con huesillo', 'navegado', 'neruda',
+    'ohiggins', 'once', 'osorno', 'pablo neruda', 'paila marina', 'palafito', 'palta',
+    'pan amasado', 'pan de pascua', 'pantruca', 'pascua', 'pastel de choclo', 'patagonia', 'pebre',
+    'pega', 'penca', 'picarones', 'pichilemu', 'piola', 'pisco', 'pisco sour', 'piure', 'po',
+    'polera', 'poleron', 'polola', 'pololo', 'porotos', 'porotos con riendas', 'porotos granados',
+    'prieta', 'pucon', 'pudu', 'pulento', 'pulmay', 'punta arenas', 'queque', 'quina', 'ramada',
+    'rancagua', 'rapa nui', 'rayuela', 'reineta', 'santiago', 'sopaipilla', 'sopaipillas', 'taco',
+    'talca', 'talcahuano', 'talla', 'temuco', 'terremoto', 'torres del paine', 'tuto',
+    'universidad de chile', 'valdivia', 'valdiviano', 'valparaiso', 'vicuña', 'viejito pascuero',
+    'villarrica', 'viña del mar', 'violeta parra', 'volantin', 'wena', 'weon'
+  ],
+
+  VZLA_TYPICAL_ALL: [
+    'acarigua', 'aguinaldo', 'alpargata', 'amazonas', 'anzoategui', 'apure', 'aragua', 'araguaney',
+    'arepa', 'arequipe', 'arpa', 'arrecho', 'asado negro', 'avila', 'bandola', 'barinas',
+    'barquisimeto', 'besito de coco', 'bienmesabe', 'bochinche', 'bolivar', 'bollo', 'bonche',
+    'budare', 'burda', 'buseta', 'caballo viejo', 'cachapa', 'cachito', 'calabozo', 'cambur',
+    'canaima', 'canilla', 'carabobo', 'caracas', 'caraotas', 'carato', 'cardenalito', 'carne mechada',
+    'caroni', 'carupano', 'casabe', 'catalina', 'catatumbo', 'catira', 'catire', 'cazon', 'cepillado',
+    'chamba', 'chamo', 'chevere', 'chicha', 'chiguire', 'chigüire', 'chimbo', 'chinchorro', 'cholas',
+    'choroni', 'chupe', 'cocada', 'cocosette', 'cojedes', 'colonia tovar', 'coro', 'coroto',
+    'corotos', 'cotiza', 'cotufas', 'cri cri', 'cuatro', 'cumana', 'cunaguaro', 'de pana',
+    'diablitos', 'domino', 'dulce de lechosa', 'el avila', 'empanada', 'ensalada de gallina',
+    'epa', 'epale', 'falcon', 'flips', 'fosforera', 'franela', 'frescolita', 'furruco', 'gaita',
+    'gaita zuliana', 'gocho', 'golfeado', 'gran sabana', 'guacamaya', 'guaco', 'guanabana',
+    'guanare', 'guarapo', 'guarico', 'guasacaca', 'guayaba', 'guayoyo', 'gurrufio', 'hallaca',
+    'harina pan', 'hervido', 'joropo', 'la guaira', 'lara', 'lechosa', 'leones del caracas',
+    'liquilique', 'llanero', 'llanos', 'los roques', 'magallanes', 'majarete', 'malta', 'maltin polar',
+    'mamon', 'mandoca', 'mano', 'maracaibo', 'maracas', 'maracay', 'maracucho', 'margarita',
+    'marron', 'marroncito', 'maturin', 'medanos', 'merey', 'merida', 'metra', 'miranda', 'mochima',
+    'monagas', 'mondongo', 'morrocoy', 'na guara', 'naguara', 'nata', 'negro en camisa', 'nispero',
+    'nueva esparta', 'onoto', 'orinoco', 'orquidea', 'oscar d leon', 'pabellon', 'pabellon criollo',
+    'paledonia', 'pan de jamon', 'pana', 'panita', 'papagayo', 'papelon', 'papelon con limon',
+    'parchita', 'pastelito', 'patacon', 'patilla', 'pelua', 'pepito', 'perico', 'perinola',
+    'pernil', 'pico bolivar', 'pilon', 'pirulin', 'pisca andina', 'pisillo', 'polar', 'ponche crema',
+    'porlamar', 'portuguesa', 'puerto la cruz', 'puerto ordaz', 'quesillo', 'queso de mano',
+    'queso guayanes', 'queso llanero', 'queso telita', 'rabo encendido', 'reina pepiada', 'roraima',
+    'salto angel', 'samba', 'san cristobal', 'sancocho', 'savoy', 'sifrina', 'sifrino', 'simon bolivar',
+    'simon diaz', 'sucre', 'suero', 'susy', 'tachira', 'tajada', 'tajadas', 'tepuy', 'tequeño',
+    'tequeños', 'tetero', 'tizana', 'toddy', 'tonina', 'toronto', 'tostones', 'trompo', 'trujillo',
+    'tucacas', 'turpial', 'vaina', 'valencia', 'valera', 'venezuela', 'vinotinto', 'vuelve a la vida',
+    'yaracuy', 'yuca', 'zulia'
+  ],
+
+  CHILE_FIESTAS_PATRIAS: [
+    'abrazos', 'alegria', 'alfajor', 'amigos', 'anticucho', 'asado', 'baile', 'bandera', 'banderin',
+    'borgoña', 'brindis', 'carbon', 'carne', 'carrete', 'cazuela', 'celebracion', 'chamanto',
+    'chicha', 'chilenismo', 'choripan', 'chupalla', 'completo', 'copihue', 'cueca', 'cumbia',
+    'dieciocho', 'emboque', 'empanada', 'empanada de pino', 'ensalada', 'escarapela', 'espuelas',
+    'familia', 'feria', 'fiesta', 'fiestas patrias', 'fonda', 'guirnalda', 'guitarra', 'hilo',
+    'huaso', 'juegos', 'longaniza', 'manjar', 'marraqueta', 'mote con huesillo', 'musica', 'palo encebado',
+    'pañuelo', 'parada militar', 'parrilla', 'pebre', 'pisco', 'poncho', 'ramada', 'rayuela',
+    'reunion', 'rodeo', 'septiembre', 'sopaipilla', 'terremoto', 'tradicion', 'trompo', 'vino',
+    'volantin'
+  ],
+
+  VZLA_CHRISTMAS: [
+    'abrazos', 'aguinaldo', 'alegria', 'amigos', 'amor', 'año nuevo', 'arbol', 'arbolito', 'asado negro',
+    'baile', 'brindis', 'buñuelo', 'cabello de angel', 'campana', 'cancion', 'cena', 'charrasca',
+    'cohete', 'comida', 'cuatro', 'diciembre', 'dulce', 'dulce de lechosa', 'ensalada',
+    'ensalada de gallina', 'estrella', 'familia', 'feliz navidad', 'fiesta', 'fuegos artificiales',
+    'furruco', 'gaita', 'gaita zuliana', 'guirnalda', 'hallaca', 'hallacas', 'jamon', 'lentejas',
+    'luces', 'maleta', 'maracas', 'misa', 'misa de aguinaldo', 'musica', 'nacimiento', 'navidad',
+    'niño jesus', 'nochebuena', 'pan', 'pan de jamon', 'paneton', 'parranda', 'parrandon', 'pavo',
+    'pernil', 'pesebre', 'plato navideño', 'ponche', 'ponche crema', 'quesillo', 'regalo', 'regalos',
+    'reunion', 'reyes magos', 'santa', 'tambora', 'torta negra', 'tradicion', 'turron', 'uvas',
+    'vela', 'villancico', 'vino'
+  ],
+
+  SOUPS_STEWS_HOT_DISHES: [
+    'ajiaco', 'aji de gallina', 'albondigas', 'arroz con pollo', 'asado', 'asado negro', 'asopao',
+    'bandeja paisa', 'birria', 'caldillo', 'caldillo de congrio', 'caldo', 'caraotas', 'carbonada',
+    'carne', 'carne mechada', 'cazuela', 'changua', 'charquican', 'chili', 'chop suey', 'chupe',
+    'cochinita', 'consome', 'crema', 'curanto', 'curry', 'encebollado', 'espagueti', 'estofado',
+    'feijoada', 'fideos', 'fosforera', 'frijoles', 'fritada', 'goulash', 'guiso', 'hallaca',
+    'hervido', 'hornado', 'humita', 'lasaña', 'lentejas', 'locro', 'lomo saltado', 'macarrones',
+    'menestron', 'mole', 'mondongo', 'ñoquis', 'pabellon', 'paella', 'paila marina', 'pantruca',
+    'pasta', 'pastel de choclo', 'pastel de papa', 'pisca', 'pisca andina', 'polenta', 'porotos',
+    'porotos con riendas', 'porotos granados', 'pozole', 'pulmay', 'pure', 'ramen', 'ravioles',
+    'risotto', 'ropa vieja', 'sancocho', 'seco', 'sopa', 'sopa paraguaya', 'sudado', 'tallarines',
+    'tamal', 'valdiviano'
+  ],
+
+  BREADS_CHEESES_SIDES: [
+    'aguacate', 'aji', 'arepa', 'arroz', 'bagel', 'baguette', 'bolillo', 'bollito', 'bollo',
+    'brioche', 'cachapa', 'cachito', 'canilla', 'caraotas', 'casabe', 'cheddar', 'choclo', 'ciabatta',
+    'coliza', 'croissant', 'cuajada', 'dobladita', 'ensalada', 'focaccia', 'frijoles', 'golfeado',
+    'guacamole', 'guasacaca', 'hallulla', 'huevo', 'mantequilla', 'marraqueta', 'medialuna',
+    'mozzarella', 'nata', 'palta', 'pan', 'pan amasado', 'pan arabe', 'pan campesino', 'pan canilla',
+    'pan de ajo', 'pan de bono', 'pan de jamon', 'pan de molde', 'pan de queso', 'pan de yuca',
+    'pan dulce', 'pan frances', 'pan integral', 'pan pita', 'pan sobado', 'papa', 'papas',
+    'papas fritas', 'parmesano', 'pebre', 'platano', 'polenta', 'pure', 'queso', 'queso amarillo',
+    'queso azul', 'queso blanco', 'queso crema', 'queso de mano', 'queso fresco', 'queso guayanes',
+    'queso llanero', 'queso paisa', 'queso rallado', 'queso telita', 'ricotta', 'salsa', 'sopaipilla',
+    'suero', 'tajada', 'tajadas', 'tortilla', 'tostada', 'tostones', 'yuca'
+  ],
+
+  FRIED_CRISPY_FOODS: [
+    'alitas', 'arepa', 'arepa frita', 'arepita', 'aros de cebolla', 'buñuelo', 'calamar frito',
+    'camaron', 'carimañola', 'chicharron', 'chifles', 'chips', 'churro', 'croqueta', 'cuchufli',
+    'deditos', 'dona', 'doritos', 'empanada', 'empanadilla', 'falafel', 'fritura', 'galleta',
+    'huevo frito', 'mandoca', 'milanesa', 'nachos', 'nuggets', 'palito', 'papa', 'papas',
+    'papas fritas', 'pastel', 'pastelito', 'patacon', 'pescado frito', 'picarones', 'platanitos',
+    'platano', 'pollo', 'pollo frito', 'pretzel', 'ramitas', 'rollito', 'rosquilla', 'salchipapa',
+    'sopaipilla', 'taco', 'tajada', 'tajadas', 'takis', 'tequeño', 'tequeños', 'tocino',
+    'torta frita', 'tortilla', 'tostada', 'tostones', 'yuca', 'yuca frita'
+  ],
+
+  CORN_DISHES: [
+    'arepa', 'atole', 'bollito', 'bollo', 'cabritas', 'cachapa', 'canchita', 'canguil', 'carato',
+    'chicha', 'chilaquiles', 'choclo', 'chochoca', 'cotufas', 'crispetas', 'doritos', 'elote',
+    'empanada', 'enchilada', 'esquites', 'funche', 'gordita', 'hallaca', 'harina', 'harina pan',
+    'humita', 'locro', 'maicena', 'maiz', 'majarete', 'mandoca', 'mazamorra', 'mazorca', 'mote',
+    'nachos', 'palomitas', 'pan de elote', 'pan de maiz', 'pastel de choclo', 'pastelera', 'pipoca',
+    'pochoclo', 'polenta', 'pozole', 'pupusa', 'quesadilla', 'sopa paraguaya', 'sopes', 'taco',
+    'tacos', 'tamal', 'tamales', 'tlayuda', 'tortilla', 'tostada', 'tostitos'
+  ],
+
+  POTATO_YUCA_PLANTAIN_DISHES: [
+    'almojabana', 'arepa de yuca', 'bolon', 'buñuelo', 'carimañola', 'casabe', 'causa', 'cazuela',
+    'chapalele', 'charquican', 'chifles', 'chorrillana', 'croqueta', 'curanto', 'empanada',
+    'enyucado', 'fufu', 'llapingacho', 'locro', 'lomo saltado', 'mangu', 'milcao', 'mofongo',
+    'ñoquis', 'pabellon', 'pan de bono', 'pan de queso', 'pan de yuca', 'papa', 'papa a la huancaina',
+    'papa rellena', 'papas', 'papas bravas', 'papas duquesas', 'papas fritas', 'papas mayo',
+    'papas rellenas', 'pastel de papa', 'patacon', 'patacones', 'pisca', 'platanitos', 'platano',
+    'platano asado', 'platano frito', 'platano horneado', 'platano maduro', 'pure', 'salchipapa',
+    'sancocho', 'tajada', 'tajadas', 'torta de platano', 'tortilla', 'tortilla de papa', 'tostones',
+    'yo yo', 'yoyo', 'yuca', 'yuca frita', 'yuca sancochada'
+  ],
+
+  MEAT_CUTS_LUNCH_SIDES: [
+    'abastero', 'aguacate', 'albondigas', 'alitas', 'anticucho', 'arroz', 'asado', 'asado de tira',
+    'asado negro', 'asiento', 'bife', 'bistec', 'bollo', 'brocheta', 'carne', 'carne asada',
+    'carne mechada', 'casabe', 'cazuela', 'cebolla', 'cerdo', 'chicharron', 'choclo', 'choripan',
+    'chorizo', 'chuleta', 'churrasco', 'conejo', 'cordero', 'costilla', 'costillar', 'costillas',
+    'empanada', 'ensalada', 'entraña', 'entrecot', 'estofado', 'fideos', 'filete', 'ganso', 'guiso',
+    'hallaca', 'hamburguesa', 'huevo', 'jamon', 'lasaña', 'lechuga', 'lentejas', 'lomito', 'lomo',
+    'lomo liso', 'lomo vetado', 'longaniza', 'malaya', 'mechada', 'milanesa', 'morcilla', 'osobuco',
+    'pabellon', 'palta', 'pan', 'papa', 'papas', 'papas fritas', 'papas mayo', 'parrilla', 'pasta',
+    'pastel', 'patacon', 'pato', 'pavo', 'pebre', 'pechuga', 'pernil', 'pescado', 'picana', 'picaña',
+    'platano', 'plateada', 'polenta', 'pollo', 'pollo asado', 'porotos', 'posta', 'prieta',
+    'punta de ganso', 'punta picana', 'pure', 'queso', 'rabo', 'res', 'ribeye', 'rostbeef',
+    'salchicha', 'salmon', 'salsa', 'sancocho', 'sobrecostilla', 'solomillo', 'sopa', 'tajadas',
+    'tallarines', 'tapabarriga', 'ternera', 'tocino', 'tomate', 'tostones', 'vacio', 'yuca'
+  ],
+
+  COLD_DESSERTS_ICE_CREAM: [
+    'banana split', 'batido', 'bavarois', 'bombon helado', 'carlota', 'casata', 'cassata',
+    'cepillado', 'cheesecake', 'chicha', 'chupete', 'cocada', 'cono', 'copa', 'copa helada',
+    'cremolada', 'escarchado', 'flan', 'frappe', 'gelatina', 'gelato', 'granizado', 'helado',
+    'jalea', 'leche asada', 'leche nevada', 'limonada', 'malteada', 'marquesa', 'merengada',
+    'mote', 'mote con huesillo', 'mousse', 'nieve', 'paleta', 'panna cotta', 'parfait', 'pay',
+    'pie', 'pie de limon', 'polo', 'postre', 'quesillo', 'raspado', 'raspadilla', 'semifrio',
+    'smoothie', 'sorbete', 'sundae', 'tarta', 'te helado', 'teta', 'tiramisu', 'tizana', 'torta',
+    'torta helada', 'tres leches', 'yogur', 'yogur helado'
+  ],
+
+  SEAFOOD_FISH: [
+    'albacora', 'almeja', 'almejas', 'anchoa', 'atun', 'bacalao', 'bagre', 'bonito', 'boqueron',
+    'caballa', 'calamar', 'camaron', 'camarones', 'cangrejo', 'carite', 'cazon', 'centolla',
+    'ceviche', 'choro', 'choritos', 'cochayuyo', 'congrio', 'corvina', 'dorado', 'erizo', 'gamba',
+    'jaiba', 'jurel', 'langosta', 'langostino', 'lenguado', 'lisa', 'loco', 'locos', 'macha',
+    'machas', 'marisco', 'mariscos', 'mejillon', 'merluza', 'mero', 'navajuela', 'ostion', 'ostra',
+    'ostras', 'paila marina', 'pargo', 'pejerrey', 'pepino de mar', 'pescado', 'pez', 'pez espada',
+    'piure', 'pulpo', 'raya', 'reineta', 'robalo', 'salmon', 'sardina', 'sierra', 'tilapia',
+    'tollos', 'trucha', 'vieira', 'vuelve a la vida'
+  ],
+
+  BIRTHDAY_CAKES: [
+    'alfajor', 'almendra', 'amapola', 'arequipe', 'bavarois', 'bizcocho', 'bizcochuelo',
+    'brazo de reina', 'brazo gitano', 'brownie', 'cafe', 'carlota', 'chaja', 'chantilly',
+    'cheesecake', 'chocolate', 'coco', 'crema', 'cupcake', 'dulce de leche', 'durazno', 'frambuesa',
+    'fresa', 'frutilla', 'helada', 'hojarasca', 'kuchen', 'limon', 'lucuma', 'manjar', 'manzana',
+    'maracuya', 'marquesa', 'merengue', 'mil hojas', 'milhojas', 'moka', 'mousse', 'naranja',
+    'negro en camisa', 'nuez', 'opera', 'oreo', 'panqueque', 'pastel', 'pavlova', 'pie',
+    'pie de limon', 'piña', 'pionono', 'platano', 'ponque', 'queque', 'quesillo', 'red velvet',
+    'sacher', 'selva negra', 'tarta', 'tiramisu', 'torta', 'torta helada', 'torta negra',
+    'tres leches', 'trufa', 'vainilla', 'yogur', 'zanahoria'
+  ],
+
+  COASTAL_ORIENTAL_DISHES: [
+    'aguachile', 'arepa', 'arepa de cazon', 'arroz con coco', 'arroz con mariscos', 'asopao',
+    'caldillo', 'caldillo de congrio', 'caldo', 'camarones', 'cancato', 'carite', 'cazon',
+    'cebiche', 'ceviche', 'chicharron', 'chupe', 'cocada', 'cochayuyo', 'congrio', 'corvina',
+    'curanto', 'empanada', 'empanada de cazon', 'empanada de mariscos', 'encebollado', 'escabeche',
+    'fosforera', 'jaiba', 'langosta', 'locos', 'machas', 'mariscos', 'merluza', 'paella',
+    'paila marina', 'pargo', 'patacon', 'pescado', 'pescado frito', 'piure', 'pulmay', 'pulpo',
+    'reineta', 'sancocho', 'sancocho de pescado', 'sopa marinera', 'tostones', 'vuelve a la vida'
+  ],
+
+  MOUNTAIN_ANDES_SOUTH_DISHES: [
+    'ajiaco', 'arepa andina', 'arepa de trigo', 'asado', 'caldo', 'cancato', 'carbonada', 'cazuela',
+    'chapalele', 'charquican', 'choclo', 'chochoca', 'churrasco', 'cordero', 'curanto', 'cuy',
+    'empanada', 'estofado', 'guiso', 'hornado', 'humita', 'kuchen', 'llapingacho', 'locro',
+    'lomo saltado', 'milcao', 'mote', 'pachamanca', 'paila', 'pan amasado', 'pantruca', 'papa',
+    'pastel de choclo', 'pastel de papa', 'pastelito', 'pisca', 'pisca andina', 'polenta', 'porotos',
+    'pozole', 'pulmay', 'quinoa', 'sancocho', 'sopa', 'sopaipilla', 'tamal', 'trucha', 'valdiviano'
+  ],
+
+  LATINO_STREET_FOODS: [
+    'anticucho', 'arepa', 'birria', 'bollo', 'burrito', 'cabritas', 'cachapa', 'cachito', 'cepillado',
+    'ceviche', 'chacarero', 'chicharron', 'chifles', 'chivito', 'choclo', 'choripan', 'chorrillana',
+    'churrasco', 'churro', 'completo', 'cotufas', 'elote', 'empanada', 'esquites', 'fajita',
+    'garnacha', 'gordita', 'hamburguesa', 'helado', 'hot dog', 'humita', 'lomito', 'mandoca',
+    'mani', 'mote con huesillo', 'nachos', 'palomitas', 'pancho', 'papa rellena', 'papas fritas',
+    'pastelito', 'patacon', 'pepito', 'perro caliente', 'picarones', 'pincho', 'pizza', 'platanitos',
+    'pupusa', 'quesadilla', 'raspado', 'salchipapa', 'salteña', 'sandwich', 'sanguche', 'sopaipilla',
+    'sopes', 'taco', 'tacos', 'tamal', 'tequeño', 'tlayuda', 'torta', 'tostada', 'yuca frita'
+  ],
+
+  LATINO_BREAKFAST_ONCE: [
+    'aguacate', 'alfajor', 'arepa', 'arequipe', 'avena', 'berlin', 'bizcocho', 'brazo de reina',
+    'buñuelo', 'cachapa', 'cachito', 'cafe', 'cafecito', 'caluga', 'canilla', 'capuchino', 'caraotas',
+    'carne mechada', 'cereal', 'changua', 'chocolate', 'chocolate caliente', 'coliza', 'completo',
+    'croissant', 'dobladita', 'dona', 'dulce de leche', 'empanada', 'empolvado', 'fruta', 'galleta',
+    'golfeado', 'guayoyo', 'hallulla', 'huevo', 'huevos', 'huevos revueltos', 'jamon', 'jugo',
+    'kuchen', 'leche', 'mandoca', 'manjar', 'mantequilla', 'marraqueta', 'marron', 'mate',
+    'medialuna', 'mermelada', 'miel', 'milo', 'nescafe', 'palta', 'pan', 'pan amasado', 'pan dulce',
+    'pan integral', 'panqueque', 'pastel', 'pastelito', 'perico', 'pisca', 'platano', 'queque',
+    'queso', 'queso de mano', 'queso fresco', 'queso llanero', 'salchicha', 'sandwich', 'sopaipilla',
+    'suero', 'tajada', 'tamal', 'tarta', 'te', 'tequeño', 'toddy', 'tomate', 'torta', 'tostada',
+    'waffle', 'yogur'
+  ],
+
+  LATINO_FLOWERS_NATIONAL: [
+    'amapola', 'anturio', 'azucena', 'bugambilia', 'cala', 'camelia', 'cayena', 'ceibo',
+    'cempasuchil', 'clavel', 'copihue', 'dalia', 'flor', 'flor de mayo', 'gardenia', 'geranio',
+    'girasol', 'hibisco', 'hortensia', 'jazmin', 'kantuta', 'lavanda', 'lirio', 'magnolia',
+    'margarita', 'orquidea', 'poinsetia', 'rosa', 'trinitaria', 'tulipan', 'violeta'
+  ],
+
+  LATINO_TREES_FAMOUS: [
+    'acacia', 'aguacate', 'ahuehuete', 'alamo', 'alerce', 'apamate', 'araguaney', 'araucaria',
+    'arbol', 'arrayan', 'bambu', 'banano', 'boldo', 'bucare', 'cacao', 'canelo', 'caoba', 'caucho',
+    'cedro', 'ceiba', 'ceibo', 'cipres', 'cocotero', 'coigue', 'coigüe', 'espino', 'eucalipto',
+    'guayacan', 'jacaranda', 'lapacho', 'laurel', 'limonero', 'maiten', 'mangle', 'mango', 'naranjo',
+    'nispero', 'ñirre', 'olivo', 'ombu', 'palma', 'palmera', 'palo santo', 'peumo', 'pino',
+    'platanero', 'quillay', 'quina', 'roble', 'saman', 'sauce'
   ]
 };

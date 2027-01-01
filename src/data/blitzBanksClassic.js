@@ -2428,5 +2428,337 @@ export const BLITZ_BANKS_CLASSIC = {
     'viaje', 'victoria', 'vida', 'video', 'videojuego', 'viento', 'vigilia', 'vinculo', 'violin',
     'visita', 'visitar', 'vitalidad', 'vivir', 'volar', 'voleibol', 'voluntariado', 'volver',
     'voz', 'wifi', 'yoga', 'zapatos', 'zoologico'
+  ],
+
+  // =========================================================================
+  // BANCOS ESTRICTOS Y ESPECIALIZADOS (Evitan falsos positivos entre categorías)
+  // =========================================================================
+
+  MUSIC_INSTRUMENTS: [
+    'acordeon', 'armonica', 'arpa', 'bajo', 'balalaica', 'bandola', 'bandoneon', 'banjo', 'bateria',
+    'bombo', 'bongo', 'cajon', 'campana', 'campanilla', 'carillon', 'castañuelas', 'celesta', 'cello',
+    'charango', 'charrasca', 'chirimia', 'citar', 'citara', 'clarinete', 'clave', 'clavecin', 'claves',
+    'conga', 'contrabajo', 'corneta', 'corno', 'cuatro', 'didgeridoo', 'fagot', 'flauta', 'flautin',
+    'furruco', 'gong', 'guacharaca', 'guiro', 'guitarra', 'guitarra electrica', 'guitarron', 'kalimba',
+    'kultrun', 'laud', 'lira', 'mandolina', 'maraca', 'maracas', 'marimba', 'oboe', 'ocarina',
+    'organo', 'pandereta', 'pandero', 'piano', 'platillos', 'quena', 'redoblante', 'requinto',
+    'salterio', 'saxo', 'saxofon', 'shofar', 'siku', 'sintetizador', 'sitar', 'tambor', 'tambora',
+    'tamboril', 'teclado', 'timbal', 'timbales', 'tiple', 'tormento', 'triangulo', 'trombon',
+    'trompa', 'trompeta', 'tuba', 'ukelele', 'ukulele', 'vibrafono', 'vihuela', 'viola', 'violin',
+    'violonchelo', 'xilofono', 'zampoña'
+  ],
+
+  MUSIC_GENRES_DANCES: [
+    'afrobeat', 'aguinaldo', 'axe', 'bachata', 'balada', 'blues', 'bolero', 'bossa nova', 'calipso',
+    'chacarera', 'chachacha', 'champeta', 'clasica', 'conga', 'corrido', 'country', 'cueca', 'cumbia',
+    'dance', 'dembow', 'disco', 'dubstep', 'electronica', 'fado', 'flamenco', 'folk', 'folclore',
+    'funk', 'gaita', 'gaita zuliana', 'gospel', 'grunge', 'guaracha', 'heavy metal', 'hip hop',
+    'house', 'indie', 'jazz', 'joropo', 'jota', 'kizomba', 'kpop', 'lambada', 'mambo', 'marinera',
+    'merengue', 'metal', 'milonga', 'norteña', 'opera', 'pasillo', 'pasodoble', 'polka', 'pop',
+    'punk', 'punta', 'quebradita', 'ranchera', 'rap', 'reggae', 'reggaeton', 'regueton',
+    'rhythm and blues', 'rock', 'rock and roll', 'rumba', 'salsa', 'samba', 'ska', 'son', 'soul',
+    'swing', 'tango', 'techno', 'tecno', 'tonada', 'trap', 'trova', 'twist', 'vallenato', 'vals',
+    'zarzuela', 'zumba'
+  ],
+
+  LOUD_INSTRUMENTS: [
+    'acordeon', 'bajo', 'bateria', 'bombo', 'bongo', 'cajon', 'campana', 'conga', 'corneta',
+    'corno', 'furruco', 'gong', 'guitarra', 'guitarra electrica', 'maracas', 'organo', 'pandereta',
+    'pandero', 'piano', 'platillos', 'redoblante', 'saxo', 'saxofon', 'shofar', 'tambor', 'tambora',
+    'timbal', 'timbales', 'trombon', 'trompa', 'trompeta', 'tuba', 'violin'
+  ],
+
+  WEATHER_PHENOMENA: [
+    'aguacero', 'aire', 'alud', 'amanecer', 'anochecer', 'anticiclon', 'arcoiris', 'atardecer',
+    'aurora', 'aurora boreal', 'avalancha', 'banco de niebla', 'bochorno', 'brisa', 'bruma',
+    'calima', 'calor', 'carambano', 'chaparron', 'chubasco', 'ciclon', 'clima', 'corriente',
+    'deshielo', 'diluvio', 'eclipse', 'erupcion', 'escarcha', 'estacion', 'frio', 'geiser',
+    'granizada', 'granizo', 'helada', 'hielo', 'humedad', 'huracan', 'incendio', 'inundacion',
+    'invierno', 'llovizna', 'lluvia', 'marea', 'maremoto', 'monzon', 'neblina', 'nevada', 'nevasca',
+    'niebla', 'nieve', 'nube', 'nublado', 'oleaje', 'otoño', 'precipitacion', 'primavera', 'rafaga',
+    'rayo', 'relampago', 'remolino', 'rocio', 'sequia', 'sismo', 'sol', 'temblor', 'temperatura',
+    'tempestad', 'temporal', 'terremoto', 'tifon', 'torbellino', 'tormenta', 'tornado', 'trueno',
+    'tsunami', 'vapor', 'ventisca', 'verano', 'viento', 'volcan'
+  ],
+
+  LANDSCAPES_PLACES: [
+    'acantilado', 'aldea', 'archipielago', 'arrecife', 'arroyo', 'bahia', 'bosque', 'cabo', 'campo',
+    'cañon', 'cascada', 'catarata', 'caverna', 'cerro', 'ciudad', 'colina', 'continente', 'cordillera',
+    'costa', 'crater', 'cueva', 'cumbre', 'delta', 'desierto', 'duna', 'ensenada', 'estanque',
+    'estepa', 'estero', 'estrecho', 'estuario', 'fiordo', 'glaciar', 'golfo', 'gruta', 'humedal',
+    'isla', 'islote', 'istmo', 'jardin', 'jungla', 'lago', 'laguna', 'llanura', 'loma', 'manantial',
+    'manglar', 'mar', 'meseta', 'montaña', 'monte', 'nevado', 'oasis', 'oceano', 'paisaje', 'pampa',
+    'pantano', 'paramo', 'parque', 'peninsula', 'peña', 'peñasco', 'pico', 'playa', 'pradera',
+    'prado', 'pueblo', 'quebrada', 'riachuelo', 'rio', 'sabana', 'salar', 'salto', 'selva',
+    'sendero', 'sierra', 'tepuy', 'tropico', 'tundra', 'valle', 'volcan'
+  ],
+
+  FLOWERS_ONLY: [
+    'acanto', 'alheli', 'amapola', 'amarilis', 'anemona', 'anturio', 'azalea', 'azafran', 'azucena',
+    'begonia', 'bugambilia', 'buganvilla', 'cala', 'calendula', 'camelia', 'campanilla', 'cayena',
+    'ceibo', 'cempasuchil', 'ciclamen', 'clavel', 'clavelina', 'copihue', 'crisantemo', 'dalia',
+    'diente de leon', 'edelweiss', 'flor', 'flor de loto', 'flor de mayo', 'fresia', 'fucsia',
+    'gardenia', 'geranio', 'girasol', 'gladiolo', 'glicina', 'hibisco', 'hortensia', 'iris',
+    'jacinto', 'jazmin', 'kantuta', 'lavanda', 'lila', 'lirio', 'loto', 'madreselva', 'magnolia',
+    'malva', 'manzanilla', 'margarita', 'narciso', 'nenufar', 'orquidea', 'pensamiento', 'peonia',
+    'petunia', 'poinsetia', 'primula', 'rododendro', 'rosa', 'trinitaria', 'tulipan', 'violeta',
+    'zinnia'
+  ],
+
+  TREES_ONLY: [
+    'abedul', 'abeto', 'acacia', 'acebo', 'aguacate', 'ahuehuete', 'alamo', 'alcornoque', 'alerce',
+    'almendro', 'apamate', 'araguaney', 'araucaria', 'arbol', 'arce', 'arrayan', 'avellano', 'bambu',
+    'banano', 'baobab', 'boldo', 'bonsai', 'bucare', 'cacao', 'cafeto', 'canelo', 'caoba', 'capulin',
+    'castaño', 'caucho', 'cedro', 'ceiba', 'ceibo', 'cerezo', 'chopo', 'cipres', 'ciruelo',
+    'cocotero', 'coigue', 'coigüe', 'cornejo', 'duraznero', 'ebano', 'encina', 'encino', 'enebro',
+    'espino', 'eucalipto', 'ficus', 'fresno', 'ginkgo', 'granado', 'guayacan', 'haya', 'higuera',
+    'jacaranda', 'lapacho', 'laurel', 'limonero', 'liquidambar', 'madroño', 'maiten', 'mangle',
+    'mango', 'manzano', 'mezquite', 'mimosa', 'mirto', 'morera', 'naranjo', 'nispero', 'nogal',
+    'ñirre', 'olivo', 'olmo', 'ombu', 'palma', 'palmera', 'palo santo', 'peral', 'peumo', 'pino',
+    'platanero', 'quillay', 'quina', 'roble', 'sabina', 'saman', 'sauce', 'sauco', 'secoya',
+    'secuoya', 'sicomoro', 'tejo'
+  ],
+
+  VIDEOGAMES_CONSOLES_APPS: [
+    'airbnb', 'amazon', 'among us', 'android', 'angry birds', 'apex', 'apex legends', 'atari',
+    'battlefield', 'brawl stars', 'buscaminas', 'cabify', 'call of duty', 'candy crush', 'chatgpt',
+    'chrome', 'clash of clans', 'clash royale', 'counter strike', 'crash', 'cuphead', 'cyberpunk',
+    'diablo', 'discord', 'disney plus', 'donkey kong', 'doom', 'dota', 'dragon ball', 'dreamcast',
+    'dropbox', 'duolingo', 'elden ring', 'facebook', 'fall guys', 'fallout', 'fc24', 'fifa',
+    'final fantasy', 'flappy bird', 'fortnite', 'free fire', 'gameboy', 'gamecube', 'gartic',
+    'genshin impact', 'geometry dash', 'gmail', 'god of war', 'google', 'google maps', 'gran turismo',
+    'gta', 'guitar hero', 'halo', 'hbo', 'hollow knight', 'instagram', 'just dance', 'kahoot',
+    'kirby', 'league of legends', 'linkedin', 'lol', 'mario', 'mario bros', 'mario kart', 'mega drive',
+    'mercadolibre', 'messenger', 'metal gear', 'metroid', 'minecraft', 'mortal kombat', 'need for speed',
+    'netflix', 'nintendo', 'nintendo 64', 'nintendo ds', 'nintendo switch', 'notion', 'overwatch',
+    'pacman', 'paypal', 'pedidosya', 'pes', 'pinterest', 'plantas contra zombies', 'play',
+    'playstation', 'pokemon', 'pokemon go', 'pong', 'portal', 'prime video', 'ps2', 'ps3', 'ps4',
+    'ps5', 'pubg', 'rappi', 'red dead', 'reddit', 'resident evil', 'roblox', 'rocket league', 'sega',
+    'shazam', 'silent hill', 'sims', 'skype', 'skyrim', 'smash bros', 'snapchat', 'sonic', 'splatoon',
+    'spotify', 'stardew valley', 'steam', 'street fighter', 'stumble guys', 'subway surfers',
+    'super nintendo', 'switch', 'tamagotchi', 'tekken', 'telegram', 'temple run', 'terraria',
+    'tetris', 'threads', 'tiktok', 'tinder', 'tomb raider', 'twitch', 'twitter', 'uber', 'uncharted',
+    'valorant', 'videojuego', 'waze', 'whatsapp', 'wii', 'wikipedia', 'witcher', 'wordle',
+    'world of warcraft', 'xbox', 'youtube', 'zelda', 'zoom'
+  ],
+
+  TRADITIONAL_CHILDHOOD_GAMES: [
+    'adivinanza', 'adivinanzas', 'ajedrez', 'al escondite', 'arroz con leche', 'avioncito', 'balero',
+    'baraja', 'basta', 'bolas', 'bolas criollas', 'boliche', 'bolitas', 'botella', 'burro', 'caballito',
+    'canicas', 'carreras', 'cartas', 'chapita', 'charadas', 'cometa', 'congelado', 'congelados',
+    'cuerda', 'dado', 'dados', 'damas', 'damas chinas', 'dardos', 'domino', 'el gato', 'el lobo',
+    'el pañuelo', 'el puente', 'el quemado', 'el reloj', 'el telefono', 'elastik', 'elastico',
+    'emboque', 'escondidas', 'escondite', 'estatuas', 'frisbee', 'futbolito', 'fusilado',
+    'gallinita ciega', 'gato', 'globo', 'gurrufio', 'hula hula', 'jenga', 'la botella', 'la cuerda',
+    'la lleva', 'la mancha', 'la oca', 'la pinta', 'la soga', 'la traes', 'la vieja', 'lazo',
+    'lego', 'lobo', 'loteria', 'luche', 'ludo', 'mancha', 'marioneta', 'matatena', 'memoria',
+    'memorice', 'metegol', 'metra', 'metras', 'monopolio', 'monopoly', 'muñeca', 'muñeco', 'naipes',
+    'oca', 'origami', 'palitroque', 'papagayo', 'parchis', 'patines', 'patineta', 'pelota',
+    'pelotica de goma', 'perinola', 'piedra papel o tijera', 'pilla pilla', 'ping pong', 'pinta',
+    'pistola de agua', 'plastilina', 'policias y ladrones', 'ponchado', 'puzzle', 'quemado',
+    'quemados', 'rayuela', 'rompecabezas', 'ronda', 'rueda', 'saltar la cuerda', 'serpientes y escaleras',
+    'sillas musicales', 'simon dice', 'soga', 'stop', 'taca taca', 'tacataca', 'telefono malogrado',
+    'telefono roto', 'tiro al blanco', 'toma todo', 'tres en raya', 'triciclo', 'trompo', 'tutti frutti',
+    'twister', 'uno', 'veo veo', 'volantin', 'yaxes', 'yoyo', 'zancos'
+  ],
+
+  BOARD_CARD_GAMES: [
+    'adivina quien', 'ajedrez', 'backgammon', 'baraja', 'basta', 'batalla naval', 'bingo', 'brisca',
+    'canasta', 'carcassonne', 'carioca', 'cartas', 'catan', 'charadas', 'chinchon', 'clue', 'cluedo',
+    'conecta 4', 'cranium', 'crucigrama', 'cubo rubik', 'dado', 'dados', 'damas', 'damas chinas',
+    'dixit', 'domino', 'escoba', 'gato', 'go', 'impostor', 'jenga', 'life', 'loteria', 'ludo',
+    'mafia', 'mahjong', 'mancala', 'memoria', 'memorice', 'monopolio', 'monopoly', 'naipes', 'oca',
+    'othello', 'parchis', 'pictionary', 'poker', 'puzzle', 'quien es quien', 'risk', 'rompecabezas',
+    'ruleta', 'rummikub', 'scrabble', 'serpientes y escaleras', 'solitario', 'sopa de letras', 'stop',
+    'sudoku', 'tabu', 'toma todo', 'tres en raya', 'trivial', 'truco', 'tute', 'tutti frutti',
+    'twister', 'uno', 'yenga'
+  ],
+
+  OUTDOOR_VACATION_GAMES: [
+    'avion', 'avioncito', 'balon', 'barrilete', 'beisbol', 'bicicleta', 'bochas', 'bolas',
+    'bolas criollas', 'buceo', 'burbujas', 'caminata', 'campamento', 'canicas', 'ciclismo',
+    'columpio', 'cometa', 'correr', 'cuerda', 'dardos', 'dron', 'drone', 'emboque', 'escalada',
+    'escondidas', 'escondite', 'flotador', 'frisbee', 'futbol', 'globo', 'globos de agua',
+    'gurrufio', 'hamaca', 'hula hula', 'kayak', 'luche', 'mancha', 'metras', 'nadar', 'natacion',
+    'paletas', 'papagayo', 'paseo', 'patin', 'patinaje', 'patines', 'patineta', 'pelota', 'pesca',
+    'picnic', 'pilla pilla', 'ping pong', 'piscina', 'pistola de agua', 'playa', 'raqueta',
+    'rayuela', 'remo', 'saltar', 'senderismo', 'skate', 'snorkel', 'soga', 'surf', 'tabla', 'tejo',
+    'tenis', 'tiro al blanco', 'trompo', 'volantin', 'voleibol', 'yoyo'
+  ],
+
+  FIRST_AID_KIT_ITEMS: [
+    'acetaminofen', 'agua', 'agua oxigenada', 'aguja', 'alcohol', 'algodon', 'analgesico',
+    'antiacido', 'antibiotico', 'antigripal', 'antihistaminico', 'antiinflamatorio', 'antiseptico',
+    'aposito', 'aspirina', 'bicarbonato', 'cabestrillo', 'capsula', 'cinta', 'colirio', 'compresa',
+    'cotonete', 'crema', 'curita', 'desinfectante', 'diclofenaco', 'esparadrapo', 'ferula', 'gasa',
+    'gel', 'gel antibacterial', 'gotas', 'gotero', 'guantes', 'hielo', 'ibuprofeno', 'inhalador',
+    'inyeccion', 'jabon', 'jarabe', 'jeringa', 'linimento', 'linterna', 'locion', 'loratadina',
+    'manual', 'mascarilla', 'medicamento', 'medicina', 'mentol', 'merthiolate', 'naproxeno',
+    'omeprazol', 'pañuelo', 'paracetamol', 'parche', 'pastilla', 'pildora', 'pinza', 'pinzas',
+    'pomada', 'povidona', 'protector solar', 'remedio', 'repelente', 'suero', 'tableta', 'tapabocas',
+    'termometro', 'tijera', 'tijeras', 'tirita', 'toallita', 'unguento', 'vaselina', 'venda',
+    'vendaje', 'vick', 'vitamina', 'yodo'
+  ],
+
+  SCHOOL_STATIONERY_ITEMS: [
+    'abecedario', 'abrochadora', 'acrilico', 'acuarela', 'agenda', 'anotador', 'apunte', 'archivador',
+    'atlas', 'bic', 'birome', 'bloc', 'block', 'boligrafo', 'borrador', 'brillantina', 'broche',
+    'calculadora', 'carpeta', 'cartuchera', 'cartulina', 'celo', 'chinche', 'chincheta', 'cinta',
+    'cinta adhesiva', 'clip', 'clips', 'cola', 'cola fria', 'colores', 'compas', 'corchetera',
+    'corrector', 'crayola', 'crayon', 'cuaderno', 'cuchilla', 'cuter', 'cutter', 'destacador',
+    'diccionario', 'enciclopedia', 'engrapadora', 'escuadra', 'esfero', 'estuche', 'etiqueta',
+    'ficha', 'folder', 'folio', 'goma', 'goma de borrar', 'goma eva', 'grapa', 'grapadora', 'guia',
+    'hoja', 'hojas', 'lamina', 'lapicera', 'lapicero', 'lapiz', 'libreta', 'libro', 'limpiatipos',
+    'liquid paper', 'lupa', 'mapa', 'marcador', 'marcapaginas', 'mina', 'mochila', 'nota', 'paleta',
+    'papel', 'papel lustre', 'pega', 'pegamento', 'perforadora', 'pincel', 'pintura', 'plastilina',
+    'pluma', 'plumon', 'portafolio', 'portaminas', 'post it', 'postit', 'regla', 'resaltador',
+    'resma', 'rotulador', 'sacapuntas', 'sello', 'separador', 'silicona', 'sobre', 'sticker',
+    'subrayador', 'tachuela', 'tajador', 'tempera', 'tijera', 'tijeras', 'tinta', 'tiza',
+    'transportador', 'utiles'
+  ],
+
+  BATTERY_POWERED_ITEMS: [
+    'afeitadora', 'alarma', 'altavoz', 'amplificador', 'aspiradora', 'audifonos', 'auriculares',
+    'auto', 'auto electrico', 'avion a control', 'balanza', 'bateria', 'bicicleta electrica',
+    'bocina', 'calculadora', 'camara', 'carro a control', 'celular', 'computador', 'computadora',
+    'consola', 'control', 'control remoto', 'cronometro', 'despertador', 'dron', 'drone',
+    'encendedor', 'escaner', 'faro', 'foco', 'gamepad', 'gameboy', 'gps', 'grabadora', 'guitarra electrica',
+    'ipad', 'iphone', 'joystick', 'juguete', 'kindle', 'lampara', 'laptop', 'laser', 'linterna',
+    'luz', 'mando', 'maquina de afeitar', 'microfono', 'monitor', 'moto electrica', 'mouse', 'mp3',
+    'nintendo', 'notebook', 'ordenador', 'parlante', 'patineta electrica', 'piano', 'pila', 'pilas',
+    'playstation', 'portatil', 'powerbank', 'proyector', 'puntero', 'radio', 'raton', 'reloj',
+    'robot', 'router', 'scooter', 'sensor', 'smartphone', 'smartwatch', 'switch', 'tablet',
+    'tableta', 'taladro', 'teclado', 'telefono', 'termometro', 'tester', 'timbre', 'ventilador',
+    'videocamara', 'walkie talkie', 'webcam', 'xbox'
+  ],
+
+  FOOD_DRINK_BRANDS: [
+    'activia', 'aguila', 'ajinomoto', 'alqueria', 'ambrosoli', 'arcor', 'barilla', 'bavaria',
+    'bilz', 'bimbo', 'bon o bon', 'brahma', 'budweiser', 'burger king', 'cadbury', 'campbell',
+    'carozzi', 'cheetos', 'chiquita', 'club social', 'coca cola', 'cocacola', 'cocosette', 'cofler',
+    'colun', 'corona', 'costa', 'cristal', 'crush', 'danone', 'del monte', 'dominos', 'doritos',
+    'dunkin', 'empresas polar', 'evercrisp', 'fanta', 'ferrero', 'flips', 'frescolita', 'fruna',
+    'gatorade', 'gloria', 'halls', 'haribo', 'harina pan', 'havanna', 'heineken', 'heinz',
+    'hellmanns', 'hershey', 'inca kola', 'jet', 'jumbo', 'kelloggs', 'kem', 'kfc', 'kinder',
+    'kitkat', 'kraft', 'kryzpo', 'lays', 'lindt', 'lipton', 'lucchetti', 'm&m', 'maggi', 'malta',
+    'maltin polar', 'mango', 'marco polo', 'mars', 'mavesa', 'mcdonalds', 'mckay', 'mentos', 'milka',
+    'milo', 'monster', 'nescafe', 'nesquik', 'nestle', 'noel', 'nutella', 'oreo', 'ovomaltina',
+    'pan', 'pap', 'papa johns', 'parmalat', 'pepsi', 'pizza hut', 'polar', 'postobon', 'powerade',
+    'pringles', 'quaker', 'quattro', 'red bull', 'ritz', 'ruffles', 'sabritas', 'savoy', 'schweppes',
+    'seven up', 'skittles', 'snickers', 'soprole', 'sprite', 'starbucks', 'subway', 'super 8',
+    'taco bell', 'takis', 'telepizza', 'toblerone', 'toddy', 'tostitos', 'trident', 'watts',
+    'wendys', 'zuko'
+  ],
+
+  WEDDING_ITEMS: [
+    'abrazo', 'adornos', 'album', 'alegria', 'alianza', 'altar', 'amigos', 'amor', 'anillo',
+    'anillos', 'aplauso', 'arroz', 'baile', 'banquete', 'bebida', 'bendicion', 'beso', 'biblia',
+    'boda', 'bouquet', 'brindis', 'buffet', 'camara', 'campanas', 'cancion', 'cena',
+    'centro de mesa', 'ceremonia', 'champaña', 'champan', 'cinta', 'coche', 'coctel', 'collar',
+    'comida', 'confeti', 'copa', 'corbata', 'corona', 'cortejo', 'cubiertos', 'dama', 'damas',
+    'danza', 'decoracion', 'discurso', 'dj', 'dulce', 'esmoquin', 'esposa', 'esposo', 'familia',
+    'felicidad', 'fiesta', 'flor', 'flores', 'foto', 'fotografia', 'fotografo', 'fuegos artificiales',
+    'guirnalda', 'hora loca', 'iglesia', 'invitacion', 'invitado', 'invitados', 'joya', 'juez',
+    'lazo', 'limusina', 'luces', 'luna de miel', 'madrina', 'maquillaje', 'mantel', 'marcha nupcial',
+    'mariachi', 'marido', 'matrimonio', 'mesa', 'mesero', 'microfono', 'misa', 'moño', 'musica',
+    'novia', 'novio', 'novios', 'oracion', 'orquesta', 'padrino', 'paje', 'pañuelo', 'pastel',
+    'pastor', 'peinado', 'petalo', 'petalos', 'pista', 'plato', 'postre', 'promesa', 'ramo',
+    'recuerdo', 'recuerdos', 'regalo', 'regalos', 'reunion', 'risa', 'rosa', 'rosas', 'sacerdote',
+    'salon', 'salud', 'servilleta', 'silla', 'smoking', 'sonido', 'sonrisa', 'tarjeta', 'testigo',
+    'tiara', 'tocado', 'toldo', 'torta', 'traje', 'union', 'vals', 'vaso', 'vela', 'velo', 'vestido',
+    'video', 'vino', 'votos', 'zapato'
+  ],
+
+  FANTASY_STORY_CHARACTERS: [
+    'aladino', 'alicia', 'ariel', 'astrid', 'aurora', 'bambi', 'bella', 'bestia', 'blancanieves',
+    'bruja', 'brujo', 'caballero', 'caperucita', 'cenicienta', 'centauro', 'ciclope', 'don quijote',
+    'dragon', 'duende', 'elfo', 'elsa', 'enano', 'enanito', 'espectro', 'fantasma', 'fenix', 'fiona',
+    'frodo', 'gandalf', 'gato con botas', 'genio', 'gigante', 'gnomo', 'golem', 'grifo', 'guerrero',
+    'hada', 'hansel', 'harry potter', 'hechicera', 'hechicero', 'heidi', 'hercules', 'hobbit', 'jedi',
+    'legolas', 'lobo feroz', 'mago', 'malefica', 'merlin', 'minotauro', 'mulan', 'ninfa', 'odin',
+    'ogro', 'orco', 'pegaso', 'peter pan', 'pinocho', 'pirata', 'pocahontas', 'princesa', 'principe',
+    'pulgarcito', 'rapunzel', 'reina', 'rey arturo', 'ricitos de oro', 'robin hood', 'sancho panza',
+    'shrek', 'simba', 'sirena', 'sirenita', 'tarzan', 'tinkerbell', 'titan', 'troll', 'unicornio',
+    'vampiro', 'yoda', 'zeus', 'zorro'
+  ],
+
+  ROUND_FRUITS: [
+    'aceituna', 'albaricoque', 'arandano', 'cereza', 'ciruela', 'coco', 'damasco', 'durazno',
+    'frambuesa', 'granada', 'grosella', 'guayaba', 'guinda', 'higo', 'kiwi', 'lima', 'limon',
+    'lucuma', 'lulo', 'mandarina', 'manzana', 'maracuya', 'melocoton', 'melon', 'membrillo', 'mora',
+    'naranja', 'nectarina', 'nispero', 'parchita', 'patilla', 'pomelo', 'sandia', 'toronja', 'tuna',
+    'uva'
+  ],
+
+  COLD_ONLY_FOODS_DRINKS: [
+    'agua fria', 'batido', 'cerveza', 'cepillado', 'ceviche', 'chicha', 'cremolada', 'ensalada',
+    'frappe', 'gaseosa', 'gazpacho', 'gelatina', 'gelato', 'granizado', 'helado', 'hielo', 'jugo',
+    'limonada', 'malteada', 'merengada', 'mote con huesillo', 'naranjada', 'nieve', 'paleta',
+    'raspado', 'refresco', 'smoothie', 'soda', 'sorbete', 'sundae', 'sushi', 'te helado', 'terere',
+    'tizana', 'torta helada', 'yogur'
+  ],
+
+  SALTY_SPICY_SNACKS: [
+    'aceitunas', 'almendras', 'avellanas', 'bagel chips', 'boliqueso', 'cabritas', 'cacahuates',
+    'canchita', 'canguil', 'cashews', 'chamoy', 'cheetos', 'cheez it', 'cheezels', 'chifles',
+    'chips', 'churrumais', 'club social', 'corn nuts', 'cotufas', 'cracker', 'crackers', 'crispetas',
+    'crujitos', 'de todito', 'doritos', 'elotitos', 'fritos', 'frituras', 'funyuns', 'habas',
+    'hot nuts', 'inka chips', 'jack links', 'krachitos', 'kryzpo', 'lays', 'limoncito', 'lucas',
+    'mani', 'mani japones', 'nachos', 'natuchips', 'nueces', 'nuez', 'palitos salados', 'palomitas',
+    'papas', 'papas fritas', 'papas lays', 'papitas', 'pelon pelo rico', 'pepitas', 'pepito',
+    'pepitos', 'picafresa', 'pipas', 'pipoca', 'pistachos', 'platanitos', 'pochoclo', 'popcorn',
+    'pretzel', 'pretzels', 'pringles', 'pulparindo', 'quesitos', 'ramitas', 'rancheritos', 'ritz',
+    'ruffles', 'sabritas', 'saltin', 'saltinas', 'semillas', 'skittles', 'sour patch', 'tajin',
+    'takis', 'tamarindo', 'tequeño', 'tortilla chips', 'tortrix', 'tostitos', 'totis', 'tuc',
+    'yuca chips', 'zambo'
+  ],
+
+  SOFT_FLUFFY_THINGS: [
+    'alfombra', 'algodon', 'algodon de azucar', 'almohada', 'almohadon', 'bebe', 'bizcocho',
+    'brazo de reina', 'brisa', 'bufanda', 'cachemira', 'cama', 'capullo', 'caricia', 'cesped',
+    'chantilly', 'chinchilla', 'cisne', 'cobija', 'cojin', 'colchon', 'conejo', 'cordero', 'cortina',
+    'crema', 'cupcake', 'dona', 'edredon', 'esponja', 'espuma', 'felpa', 'fieltro', 'flan', 'flor',
+    'frazada', 'funda', 'gamuza', 'gasa', 'gatito', 'gato', 'gelatina', 'guante', 'harina', 'helado',
+    'hierba', 'hilo', 'koala', 'lana', 'leche', 'lino', 'malvavisco', 'manta', 'mantequilla',
+    'marshmallow', 'merengue', 'mousse', 'muffin', 'muñeco', 'musgo', 'nieve', 'nube', 'oso',
+    'oveja', 'pan', 'panda', 'panqueque', 'pañal', 'paño', 'pañuelo', 'pantuflas', 'pastel', 'pasto',
+    'pelo', 'peluche', 'pelusa', 'perro', 'petalo', 'piel', 'pijama', 'pluma', 'polvo', 'poncho',
+    'puf', 'pure', 'queque', 'rosa', 'sabana', 'seda', 'servilleta', 'sofa', 'souffle', 'sueter',
+    'talco', 'tapete', 'tela', 'terciopelo', 'tiramisu', 'toalla', 'torta', 'yogur'
+  ],
+
+  TEAM_ACTIONS: [
+    'abrazar', 'acampar', 'actuar', 'adivinar', 'adorar', 'alabar', 'animar', 'aplaudir', 'apoyar',
+    'armar', 'arreglar', 'ayudar', 'bailar', 'baloncesto', 'barrer', 'beisbol', 'brindar', 'buscar',
+    'caminar', 'cantar', 'celebrar', 'charlar', 'cocinar', 'colaborar', 'comer', 'compartir',
+    'competir', 'componer', 'comunicar', 'construir', 'conversar', 'cooperar', 'correr', 'crear',
+    'cuidar', 'danzar', 'debatir', 'decidir', 'decorar', 'defender', 'dialogar', 'dibujar',
+    'dirigir', 'diseñar', 'disfrutar', 'divertirse', 'edificar', 'empujar', 'enseñar', 'entrenar',
+    'escalar', 'escribir', 'escuchar', 'estudiar', 'evangelizar', 'explorar', 'festejar', 'filmar',
+    'futbol', 'ganar', 'grabar', 'gritar', 'guiar', 'hablar', 'hacer', 'investigar', 'jalar',
+    'jugar', 'juntar', 'juntarse', 'lanzar', 'lavar', 'leer', 'levantar', 'limpiar', 'luchar',
+    'marchar', 'mover', 'nadar', 'negociar', 'orar', 'ordenar', 'organizar', 'participar', 'pasar',
+    'pasear', 'patear', 'pedir', 'pensar', 'pescar', 'pintar', 'planear', 'planificar', 'practicar',
+    'predicar', 'preparar', 'presentar', 'producir', 'programar', 'proteger', 'recoger', 'reir',
+    'remar', 'reparar', 'repartir', 'rescatar', 'resolver', 'reunirse', 'saltar', 'salvar',
+    'sembrar', 'servir', 'sostener', 'subir', 'sumar', 'tocar', 'trabajar', 'transportar', 'trepar',
+    'triunfar', 'unir', 'vencer', 'viajar', 'visitar', 'voleibol', 'votar'
+  ],
+
+  VACATION_WEEKEND_ACTIVITIES: [
+    'acampar', 'alberca', 'amigos', 'asado', 'aventura', 'bailar', 'bañarse', 'barco', 'bicicleta',
+    'buceo', 'cabaña', 'cafe', 'caminar', 'caminata', 'campamento', 'campo', 'cantar', 'carpa',
+    'charlar', 'cine', 'cocinar', 'comer', 'compartir', 'comprar', 'concierto', 'conocer', 'correr',
+    'crucero', 'deporte', 'descansar', 'descanso', 'dibujar', 'disfrutar', 'diversion', 'divertirse',
+    'domingo', 'domino', 'dormir', 'ejercitarse', 'escalar', 'escuchar musica', 'esqui', 'excursion',
+    'explorar', 'familia', 'feria', 'fiesta', 'fogata', 'foto', 'fotografia', 'futbol', 'gimnasio',
+    'hamaca', 'helado', 'hotel', 'iglesia', 'isla', 'jardin', 'jardineria', 'juego', 'juegos',
+    'jugar', 'karaoke', 'kayak', 'lago', 'leer', 'limpiar', 'mar', 'merienda', 'mirar', 'montaña',
+    'museo', 'musica', 'nadar', 'natacion', 'naturaleza', 'ocio', 'ordenar', 'parque', 'parrilla',
+    'pasear', 'paseo', 'patinar', 'pelicula', 'peliculas', 'pesca', 'pescar', 'picnic', 'pintar',
+    'piscina', 'playa', 'plaza', 'relajacion', 'relajarse', 'restaurante', 'reunion', 'rio', 'ruta',
+    'sabado', 'salir', 'senderismo', 'serie', 'series', 'shopping', 'siesta', 'sol', 'surf',
+    'teatro', 'tenis', 'tienda', 'turismo', 'vacaciones', 'ver', 'viajar', 'viaje', 'videojuegos',
+    'visita', 'visitar', 'yoga', 'zoologico'
   ]
 };

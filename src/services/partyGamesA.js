@@ -1197,25 +1197,25 @@ export class PartyGamesAController {
     if (st === 'IMP_CLUES') {
       const isImp = Array.isArray(roomData.impImpostorIds) && roomData.impImpostorIds.includes(myId);
       root.innerHTML = `
-        <div class="glass-card rounded-3xl p-5 flex-1 flex flex-col justify-between gap-4 text-center">
-          <div class="space-y-3">
-            <span class="inline-block text-xs font-black px-3 py-1 rounded-full ${isImp ? 'bg-rose-500 text-white' : 'bg-emerald-400 text-slate-950'}">
+        <div class="glass-card rounded-2xl sm:rounded-3xl p-3 sm:p-5 flex-1 min-h-0 flex flex-col justify-start sm:justify-between gap-2.5 sm:gap-4 text-center">
+          <div class="space-y-2 sm:space-y-3">
+            <span class="inline-block text-[11px] sm:text-xs font-black px-3 py-0.5 sm:py-1 rounded-full ${isImp ? 'bg-rose-500 text-white' : 'bg-emerald-400 text-slate-950'}">
               ${isImp ? '🕵️ ROL SECRETO: ¡ERES EL IMPOSTOR!' : '✅ ROL: CIUDADANO'}
             </span>
-            <div class="rounded-3xl p-6 border-4 ${isImp ? 'bg-rose-600/35 border-rose-300' : 'bg-emerald-600/30 border-emerald-300'} shadow-xl">
-              <div class="text-5xl mb-2">${isImp ? '🕵️' : '🤫'}</div>
-              <div class="text-xs uppercase font-bold opacity-85">${isImp ? 'Tu misión es disimular y adivinar:' : 'La palabra secreta es:'}</div>
-              <div class="font-display font-bold text-3xl text-yellow-200 mt-1">
+            <div class="rounded-2xl sm:rounded-3xl p-3 sm:p-6 border-2 sm:border-4 ${isImp ? 'bg-rose-600/35 border-rose-300' : 'bg-emerald-600/30 border-emerald-300'} shadow-xl">
+              <div class="text-3xl sm:text-5xl mb-1 sm:mb-2">${isImp ? '🕵️' : '🤫'}</div>
+              <div class="text-[11px] sm:text-xs uppercase font-bold opacity-85">${isImp ? 'Tu misión es disimular y adivinar:' : 'La palabra secreta es:'}</div>
+              <div class="font-display font-bold text-2xl sm:text-3xl text-yellow-200 mt-0.5 sm:mt-1 leading-tight">
                 ${isImp ? '??? (IMPOSTOR)' : this.app.escapeHtml(roomData.impWord || '')}
               </div>
-              ${isImp && roomData.impHint ? `<div class="mt-2 text-xs font-bold bg-black/25 px-3 py-1 rounded-full inline-block text-amber-200">💡 Pista: ${this.app.escapeHtml(roomData.impHint)}</div>` : ''}
+              ${isImp && roomData.impHint ? `<div class="mt-1.5 sm:mt-2 text-[11px] sm:text-xs font-bold bg-black/25 px-3 py-0.5 sm:py-1 rounded-full inline-block text-amber-200">💡 Pista: ${this.app.escapeHtml(roomData.impHint)}</div>` : ''}
             </div>
           </div>
 
-          <form onsubmit="event.preventDefault(); app.partyA.submitImpostorClue();" id="p-imp-clue-form" class="space-y-2.5">
-            <label class="block text-xs font-extrabold text-yellow-200">✍️ Escribe tu pista de 1 o 2 palabras:</label>
-            <input type="text" id="p-imp-clue-input" required maxlength="45" placeholder="Ej. Arena, gigante, dulce..." class="w-full bg-white text-slate-900 font-extrabold text-center text-lg px-4 py-3.5 rounded-2xl outline-none shadow-inner" />
-            <button type="submit" class="btn-3d w-full py-3.5 bg-gradient-to-r from-yellow-300 to-amber-400 text-slate-950 font-black text-base rounded-2xl border-2 border-white">
+          <form onsubmit="event.preventDefault(); app.partyA.submitImpostorClue();" id="p-imp-clue-form" class="space-y-1.5 sm:space-y-2.5">
+            <label class="block text-[11px] sm:text-xs font-extrabold text-yellow-200">✍️ Escribe tu pista de 1 o 2 palabras:</label>
+            <input type="text" id="p-imp-clue-input" required maxlength="45" placeholder="Ej. Arena, gigante, dulce..." class="w-full bg-white text-slate-900 font-extrabold text-center text-base sm:text-lg px-3.5 py-2.5 sm:px-4 sm:py-3.5 rounded-xl sm:rounded-2xl outline-none shadow-inner" />
+            <button type="submit" class="btn-3d w-full py-2.5 sm:py-3.5 bg-gradient-to-r from-yellow-300 to-amber-400 text-slate-950 font-black text-sm sm:text-base rounded-xl sm:rounded-2xl border-2 border-white">
               📤 ENVIAR PISTA
             </button>
           </form>
@@ -1227,24 +1227,27 @@ export class PartyGamesAController {
     if (st === 'IMP_VOTE') {
       const cands = (roomData.impCandidates || []).filter(c => c.id !== myId);
       const clues = roomData.impClues || {};
+      const gridCls = cands.length > 4
+        ? 'grid grid-cols-2 sm:grid-cols-1 gap-1.5 sm:gap-2.5 content-start'
+        : 'space-y-2 sm:space-y-2.5';
       root.innerHTML = `
-        <div class="glass-card rounded-3xl p-5 flex-1 flex flex-col gap-3">
-          <div class="text-center">
-            <div class="text-4xl">🗳️</div>
-            <h3 class="font-display font-bold text-2xl text-yellow-300">¿Quién es el Impostor?</h3>
-            <p class="text-xs text-indigo-100">Toca al sospechoso que crees que no sabía la palabra:</p>
+        <div class="glass-card rounded-2xl sm:rounded-3xl p-3 sm:p-5 flex-1 min-h-0 flex flex-col gap-2 sm:gap-3">
+          <div class="text-center shrink-0">
+            <div class="text-2xl sm:text-4xl leading-none">🗳️</div>
+            <h3 class="font-display font-bold text-lg sm:text-2xl text-yellow-300 mt-0.5">¿Quién es el Impostor?</h3>
+            <p class="text-[11px] sm:text-xs text-indigo-100">Toca al sospechoso que crees que no sabía la palabra:</p>
           </div>
-          <div id="p-imp-vote-list" class="space-y-2.5 flex-1 overflow-y-auto">
+          <div id="p-imp-vote-list" class="${gridCls} flex-1 min-h-0 overflow-y-auto pr-0.5">
             ${cands.map(c => `
-              <button type="button" onclick="app.partyA.submitImpostorVote('${c.id.replace(/'/g, "\\'")}')" class="btn-3d w-full p-3.5 bg-white/15 hover:bg-rose-500/40 border-2 border-white/25 rounded-2xl flex items-center justify-between gap-2 text-left text-white">
-                <div class="flex items-center gap-2.5 min-w-0">
-                  <span class="text-3xl">${c.avatar}</span>
+              <button type="button" onclick="app.partyA.submitImpostorVote('${c.id.replace(/'/g, "\\'")}')" class="btn-3d w-full p-2 sm:p-3.5 bg-white/15 hover:bg-rose-500/40 border-2 border-white/25 rounded-xl sm:rounded-2xl flex items-center justify-between gap-1.5 sm:gap-2 text-left text-white">
+                <div class="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
+                  <span class="text-xl sm:text-3xl shrink-0">${c.avatar}</span>
                   <div class="min-w-0">
-                    <div class="font-extrabold text-base truncate">${this.app.escapeHtml(c.name)}</div>
-                    ${clues[c.id] ? `<div class="text-xs text-cyan-200 truncate">Pista: "${this.app.escapeHtml(clues[c.id])}"</div>` : ''}
+                    <div class="font-extrabold text-xs sm:text-base truncate">${this.app.escapeHtml(c.name)}</div>
+                    ${clues[c.id] ? `<div class="text-[10px] sm:text-xs text-cyan-200 truncate">"${this.app.escapeHtml(clues[c.id])}"</div>` : ''}
                   </div>
                 </div>
-                <span class="text-xs font-black bg-rose-500 px-2.5 py-1 rounded-xl shrink-0">Acusar</span>
+                <span class="text-[10px] sm:text-xs font-black bg-rose-500 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg sm:rounded-xl shrink-0">Acusar</span>
               </button>
             `).join('') || '<div class="text-center text-xs text-indigo-200">Esperando resultado...</div>'}
           </div>
@@ -1257,22 +1260,22 @@ export class PartyGamesAController {
       const amCaught = roomData.impCaughtId === myId;
       if (amCaught) {
         root.innerHTML = `
-          <form onsubmit="event.preventDefault(); app.partyA.submitImpostorLastGuess();" class="glass-card rounded-3xl p-6 flex-1 flex flex-col justify-center text-center gap-4 border-rose-300">
-            <div class="text-6xl animate-bounce">🚨</div>
-            <h3 class="font-display font-bold text-2xl text-yellow-300">¡Te descubrieron! Última Oportunidad</h3>
-            <p class="text-xs text-indigo-100">Si escribes la palabra secreta exacta, ¡robas la victoria (+700 pts)!</p>
-            <input type="text" id="p-imp-last-guess" required maxlength="40" placeholder="¿Cuál era la palabra?" class="w-full bg-white text-slate-900 font-black text-center text-xl px-4 py-3.5 rounded-2xl outline-none" />
-            <button type="submit" class="btn-3d w-full py-4 bg-gradient-to-r from-rose-500 to-amber-400 text-white font-black text-lg rounded-2xl border-2 border-white">
+          <form onsubmit="event.preventDefault(); app.partyA.submitImpostorLastGuess();" class="glass-card rounded-2xl sm:rounded-3xl p-4 sm:p-6 flex-1 min-h-0 flex flex-col justify-start sm:justify-center text-center gap-2.5 sm:gap-4 border-rose-300">
+            <div class="text-4xl sm:text-6xl animate-bounce">🚨</div>
+            <h3 class="font-display font-bold text-xl sm:text-2xl text-yellow-300 leading-tight">¡Te descubrieron! Última Oportunidad</h3>
+            <p class="text-[11px] sm:text-xs text-indigo-100">Si escribes la palabra secreta exacta, ¡robas la victoria (+700 pts)!</p>
+            <input type="text" id="p-imp-last-guess" required maxlength="40" placeholder="¿Cuál era la palabra?" class="w-full bg-white text-slate-900 font-black text-center text-lg sm:text-xl px-3.5 py-2.5 sm:px-4 sm:py-3.5 rounded-xl sm:rounded-2xl outline-none" />
+            <button type="submit" class="btn-3d w-full py-3 sm:py-4 bg-gradient-to-r from-rose-500 to-amber-400 text-white font-black text-base sm:text-lg rounded-xl sm:rounded-2xl border-2 border-white">
               🎯 ¡ARRIESGAR Y ROBAR!
             </button>
           </form>
         `;
       } else {
         root.innerHTML = `
-          <div class="glass-card rounded-3xl p-8 flex-1 flex flex-col items-center justify-center text-center gap-3">
-            <div class="text-6xl">🚨</div>
-            <h3 class="font-display font-bold text-2xl text-yellow-300">¡Atraparon a ${this.app.escapeHtml(roomData.impCaughtName || 'el Impostor')}!</h3>
-            <p class="text-sm text-indigo-100">Ahora tiene 1 último intento para adivinar la palabra secreta...</p>
+          <div class="glass-card rounded-2xl sm:rounded-3xl p-5 sm:p-8 flex-1 min-h-0 flex flex-col items-center justify-center text-center gap-2 sm:gap-3">
+            <div class="text-4xl sm:text-6xl">🚨</div>
+            <h3 class="font-display font-bold text-xl sm:text-2xl text-yellow-300">¡Atraparon a ${this.app.escapeHtml(roomData.impCaughtName || 'el Impostor')}!</h3>
+            <p class="text-xs sm:text-sm text-indigo-100">Ahora tiene 1 último intento para adivinar la palabra secreta...</p>
           </div>
         `;
       }
@@ -1284,14 +1287,14 @@ export class PartyGamesAController {
       if (pts > 0) sounds.playCorrect();
       else sounds.playWrong();
       root.innerHTML = `
-        <div class="glass-card rounded-3xl p-6 flex-1 flex flex-col items-center justify-center text-center gap-3">
-          <div class="text-6xl">${pts > 0 ? '🏆' : '🕵️'}</div>
-          <h3 class="font-display font-bold text-2xl text-yellow-300">${this.app.escapeHtml(roomData.impHeadline || '')}</h3>
-          <div class="bg-white/15 border border-white/25 rounded-2xl px-5 py-3">
-            <div class="text-xs text-cyan-200 font-bold">La palabra era:</div>
-            <div class="font-display font-bold text-2xl text-white">${this.app.escapeHtml(roomData.impWord || '')}</div>
+        <div class="glass-card rounded-2xl sm:rounded-3xl p-4 sm:p-6 flex-1 min-h-0 flex flex-col items-center justify-center text-center gap-2 sm:gap-3">
+          <div class="text-4xl sm:text-6xl">${pts > 0 ? '🏆' : '🕵️'}</div>
+          <h3 class="font-display font-bold text-xl sm:text-2xl text-yellow-300">${this.app.escapeHtml(roomData.impHeadline || '')}</h3>
+          <div class="bg-white/15 border border-white/25 rounded-2xl px-4 py-2 sm:px-5 sm:py-3">
+            <div class="text-[11px] sm:text-xs text-cyan-200 font-bold">La palabra era:</div>
+            <div class="font-display font-bold text-xl sm:text-2xl text-white">${this.app.escapeHtml(roomData.impWord || '')}</div>
           </div>
-          <div class="font-display font-bold text-3xl ${pts > 0 ? 'text-emerald-300' : 'text-rose-300'}">+${pts} puntos</div>
+          <div class="font-display font-bold text-2xl sm:text-3xl ${pts > 0 ? 'text-emerald-300' : 'text-rose-300'}">+${pts} puntos</div>
         </div>
       `;
       return true;
@@ -1302,13 +1305,13 @@ export class PartyGamesAController {
       if (roomData.drawArtistId === myId) {
         const choices = roomData.drawChoices || [];
         root.innerHTML = `
-          <div class="glass-card rounded-3xl p-6 flex-1 flex flex-col justify-center text-center gap-4">
-            <div class="text-6xl">🖌️</div>
-            <h3 class="font-display font-bold text-2xl text-yellow-300">¡Te toca dibujar!</h3>
-            <p class="text-xs text-indigo-100">Elige una palabra secreta para dibujar en vivo en la pantalla principal:</p>
-            <div class="space-y-3">
+          <div class="glass-card rounded-2xl sm:rounded-3xl p-4 sm:p-6 flex-1 min-h-0 flex flex-col justify-center text-center gap-2.5 sm:gap-4">
+            <div class="text-4xl sm:text-6xl">🖌️</div>
+            <h3 class="font-display font-bold text-xl sm:text-2xl text-yellow-300">¡Te toca dibujar!</h3>
+            <p class="text-[11px] sm:text-xs text-indigo-100">Elige una palabra secreta para dibujar en vivo en la pantalla principal:</p>
+            <div class="space-y-2 sm:space-y-3">
               ${choices.map(w => `
-                <button type="button" onclick="app.partyA.pickDrawWord('${w.replace(/'/g, "\\'")}')" class="btn-3d w-full py-4 bg-gradient-to-r from-cyan-400 to-indigo-500 text-white font-black text-lg rounded-2xl border-2 border-white">
+                <button type="button" onclick="app.partyA.pickDrawWord('${w.replace(/'/g, "\\'")}')" class="btn-3d w-full py-3 sm:py-4 bg-gradient-to-r from-cyan-400 to-indigo-500 text-white font-black text-base sm:text-lg rounded-xl sm:rounded-2xl border-2 border-white">
                   🎨 ${this.app.escapeHtml(w)}
                 </button>
               `).join('')}
@@ -1317,10 +1320,10 @@ export class PartyGamesAController {
         `;
       } else {
         root.innerHTML = `
-          <div class="glass-card rounded-3xl p-8 flex-1 flex flex-col items-center justify-center text-center gap-3">
-            <div class="text-6xl animate-bounce-slow">🖌️</div>
-            <h3 class="font-display font-bold text-2xl text-yellow-300">Dibuja ${this.app.escapeHtml(roomData.drawArtistName || 'el artista')}</h3>
-            <p class="text-sm text-indigo-100">Prepárate para mirar la pantalla grande y adivinar súper rápido...</p>
+          <div class="glass-card rounded-2xl sm:rounded-3xl p-5 sm:p-8 flex-1 min-h-0 flex flex-col items-center justify-center text-center gap-2 sm:gap-3">
+            <div class="text-4xl sm:text-6xl animate-bounce-slow">🖌️</div>
+            <h3 class="font-display font-bold text-xl sm:text-2xl text-yellow-300">Dibuja ${this.app.escapeHtml(roomData.drawArtistName || 'el artista')}</h3>
+            <p class="text-xs sm:text-sm text-indigo-100">Prepárate para mirar la pantalla grande y adivinar súper rápido...</p>
           </div>
         `;
       }
@@ -1337,20 +1340,20 @@ export class PartyGamesAController {
         });
       } else {
         root.innerHTML = `
-          <form onsubmit="event.preventDefault(); app.partyA.submitDrawGuess();" class="glass-card rounded-3xl p-5 flex-1 flex flex-col justify-between gap-4 text-center">
-            <div class="space-y-3">
-              <span class="inline-block text-xs font-black bg-cyan-400 text-slate-950 px-3 py-1 rounded-full">
+          <form onsubmit="event.preventDefault(); app.partyA.submitDrawGuess();" class="glass-card rounded-2xl sm:rounded-3xl p-3 sm:p-5 flex-1 min-h-0 flex flex-col justify-start sm:justify-between gap-2.5 sm:gap-4 text-center">
+            <div class="space-y-1.5 sm:space-y-3">
+              <span class="inline-block text-[11px] sm:text-xs font-black bg-cyan-400 text-slate-950 px-3 py-0.5 sm:py-1 rounded-full">
                 🖌️ Dibuja ${this.app.escapeHtml(roomData.drawArtistName || '')}
               </span>
-              <h3 class="font-display font-bold text-2xl text-white">¡Mira la TV y adivina!</h3>
-              <div id="p-draw-mask" class="font-mono font-black text-2xl tracking-widest text-yellow-300 bg-indigo-950/70 py-3 px-4 rounded-2xl border border-yellow-300/50">
+              <h3 class="font-display font-bold text-lg sm:text-2xl text-white">¡Mira la TV y adivina!</h3>
+              <div id="p-draw-mask" class="font-mono font-black text-lg sm:text-2xl tracking-widest text-yellow-300 bg-indigo-950/70 py-2 sm:py-3 px-3 sm:px-4 rounded-xl sm:rounded-2xl border border-yellow-300/50">
                 ${this.app.escapeHtml(roomData.drawMaskedWord || '_ _ _')}
               </div>
-              <div id="p-draw-feedback" class="text-xs font-bold text-indigo-200 min-h-[18px]">Escribe tantos intentos como quieras</div>
+              <div id="p-draw-feedback" class="text-[11px] sm:text-xs font-bold text-indigo-200 min-h-[16px]">Escribe tantos intentos como quieras</div>
             </div>
-            <div class="space-y-3">
-              <input type="text" id="p-draw-guess-input" autocomplete="off" required maxlength="40" placeholder="¿Qué está dibujando?" class="w-full bg-white text-slate-900 font-black text-center text-xl px-4 py-4 rounded-2xl outline-none shadow-xl" />
-              <button type="submit" class="btn-3d w-full py-4 bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-black text-lg rounded-2xl border-2 border-white">
+            <div class="space-y-2 sm:space-y-3">
+              <input type="text" id="p-draw-guess-input" autocomplete="off" required maxlength="40" placeholder="¿Qué está dibujando?" class="w-full bg-white text-slate-900 font-black text-center text-lg sm:text-xl px-3.5 py-2.5 sm:px-4 sm:py-4 rounded-xl sm:rounded-2xl outline-none shadow-xl" />
+              <button type="submit" class="btn-3d w-full py-3 sm:py-4 bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-black text-base sm:text-lg rounded-xl sm:rounded-2xl border-2 border-white">
                 ⚡ ¡ADIVINAR!
               </button>
             </div>
@@ -1362,11 +1365,11 @@ export class PartyGamesAController {
 
     if (st === 'DRAW_RESULT') {
       root.innerHTML = `
-        <div class="glass-card rounded-3xl p-8 flex-1 flex flex-col items-center justify-center text-center gap-3">
-          <div class="text-6xl">🎨</div>
+        <div class="glass-card rounded-2xl sm:rounded-3xl p-5 sm:p-8 flex-1 min-h-0 flex flex-col items-center justify-center text-center gap-2 sm:gap-3">
+          <div class="text-4xl sm:text-6xl">🎨</div>
           <div class="text-xs uppercase font-black text-cyan-200">La palabra secreta era:</div>
-          <h3 class="font-display font-bold text-3xl text-yellow-300">${this.app.escapeHtml(roomData.drawSecretWord || '')}</h3>
-          <p class="text-xs text-indigo-100 mt-2">Puntos acumulados: <strong class="text-cyan-300">${(this.app.myScore || 0).toLocaleString()}</strong></p>
+          <h3 class="font-display font-bold text-2xl sm:text-3xl text-yellow-300">${this.app.escapeHtml(roomData.drawSecretWord || '')}</h3>
+          <p class="text-xs text-indigo-100 mt-1 sm:mt-2">Puntos acumulados: <strong class="text-cyan-300">${(this.app.myScore || 0).toLocaleString()}</strong></p>
         </div>
       `;
       return true;
@@ -1376,24 +1379,24 @@ export class PartyGamesAController {
     if (st === 'PHONE_STEP') {
       const task = roomData.phoneTasksByPlayer?.[myId];
       if (!task) {
-        root.innerHTML = '<div class="glass-card rounded-3xl p-8 text-center">⏳ Esperando siguiente paso...</div>';
+        root.innerHTML = '<div class="glass-card rounded-2xl sm:rounded-3xl p-5 sm:p-8 text-center flex-1 flex items-center justify-center">⏳ Esperando siguiente paso...</div>';
         return true;
       }
 
       if (task.type === 'WRITE') {
         root.innerHTML = `
-          <form onsubmit="event.preventDefault(); app.partyA.submitPhoneText(${roomData.phoneStepIdx});" class="glass-card rounded-3xl p-5 flex-1 flex flex-col justify-between gap-4 text-center">
-            <div class="space-y-2">
-              <span class="inline-block text-xs font-black bg-yellow-300 text-slate-950 px-3 py-1 rounded-full">📞 Paso ${roomData.phoneStepIdx + 1}/${roomData.phoneTotalSteps}</span>
-              <h3 class="font-display font-bold text-2xl text-white">✍️ ¡Escribe una frase graciosa!</h3>
-              <p class="text-xs text-indigo-100">¡Otro jugador tendrá que dibujar exactamente lo que inventes!</p>
+          <form onsubmit="event.preventDefault(); app.partyA.submitPhoneText(${roomData.phoneStepIdx});" class="glass-card rounded-2xl sm:rounded-3xl p-3 sm:p-5 flex-1 min-h-0 flex flex-col justify-start sm:justify-between gap-2.5 sm:gap-4 text-center">
+            <div class="space-y-1 sm:space-y-2">
+              <span class="inline-block text-[11px] sm:text-xs font-black bg-yellow-300 text-slate-950 px-3 py-0.5 sm:py-1 rounded-full">📞 Paso ${roomData.phoneStepIdx + 1}/${roomData.phoneTotalSteps}</span>
+              <h3 class="font-display font-bold text-lg sm:text-2xl text-white">✍️ ¡Escribe una frase graciosa!</h3>
+              <p class="text-[11px] sm:text-xs text-indigo-100">¡Otro jugador tendrá que dibujar exactamente lo que inventes!</p>
             </div>
-            <div class="space-y-3">
-              <textarea id="p-phone-text-input" rows="3" required maxlength="90" placeholder="Ej. Un pingüino comiendo completo en la playa..." class="w-full bg-white text-slate-900 font-extrabold text-base p-3.5 rounded-2xl outline-none shadow-inner"></textarea>
-              <button type="button" onclick="app.partyA.fillRandomPhoneIdea()" class="w-full py-2 rounded-xl bg-white/15 hover:bg-white/25 text-yellow-200 font-bold text-xs border border-white/25">
+            <div class="space-y-2 sm:space-y-3">
+              <textarea id="p-phone-text-input" rows="2" required maxlength="90" placeholder="Ej. Un pingüino comiendo completo en la playa..." class="w-full bg-white text-slate-900 font-extrabold text-sm sm:text-base p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl outline-none shadow-inner resize-none"></textarea>
+              <button type="button" onclick="app.partyA.fillRandomPhoneIdea()" class="w-full py-1.5 sm:py-2 rounded-xl bg-white/15 hover:bg-white/25 text-yellow-200 font-bold text-xs border border-white/25">
                 🎲 Darme una idea graciosa aleatoria
               </button>
-              <button type="submit" class="btn-3d w-full py-4 bg-gradient-to-r from-fuchsia-500 to-amber-400 text-white font-black text-lg rounded-2xl border-2 border-white">
+              <button type="submit" class="btn-3d w-full py-3 sm:py-4 bg-gradient-to-r from-fuchsia-500 to-amber-400 text-white font-black text-base sm:text-lg rounded-xl sm:rounded-2xl border-2 border-white">
                 📤 ¡ENVIAR FRASE!
               </button>
             </div>
@@ -1408,14 +1411,14 @@ export class PartyGamesAController {
         });
       } else {
         root.innerHTML = `
-          <form onsubmit="event.preventDefault(); app.partyA.submitPhoneText(${roomData.phoneStepIdx});" class="glass-card rounded-3xl p-5 flex-1 flex flex-col justify-between gap-3 text-center">
-            <div>
-              <span class="inline-block text-xs font-black bg-cyan-400 text-slate-950 px-3 py-1 rounded-full mb-2">👀 Paso ${roomData.phoneStepIdx + 1}/${roomData.phoneTotalSteps} • ¿Qué ves aquí?</span>
-              ${task.prevContent ? `<img src="${task.prevContent}" alt="Dibujo" class="max-h-56 mx-auto rounded-2xl border-4 border-white bg-white shadow-xl" />` : '<div class="py-8 text-xs italic">(Sin dibujo)</div>'}
+          <form onsubmit="event.preventDefault(); app.partyA.submitPhoneText(${roomData.phoneStepIdx});" class="glass-card rounded-2xl sm:rounded-3xl p-3 sm:p-5 flex-1 min-h-0 flex flex-col justify-start sm:justify-between gap-2 sm:gap-3 text-center">
+            <div class="min-h-0 flex flex-col items-center">
+              <span class="inline-block text-[11px] sm:text-xs font-black bg-cyan-400 text-slate-950 px-3 py-0.5 sm:py-1 rounded-full mb-1.5 sm:mb-2 shrink-0">👀 Paso ${roomData.phoneStepIdx + 1}/${roomData.phoneTotalSteps} • ¿Qué ves aquí?</span>
+              ${task.prevContent ? `<img src="${task.prevContent}" alt="Dibujo" class="max-h-[28dvh] sm:max-h-56 w-auto object-contain mx-auto rounded-xl sm:rounded-2xl border-2 sm:border-4 border-white bg-white shadow-xl" />` : '<div class="py-4 text-xs italic">(Sin dibujo)</div>'}
             </div>
-            <div class="space-y-2.5">
-              <input type="text" id="p-phone-text-input" required maxlength="90" placeholder="Describe qué ves en este dibujo..." class="w-full bg-white text-slate-900 font-extrabold text-center text-base px-4 py-3.5 rounded-2xl outline-none shadow-inner" />
-              <button type="submit" class="btn-3d w-full py-3.5 bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-black text-base rounded-2xl border-2 border-white">
+            <div class="space-y-2 sm:space-y-2.5 shrink-0">
+              <input type="text" id="p-phone-text-input" required maxlength="90" placeholder="Describe qué ves en este dibujo..." class="w-full bg-white text-slate-900 font-extrabold text-center text-sm sm:text-base px-3.5 py-2.5 sm:px-4 sm:py-3.5 rounded-xl sm:rounded-2xl outline-none shadow-inner" />
+              <button type="submit" class="btn-3d w-full py-2.5 sm:py-3.5 bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-black text-sm sm:text-base rounded-xl sm:rounded-2xl border-2 border-white">
                 📤 ¡ENVIAR DESCRIPCIÓN!
               </button>
             </div>
@@ -1427,10 +1430,10 @@ export class PartyGamesAController {
 
     if (st === 'PHONE_GALLERY') {
       root.innerHTML = `
-        <div class="glass-card rounded-3xl p-8 flex-1 flex flex-col items-center justify-center text-center gap-3">
-          <div class="text-6xl animate-bounce-slow">🎬</div>
-          <h3 class="font-display font-bold text-2xl text-yellow-300">¡Mira la Pantalla Principal!</h3>
-          <p class="text-sm text-indigo-100">${this.app.escapeHtml(roomData.phoneGalleryCaption || 'Disfruta la galería de dibujos y frases transformadas...')}</p>
+        <div class="glass-card rounded-2xl sm:rounded-3xl p-5 sm:p-8 flex-1 min-h-0 flex flex-col items-center justify-center text-center gap-2 sm:gap-3">
+          <div class="text-4xl sm:text-6xl animate-bounce-slow">🎬</div>
+          <h3 class="font-display font-bold text-xl sm:text-2xl text-yellow-300">¡Mira la Pantalla Principal!</h3>
+          <p class="text-xs sm:text-sm text-indigo-100">${this.app.escapeHtml(roomData.phoneGalleryCaption || 'Disfruta la galería de dibujos y frases transformadas...')}</p>
         </div>
       `;
       return true;
@@ -1545,37 +1548,37 @@ export class PartyGamesAController {
     this.playerCanvasMode = mode;
 
     root.innerHTML = `
-      <div class="glass-card rounded-3xl p-3 flex-1 flex flex-col gap-2.5">
-        <div class="bg-amber-300 text-slate-950 font-black text-xs sm:text-sm px-3 py-2 rounded-2xl text-center leading-snug">
+      <div class="glass-card rounded-2xl sm:rounded-3xl p-2 sm:p-3 flex-1 min-h-0 flex flex-col gap-1.5 sm:gap-2.5">
+        <div class="bg-amber-300 text-slate-950 font-black text-xs sm:text-sm px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl sm:rounded-2xl text-center leading-snug shrink-0">
           ${this.app.escapeHtml(headerBadge)}
         </div>
 
-        <div class="bg-white rounded-2xl border-2 border-white shadow-inner overflow-hidden relative flex-1 min-h-[240px]">
+        <div class="bg-white rounded-xl sm:rounded-2xl border-2 border-white shadow-inner overflow-hidden relative flex-1 min-h-0">
           <canvas id="p-party-canvas" width="400" height="280" style="touch-action: none;" class="w-full h-full block bg-white cursor-crosshair"></canvas>
         </div>
 
         <!-- Paleta de colores -->
-        <div class="flex items-center justify-between gap-1 overflow-x-auto no-scrollbar py-0.5">
+        <div class="flex items-center justify-between gap-1 overflow-x-auto no-scrollbar py-0.5 shrink-0">
           ${DRAW_PALETTE.map(hex => `
-            <button type="button" onclick="app.partyA.setBrushColor('${hex}')" class="w-7 h-7 rounded-full border-2 ${hex === '#FFFFFF' ? 'border-slate-400' : 'border-white'} shrink-0 shadow" style="background:${hex};" title="${hex === '#FFFFFF' ? 'Borrador' : 'Color'}"></button>
+            <button type="button" onclick="app.partyA.setBrushColor('${hex}')" class="w-6 h-6 sm:w-7 sm:h-7 rounded-full border-2 ${hex === '#FFFFFF' ? 'border-slate-400' : 'border-white'} shrink-0 shadow" style="background:${hex};" title="${hex === '#FFFFFF' ? 'Borrador' : 'Color'}"></button>
           `).join('')}
         </div>
 
         <!-- Controles de grosor + deshacer + limpiar -->
-        <div class="flex items-center justify-between gap-1.5">
+        <div class="flex items-center justify-between gap-1.5 shrink-0">
           <div class="flex items-center gap-1">
-            <button type="button" onclick="app.partyA.setBrushSize(3)" class="px-2.5 py-1.5 rounded-xl bg-white/15 text-white text-xs font-bold">Fino</button>
-            <button type="button" onclick="app.partyA.setBrushSize(6)" class="px-2.5 py-1.5 rounded-xl bg-white/25 text-yellow-200 text-xs font-black">Medio</button>
-            <button type="button" onclick="app.partyA.setBrushSize(12)" class="px-2.5 py-1.5 rounded-xl bg-white/15 text-white text-xs font-bold">Grueso</button>
+            <button type="button" onclick="app.partyA.setBrushSize(3)" class="px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-lg sm:rounded-xl bg-white/15 text-white text-[11px] sm:text-xs font-bold">Fino</button>
+            <button type="button" onclick="app.partyA.setBrushSize(6)" class="px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-lg sm:rounded-xl bg-white/25 text-yellow-200 text-[11px] sm:text-xs font-black">Medio</button>
+            <button type="button" onclick="app.partyA.setBrushSize(12)" class="px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-lg sm:rounded-xl bg-white/15 text-white text-[11px] sm:text-xs font-bold">Grueso</button>
           </div>
           <div class="flex items-center gap-1">
-            <button type="button" onclick="app.partyA.undoStroke()" class="px-2.5 py-1.5 rounded-xl bg-white/15 text-white text-xs font-bold">↩️</button>
-            <button type="button" onclick="app.partyA.clearCanvas()" class="px-2.5 py-1.5 rounded-xl bg-rose-500/75 text-white text-xs font-bold">🗑️</button>
+            <button type="button" onclick="app.partyA.undoStroke()" class="px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-lg sm:rounded-xl bg-white/15 text-white text-[11px] sm:text-xs font-bold">↩️</button>
+            <button type="button" onclick="app.partyA.clearCanvas()" class="px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-lg sm:rounded-xl bg-rose-500/75 text-white text-[11px] sm:text-xs font-bold">🗑️</button>
           </div>
         </div>
 
         ${showSubmitBtn ? `
-          <button type="button" onclick="app.partyA.submitPhoneDrawing(${stepIdx})" class="btn-3d w-full py-3 bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-black text-base rounded-2xl border-2 border-white">
+          <button type="button" onclick="app.partyA.submitPhoneDrawing(${stepIdx})" class="btn-3d w-full py-2.5 sm:py-3 bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-black text-sm sm:text-base rounded-xl sm:rounded-2xl border-2 border-white shrink-0">
             ✅ ¡LISTO! ENVIAR DIBUJO
           </button>
         ` : ''}
