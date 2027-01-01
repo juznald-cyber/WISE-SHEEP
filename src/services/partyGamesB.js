@@ -24,11 +24,18 @@ import {
   evaluateWavelengthRound,
   pickRandomSyllable,
   validateSyllableWord,
+  pickNextFairBombTurn,
   scrambleBombWord,
   validateScrambledWordAnswer,
   calculateBombScramblePoints,
   hashNormalizedWord
 } from './partyEngine.js';
+import {
+  ensureSpanishDictionaryLoaded,
+  isSpanishDictionaryReady,
+  isValidSpanishWord,
+  getSpanishDictionarySize
+} from './spanishDictionary.js';
 import { normalizeStopWord } from './stopEngine.js';
 import { sounds } from './sound.js';
 import { roomSync } from './firebase.js';
@@ -72,21 +79,35 @@ export class PartyGamesBController {
     this.wlClue = '';
     this.wlGuesses = {};
 
-    // Estado 💣 BOMB_SYLLABLE
+    // Estado 💣 BOMB_SYLLABLE (Rondas estrictas + Diccionario Español)
     this.bombPlayerOrder = [];
-    this.bombTurnIdx = 0;
+    this.bombRoundQueue = [];
+    this.bombRoundNumber = 1;
+    this.bombActiveId = null;
+    this.bombNextUpId = null;
+    this.bombTurnInRound = 0;
+    this.bombTotalInRound = 0;
+    this.bombSeq = 0;
     this.bombLivesByPlayer = {};
     this.bombSyllable = 'MAR';
     this.bombUsedSyllables = [];
     this.bombUsedWords = new Set();
     this.bombHistory = [];
+    this.bombFuseTotal = 10;
     this.bombFuseLeft = 10;
+    this.bombBoomTimeout = null;
+    this.bombIsExploded = false;
 
-    // Estado 🔤 BOMB_SCRAMBLE (Bomba de Palabras Desordenadas)
+    // Estado 🔤 BOMB_SCRAMBLE (Bomba de Palabras Desordenadas + Rondas estrictas)
     this.bscrTimeLimit = 15;
     this.bscrLives = 3;
     this.bscrPlayerOrder = [];
-    this.bscrTurnIdx = 0;
+    this.bscrRoundQueue = [];
+    this.bscrRoundNumber = 1;
+    this.bscrActiveId = null;
+    this.bscrNextUpId = null;
+    this.bscrTurnInRound = 0;
+    this.bscrTotalInRound = 0;
     this.bscrSeq = 0;
     this.bscrLivesByPlayer = {};
     this.bscrDeck = [];
@@ -107,9 +128,19 @@ export class PartyGamesBController {
 
   stopAllTimers() {
     if (this.timer) { clearInterval(this.timer); this.timer = null; }
+    if (this.bombBoomTimeout) { clearTimeout(this.bombBoomTimeout); this.bombBoomTimeout = null; }
     if (this.bscrBoomTimeout) { clearTimeout(this.bscrBoomTimeout); this.bscrBoomTimeout = null; }
     if (this.playerBombTimer) { clearInterval(this.playerBombTimer); this.playerBombTimer = null; }
     sounds.stopTensionMusic();
+  }
+
+  preloadSpanishDictionary() {
+    ensureSpanishDictionaryLoaded().then(res => {
+      const badge = document.getElementById('setup-bomb-dict-badge');
+      if (badge && res.ready) {
+        badge.innerText = `📚 Diccionario español cargado: ${res.size.toLocaleString()} palabras reales (cero palabras inventadas)`;
+      }
+    });
   }
 
   // =========================================================================
@@ -206,11 +237,18 @@ export class PartyGamesBController {
         </div>
       `;
     } else if (mod === 'BOMB_SYLLABLE') {
+      this.preloadSpanishDictionary();
+      const dictLabel = isSpanishDictionaryReady()
+        ? `📚 Diccionario español cargado: ${getSpanishDictionarySize().toLocaleString()} palabras reales (cero palabras inventadas)`
+        : '📚 Diccionario español interno (+636,700 palabras reales — rechaza palabras inventadas)';
       container.innerHTML = `
         <div class="space-y-4 bg-gradient-to-br from-red-500/25 via-orange-600/25 to-amber-500/25 border-2 border-orange-300/70 rounded-3xl p-4 sm:p-5">
           <div class="border-b border-white/15 pb-3">
             <h4 class="font-display font-bold text-lg text-white flex items-center gap-2"><span>💣</span> Configuración de ¡Bomba de Sílabas!</h4>
-            <p class="text-xs text-orange-100">Escribe rápido una palabra en español que contenga las letras mostradas (sin repetir) antes de que explote la bomba.</p>
+            <p class="text-xs text-orange-100">Escribe rápido una palabra <strong>real en español</strong> que contenga las letras mostradas (sin repetir) antes de que explote la bomba. Rondas estrictas para que todos participen por igual.</p>
+          </div>
+          <div id="setup-bomb-dict-badge" class="text-[11px] font-extrabold text-emerald-200 bg-emerald-500/20 border border-emerald-300/50 rounded-xl px-3 py-2">
+            ${dictLabel}
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
@@ -1058,7 +1096,7 @@ export class PartyGamesBController {
   // 7. 💣 ¡BOMBA DE SÍLABAS! (BombParty) — HOST (TV)
   // =========================================================================
 
-  startBombSyllableMatch() {
+  async startBombSyllableMatch() {
     this.stopAllTimers();
     this.bombDifficulty = document.getElementById('setup-bomb-diff')?.value || this.bombDifficulty;
     this.bombLives = parseInt(document.getElementById('setup-bomb-lives')?.value || this.bombLives) || 3;
@@ -1070,16 +1108,35 @@ export class PartyGamesBController {
       return;
     }
 
+    this.app.roomStatus = 'BOMB_SYL_PLAY';
+    this.app.switchView('view-host-party');
+    const root = document.getElementById('host-party-root');
+    if (!isSpanishDictionaryReady() && root) {
+      root.innerHTML = `
+        <div class="glass-card rounded-3xl p-10 flex-1 flex flex-col items-center justify-center text-center gap-3">
+          <div class="text-5xl animate-bounce">📚</div>
+          <div class="font-display font-bold text-2xl text-yellow-300">Cargando Diccionario Español (+636,700 palabras)...</div>
+          <p class="text-xs text-indigo-100">Validación real para impedir palabras inventadas</p>
+        </div>
+      `;
+    }
+    await ensureSpanishDictionaryLoaded();
+
     this.bombPlayerOrder = ids;
+    this.bombRoundQueue = [...ids];
+    this.bombRoundNumber = 1;
+    this.bombActiveId = null;
+    this.bombNextUpId = null;
+    this.bombTurnInRound = 0;
+    this.bombTotalInRound = ids.length;
+    this.bombSeq = 0;
     this.bombLivesByPlayer = {};
     ids.forEach(pid => { this.bombLivesByPlayer[pid] = this.bombLives; });
     this.bombUsedSyllables = [];
     this.bombUsedWords = new Set();
     this.bombHistory = [];
-    this.bombTurnIdx = 0;
+    this.bombIsExploded = false;
 
-    this.app.roomStatus = 'BOMB_SYL_PLAY';
-    this.app.switchView('view-host-party');
     this.startNextBombTurn(true);
   }
 
@@ -1089,6 +1146,8 @@ export class PartyGamesBController {
 
   startNextBombTurn(newSyllable = true) {
     this.stopAllTimers();
+    this.bombIsExploded = false;
+
     const alive = this.getBombAliveIds();
     if (alive.length === 0 || (this.bombPlayerOrder.length > 1 && alive.length === 1)) {
       const winnerId = alive[0];
@@ -1101,16 +1160,30 @@ export class PartyGamesBController {
       return;
     }
 
-    const activeId = alive[this.bombTurnIdx % alive.length];
+    const turn = pickNextFairBombTurn({
+      playerOrder: this.bombPlayerOrder,
+      aliveIds: alive,
+      roundQueue: this.bombRoundQueue,
+      roundNumber: this.bombRoundNumber
+    });
+    this.bombActiveId = turn.activeId;
+    this.bombNextUpId = turn.nextUpId;
+    this.bombRoundQueue = turn.remainingQueue;
+    this.bombRoundNumber = turn.roundNumber;
+    this.bombTurnInRound = turn.turnInRound;
+    this.bombTotalInRound = turn.totalInRound;
+
     if (newSyllable) {
       this.bombSyllable = pickRandomSyllable(this.bombDifficulty, this.bombUsedSyllables);
       this.bombUsedSyllables.push(this.bombSyllable);
       if (this.bombUsedSyllables.length > 40) this.bombUsedSyllables.shift();
     }
 
-    this.bombFuseLeft = this.bombDifficulty === 'EASY' ? 12 : (this.bombDifficulty === 'HARD' ? 8 : 10);
-    this.renderHostBombSyllable(activeId);
-    this.syncBombSyllableState(activeId);
+    this.bombSeq += 1;
+    this.bombFuseTotal = this.bombDifficulty === 'EASY' ? 12 : (this.bombDifficulty === 'HARD' ? 8 : 10);
+    this.bombFuseLeft = this.bombFuseTotal;
+    this.renderHostBombSyllable(this.bombActiveId, false);
+    this.syncBombSyllableState(this.bombActiveId, false);
 
     this.timer = setInterval(() => {
       this.bombFuseLeft--;
@@ -1118,25 +1191,29 @@ export class PartyGamesBController {
       const tEl = document.getElementById('host-bsyl-timer');
       if (tEl) tEl.innerText = `${Math.max(0, this.bombFuseLeft)}s`;
       if (this.bombFuseLeft <= 0) {
-        this.handleBombSyllableBoom(activeId);
+        this.handleBombSyllableBoom(this.bombActiveId);
       }
     }, 1000);
   }
 
   handleBombSyllableBoom(victimId) {
     this.stopAllTimers();
+    this.bombIsExploded = true;
     sounds.playBombExplosion();
     this.bombLivesByPlayer[victimId] = Math.max(0, (this.bombLivesByPlayer[victimId] || 1) - 1);
     const vName = this.app.players[victimId]?.name || 'Jugador';
     if (this.app.players[victimId]) {
       this.app.players[victimId].incorrectCount = (this.app.players[victimId].incorrectCount || 0) + 1;
+      this.app.players[victimId].statsVersion = (this.app.players[victimId].statsVersion || 0) + 1;
+      roomSync.registerPlayer(this.app.roomPin, victimId, this.app.players[victimId]);
     }
     this.bombHistory.unshift(`💥 ¡BOOM! ${vName} perdió 1 vida (quedan ${this.bombLivesByPlayer[victimId]} ❤️)`);
     if (this.bombHistory.length > 8) this.bombHistory.pop();
 
-    this.bombTurnIdx += 1;
     this.renderHostBombSyllable(victimId, true);
-    setTimeout(() => {
+    this.syncBombSyllableState(victimId, true);
+
+    this.bombBoomTimeout = setTimeout(() => {
       if (this.app.roomStatus === 'BOMB_SYL_PLAY') {
         this.startNextBombTurn(true);
       }
@@ -1147,30 +1224,39 @@ export class PartyGamesBController {
     const root = document.getElementById('host-party-root');
     if (!root) return;
     const activePlayer = this.app.players[activeId] || { name: 'Jugador', avatar: '💣' };
+    const nextPlayer = this.app.players[this.bombNextUpId];
+    const pendingSet = new Set(this.bombRoundQueue);
 
     root.innerHTML = `
       <div class="flex flex-col gap-4 flex-1">
-        <div class="glass-card rounded-3xl px-5 py-3 flex items-center justify-between">
-          <span class="bg-gradient-to-r from-red-500 to-orange-500 px-3.5 py-1.5 rounded-2xl font-display font-bold text-white">💣 BOMBA DE SÍLABAS</span>
+        <div class="glass-card rounded-3xl px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="bg-gradient-to-r from-red-500 to-orange-500 px-3.5 py-1.5 rounded-2xl font-display font-bold text-white">💣 BOMBA DE SÍLABAS</span>
+            <span class="text-xs font-black bg-yellow-300 text-slate-950 px-3 py-1 rounded-full">🔄 Ronda ${this.bombRoundNumber} • Turno ${this.bombTurnInRound}/${this.bombTotalInRound}</span>
+            <span class="text-[11px] font-bold bg-emerald-500/25 border border-emerald-300/60 text-emerald-100 px-2.5 py-1 rounded-full">📚 Diccionario Español Activo</span>
+          </div>
           <button type="button" onclick="app.showFinalPodium()" class="px-3.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs border border-white/25">
             🏆 Terminar y Ver Podio
           </button>
         </div>
 
-        <div class="glass-card rounded-3xl p-6 sm:p-8 text-center flex flex-col items-center gap-4 ${exploded ? 'border-red-400 bg-red-900/50' : ''}">
+        <div class="glass-card rounded-3xl p-5 sm:p-7 text-center flex flex-col items-center gap-3 ${exploded ? 'border-red-400 bg-red-900/50' : ''}">
           <div class="text-sm font-black uppercase tracking-widest text-yellow-200">
             ${exploded ? `💥 ¡EXPLOTÓ EN LAS MANOS DE ${this.app.escapeHtml(activePlayer.name).toUpperCase()}!` : `🎯 Turno de: ${activePlayer.avatar} ${this.app.escapeHtml(activePlayer.name)}`}
           </div>
           <div class="relative flex items-center justify-center">
-            <div class="w-40 h-40 sm:w-48 sm:h-48 rounded-full bg-gradient-to-br from-slate-900 via-red-950 to-orange-700 border-4 border-yellow-300 shadow-2xl flex flex-col items-center justify-center ${exploded ? 'animate-ping' : 'animate-pulse'}">
-              <div class="text-4xl">${exploded ? '💥' : '💣'}</div>
+            <div class="w-36 h-36 sm:w-44 sm:h-44 rounded-full bg-gradient-to-br from-slate-900 via-red-950 to-orange-700 border-4 border-yellow-300 shadow-2xl flex flex-col items-center justify-center ${exploded ? 'animate-ping' : 'animate-pulse'}">
+              <div class="text-3xl">${exploded ? '💥' : '💣'}</div>
               <div class="font-display font-bold text-5xl sm:text-6xl text-yellow-300 tracking-wider">${this.app.escapeHtml(this.bombSyllable)}</div>
             </div>
             <div id="host-bsyl-timer" class="absolute -right-4 -top-2 w-14 h-14 rounded-full bg-rose-600 border-4 border-white flex items-center justify-center font-black text-lg text-white shadow-xl">
-              ${this.bombFuseLeft}s
+              ${Math.max(0, this.bombFuseLeft)}s
             </div>
           </div>
-          <p class="text-xs sm:text-sm text-indigo-100">¡Escribe en tu celular una palabra en español que contenga <strong>"${this.app.escapeHtml(this.bombSyllable)}"</strong>!</p>
+          <p class="text-xs sm:text-sm text-indigo-100">
+            ¡Escribe una palabra <strong>real en español</strong> con <strong>"${this.app.escapeHtml(this.bombSyllable)}"</strong>!
+            ${nextPlayer && this.bombNextUpId !== activeId ? `<span class="ml-2 text-cyan-200 font-bold">⏭️ Siguiente: ${this.app.escapeHtml(nextPlayer.name)}</span>` : ''}
+          </p>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 flex-1">
@@ -1180,10 +1266,24 @@ export class PartyGamesBController {
               if (!p) return '';
               const lives = this.bombLivesByPlayer[pid] || 0;
               const isTurn = pid === activeId && !exploded;
+              const isNext = pid === this.bombNextUpId && pid !== activeId && lives > 0;
+              const playedThisRound = lives > 0 && pid !== activeId && !pendingSet.has(pid);
               const hearts = lives > 0 ? '❤️'.repeat(lives) : '💀 Eliminado';
+              const roundTag = lives <= 0
+                ? ''
+                : isTurn
+                  ? '<span class="text-[10px] font-black bg-yellow-300 text-slate-950 px-1.5 py-0.5 rounded-md">🎯 Turno</span>'
+                  : isNext
+                    ? '<span class="text-[10px] font-black bg-cyan-300 text-slate-950 px-1.5 py-0.5 rounded-md">⏭️ Sigue</span>'
+                    : playedThisRound
+                      ? `<span class="text-[10px] font-bold bg-emerald-400/25 text-emerald-200 px-1.5 py-0.5 rounded-md">✅ R${this.bombRoundNumber}</span>`
+                      : `<span class="text-[10px] font-bold bg-white/15 text-indigo-100 px-1.5 py-0.5 rounded-md">⏳ R${this.bombRoundNumber}</span>`;
               return `
                 <div class="rounded-2xl p-3 border-2 ${isTurn ? 'bg-amber-400/35 border-yellow-300 ring-2 ring-yellow-300 scale-[1.02]' : lives > 0 ? 'bg-white/10 border-white/20' : 'bg-black/30 border-white/10 opacity-45'} text-white">
-                  <div class="font-extrabold text-sm truncate">${p.avatar || '🐑'} ${this.app.escapeHtml(p.name)}</div>
+                  <div class="flex items-center justify-between gap-1">
+                    <div class="font-extrabold text-sm truncate">${p.avatar || '🐑'} ${this.app.escapeHtml(p.name)}</div>
+                    ${roundTag}
+                  </div>
                   <div class="text-xs mt-1">${hearts}</div>
                   <div class="text-[11px] text-cyan-300 font-black mt-0.5">${(p.score || 0).toLocaleString()} pts</div>
                 </div>
@@ -1200,14 +1300,21 @@ export class PartyGamesBController {
     `;
   }
 
-  syncBombSyllableState(activeId) {
+  syncBombSyllableState(activeId, exploded = false) {
     roomSync.createOrUpdateRoom(this.app.roomPin, {
       status: 'BOMB_SYL_PLAY',
       module: 'BOMB_SYLLABLE',
-      partyToken: `${this.matchToken}_t${this.bombTurnIdx}_${this.bombSyllable}`,
+      partyToken: `${this.matchToken}_s${this.bombSeq}_${exploded ? 'boom' : 'go'}`,
+      bsylSeq: this.bombSeq,
       bsylActiveId: activeId,
       bsylActiveName: this.app.players[activeId]?.name || 'Jugador',
+      bsylNextUpName: this.app.players[this.bombNextUpId]?.name || '',
+      bsylRoundNumber: this.bombRoundNumber,
+      bsylTurnInRound: this.bombTurnInRound,
+      bsylTotalInRound: this.bombTotalInRound,
       bsylSyllable: this.bombSyllable,
+      bsylFuseTotal: this.bombFuseTotal,
+      bsylExploded: exploded,
       bsylLives: this.bombLivesByPlayer,
       bsylUsedWords: Array.from(this.bombUsedWords).slice(-60),
       leaderboard: this.app.getSortedLeaderboard()
@@ -1231,11 +1338,16 @@ export class PartyGamesBController {
     }
 
     this.bscrPlayerOrder = ids;
+    this.bscrRoundQueue = [...ids];
+    this.bscrRoundNumber = 1;
+    this.bscrActiveId = null;
+    this.bscrNextUpId = null;
+    this.bscrTurnInRound = 0;
+    this.bscrTotalInRound = ids.length;
     this.bscrLivesByPlayer = {};
     ids.forEach(pid => { this.bscrLivesByPlayer[pid] = this.bscrLives; });
     this.bscrDeck = shuffleList(filterBankByTheme(BOMB_SCRAMBLE_WORDS, this.theme));
     this.bscrDeckIdx = 0;
-    this.bscrTurnIdx = 0;
     this.bscrSeq = 0;
     this.bscrSolvedCount = 0;
     this.bscrHistory = [];
@@ -1243,14 +1355,14 @@ export class PartyGamesBController {
 
     this.app.roomStatus = 'BOMB_SCRAMBLE_PLAY';
     this.app.switchView('view-host-party');
-    this.startNextBombScrambleTurn();
+    this.startNextBombScrambleTurn(false);
   }
 
   getBombScrambleAliveIds() {
     return this.bscrPlayerOrder.filter(pid => this.app.players[pid] && (this.bscrLivesByPlayer[pid] || 0) > 0);
   }
 
-  startNextBombScrambleTurn() {
+  startNextBombScrambleTurn(keepSamePlayer = false) {
     this.stopAllTimers();
     this.bscrIsExploded = false;
 
@@ -1266,7 +1378,22 @@ export class PartyGamesBController {
       return;
     }
 
-    const activeId = alive[this.bscrTurnIdx % alive.length];
+    if (!keepSamePlayer || !this.bscrActiveId || !alive.includes(this.bscrActiveId)) {
+      const turn = pickNextFairBombTurn({
+        playerOrder: this.bscrPlayerOrder,
+        aliveIds: alive,
+        roundQueue: this.bscrRoundQueue,
+        roundNumber: this.bscrRoundNumber
+      });
+      this.bscrActiveId = turn.activeId;
+      this.bscrNextUpId = turn.nextUpId;
+      this.bscrRoundQueue = turn.remainingQueue;
+      this.bscrRoundNumber = turn.roundNumber;
+      this.bscrTurnInRound = turn.turnInRound;
+      this.bscrTotalInRound = turn.totalInRound;
+    }
+
+    const activeId = this.bscrActiveId;
     if (this.bscrDeckIdx >= this.bscrDeck.length) {
       this.bscrDeck = shuffleList(filterBankByTheme(BOMB_SCRAMBLE_WORDS, this.theme));
       this.bscrDeckIdx = 0;
@@ -1302,7 +1429,7 @@ export class PartyGamesBController {
     const skippedWord = this.bscrCurrentItem?.word || '';
     this.bscrHistory.unshift(`⏭️ Palabra saltada: "${skippedWord}"`);
     if (this.bscrHistory.length > 8) this.bscrHistory.pop();
-    this.startNextBombScrambleTurn();
+    this.startNextBombScrambleTurn(true);
   }
 
   handleBombScrambleBoom(victimId) {
@@ -1324,10 +1451,9 @@ export class PartyGamesBController {
     this.renderHostBombScramble(victimId, true);
     this.syncBombScrambleState(victimId, true);
 
-    this.bscrTurnIdx += 1;
     this.bscrBoomTimeout = setTimeout(() => {
       if (this.app.roomStatus === 'BOMB_SCRAMBLE_PLAY') {
-        this.startNextBombScrambleTurn();
+        this.startNextBombScrambleTurn(false);
       }
     }, 2500);
   }
@@ -1336,6 +1462,8 @@ export class PartyGamesBController {
     const root = document.getElementById('host-party-root');
     if (!root) return;
     const activePlayer = this.app.players[activeId] || { name: 'Jugador', avatar: '💣' };
+    const nextPlayer = this.app.players[this.bscrNextUpId];
+    const pendingSet = new Set(this.bscrRoundQueue);
     const category = this.bscrCurrentItem?.category || 'Palabra Secreta';
     const letters = [...(exploded ? (this.bscrCurrentItem?.word || '') : this.bscrScrambled)];
     const fusePct = Math.max(0, Math.round((this.bscrFuseLeft / Math.max(1, this.bscrTimeLimit)) * 100));
@@ -1343,8 +1471,9 @@ export class PartyGamesBController {
     root.innerHTML = `
       <div class="flex flex-col gap-4 flex-1">
         <div class="glass-card rounded-3xl px-5 py-3 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5 flex-wrap">
+          <div class="flex items-center gap-2 flex-wrap">
             <span class="bg-gradient-to-r from-orange-500 via-rose-500 to-purple-600 px-3.5 py-1.5 rounded-2xl font-display font-bold text-white">🔤 BOMBA DE PALABRAS</span>
+            <span class="text-xs font-black bg-yellow-300 text-slate-950 px-3 py-1 rounded-full">🔄 Ronda ${this.bscrRoundNumber} • Turno ${this.bscrTurnInRound}/${this.bscrTotalInRound}</span>
             <span class="text-xs font-black bg-white/15 px-3 py-1 rounded-full text-yellow-200 border border-white/20">🏷️ ${this.app.escapeHtml(category)}</span>
           </div>
           <div class="flex items-center gap-2">
@@ -1387,6 +1516,7 @@ export class PartyGamesBController {
             ${exploded
               ? 'Preparando la siguiente palabra desordenada para el próximo jugador...'
               : '¡Ordénala y escríbela en tu celular antes de que explote la bomba!'}
+            ${nextPlayer && this.bscrNextUpId !== activeId ? `<span class="ml-2 text-cyan-200 font-bold">⏭️ Siguiente: ${this.app.escapeHtml(nextPlayer.name)}</span>` : ''}
           </p>
         </div>
 
@@ -1397,10 +1527,24 @@ export class PartyGamesBController {
               if (!p) return '';
               const lives = this.bscrLivesByPlayer[pid] || 0;
               const isTurn = pid === activeId && !exploded;
+              const isNext = pid === this.bscrNextUpId && pid !== activeId && lives > 0;
+              const playedThisRound = lives > 0 && pid !== activeId && !pendingSet.has(pid);
               const hearts = lives > 0 ? '❤️'.repeat(lives) : '💀 Eliminado';
+              const roundTag = lives <= 0
+                ? ''
+                : isTurn
+                  ? '<span class="text-[10px] font-black bg-yellow-300 text-slate-950 px-1.5 py-0.5 rounded-md">🎯 Turno</span>'
+                  : isNext
+                    ? '<span class="text-[10px] font-black bg-cyan-300 text-slate-950 px-1.5 py-0.5 rounded-md">⏭️ Sigue</span>'
+                    : playedThisRound
+                      ? `<span class="text-[10px] font-bold bg-emerald-400/25 text-emerald-200 px-1.5 py-0.5 rounded-md">✅ R${this.bscrRoundNumber}</span>`
+                      : `<span class="text-[10px] font-bold bg-white/15 text-indigo-100 px-1.5 py-0.5 rounded-md">⏳ R${this.bscrRoundNumber}</span>`;
               return `
                 <div class="rounded-2xl p-3 border-2 ${isTurn ? 'bg-amber-400/35 border-yellow-300 ring-2 ring-yellow-300 scale-[1.02]' : lives > 0 ? 'bg-white/10 border-white/20' : 'bg-black/30 border-white/10 opacity-45'} text-white">
-                  <div class="font-extrabold text-sm truncate">${p.avatar || '🐑'} ${this.app.escapeHtml(p.name)}</div>
+                  <div class="flex items-center justify-between gap-1">
+                    <div class="font-extrabold text-sm truncate">${p.avatar || '🐑'} ${this.app.escapeHtml(p.name)}</div>
+                    ${roundTag}
+                  </div>
                   <div class="text-xs mt-1">${hearts}</div>
                   <div class="text-[11px] text-cyan-300 font-black mt-0.5">${(p.score || 0).toLocaleString()} pts</div>
                 </div>
@@ -1425,6 +1569,10 @@ export class PartyGamesBController {
       bscrSeq: this.bscrSeq,
       bscrActiveId: activeId,
       bscrActiveName: this.app.players[activeId]?.name || 'Jugador',
+      bscrNextUpName: this.app.players[this.bscrNextUpId]?.name || '',
+      bscrRoundNumber: this.bscrRoundNumber,
+      bscrTurnInRound: this.bscrTurnInRound,
+      bscrTotalInRound: this.bscrTotalInRound,
       bscrScrambled: this.bscrScrambled,
       bscrCategory: this.bscrCurrentItem?.category || 'Palabra Secreta',
       bscrAnswerHash: hashNormalizedWord(this.bscrCurrentItem?.word || ''),
@@ -1503,14 +1651,23 @@ export class PartyGamesBController {
       return;
     }
 
-    // 7. BOMB_SYLLABLE
-    if (data.gameType === 'BOMB_SYLLABLE' && this.app.roomStatus === 'BOMB_SYL_PLAY') {
-      const alive = this.getBombAliveIds();
-      const activeId = alive[this.bombTurnIdx % Math.max(1, alive.length)];
-      if (playerId !== activeId) return;
+    // 7. BOMB_SYLLABLE (con validación estricta de diccionario español)
+    if (data.gameType === 'BOMB_SYLLABLE' && this.app.roomStatus === 'BOMB_SYL_PLAY' && !this.bombIsExploded) {
+      if (playerId !== this.bombActiveId) return;
+      if (data.seq !== undefined && data.seq !== this.bombSeq) return;
 
-      const check = validateSyllableWord(data.word, this.bombSyllable, this.bombUsedWords);
-      if (!check.valid) return;
+      const dictCheck = isSpanishDictionaryReady() ? isValidSpanishWord : null;
+      const check = validateSyllableWord(data.word, this.bombSyllable, this.bombUsedWords, dictCheck);
+      if (!check.valid) {
+        sounds.playWrong();
+        const pName = this.app.players[playerId]?.name || 'Jugador';
+        if (check.notInDictionary) {
+          this.bombHistory.unshift(`🚫 ${pName} intentó "${data.word}" (no existe en español)`);
+          if (this.bombHistory.length > 8) this.bombHistory.pop();
+          this.renderHostBombSyllable(this.bombActiveId, false);
+        }
+        return;
+      }
 
       this.bombUsedWords.add(check.normalized);
       const p = this.app.players[playerId];
@@ -1524,16 +1681,13 @@ export class PartyGamesBController {
       this.bombHistory.unshift(`✅ ${p?.name || 'Jugador'}: "${data.word}" (+100)`);
       if (this.bombHistory.length > 8) this.bombHistory.pop();
 
-      this.bombTurnIdx += 1;
       this.startNextBombTurn(true);
       return;
     }
 
     // 8. BOMB_SCRAMBLE (Bomba de Palabras Desordenadas)
     if (data.gameType === 'BOMB_SCRAMBLE' && this.app.roomStatus === 'BOMB_SCRAMBLE_PLAY' && !this.bscrIsExploded) {
-      const alive = this.getBombScrambleAliveIds();
-      const activeId = alive[this.bscrTurnIdx % Math.max(1, alive.length)];
-      if (playerId !== activeId) return;
+      if (playerId !== this.bscrActiveId) return;
       if (data.seq !== undefined && data.seq !== this.bscrSeq) return;
 
       const check = validateScrambledWordAnswer(data.word, this.bscrCurrentItem?.word || '');
@@ -1552,8 +1706,7 @@ export class PartyGamesBController {
       this.bscrHistory.unshift(`✅ ${p?.name || 'Jugador'} armó "${this.bscrCurrentItem?.word || data.word}" (+${pts})`);
       if (this.bscrHistory.length > 8) this.bscrHistory.pop();
 
-      this.bscrTurnIdx += 1;
-      this.startNextBombScrambleTurn();
+      this.startNextBombScrambleTurn(false);
     }
   }
 
@@ -1869,51 +2022,118 @@ export class PartyGamesBController {
       return true;
     }
 
-    // ---- 7. BOMB_SYLLABLE ----
+    // ---- 7. BOMB_SYLLABLE (Diseño Ultra-Compacto Sin Scroll en Celular + Diccionario Español) ----
     if (st === 'BOMB_SYL_PLAY') {
+      this.preloadSpanishDictionary();
       const isMyTurn = roomData.bsylActiveId === myId;
       const myLives = roomData.bsylLives?.[myId] ?? 3;
+      const exploded = Boolean(roomData.bsylExploded);
+      const fuseTotal = parseInt(roomData.bsylFuseTotal) || 10;
+      const rNum = roomData.bsylRoundNumber || 1;
+      const nextName = roomData.bsylNextUpName || '';
       this._bsylSyllable = roomData.bsylSyllable || 'MAR';
       this._bsylUsedSet = new Set(roomData.bsylUsedWords || []);
+      this._bsylSeq = roomData.bsylSeq || 0;
+
+      if (exploded) {
+        try { navigator.vibrate?.([120, 60, 180]); } catch (e) {}
+        root.innerHTML = `
+          <div class="glass-card rounded-2xl p-4 w-full flex flex-col items-center justify-center text-center gap-2 border-2 border-red-400 bg-red-900/55">
+            <div class="text-4xl animate-bounce">💥</div>
+            <div class="text-sm font-black uppercase text-yellow-200 leading-tight">
+              ¡Explotó en las manos de ${this.app.escapeHtml(roomData.bsylActiveName || 'Jugador')}!
+            </div>
+            <div class="text-xs text-cyan-200 font-bold">Tus vidas: ${myLives > 0 ? '❤️'.repeat(myLives) : '💀 Eliminado'} • Ronda ${rNum}</div>
+          </div>
+        `;
+        return true;
+      }
 
       if (isMyTurn) {
         try { navigator.vibrate?.([40, 30, 40]); } catch (e) {}
         root.innerHTML = `
-          <form onsubmit="event.preventDefault(); app.partyB.submitBombSyllableWord();" class="glass-card rounded-3xl p-5 flex-1 flex flex-col justify-between gap-4 text-center border-4 border-yellow-300 bg-rose-700/40">
-            <div class="space-y-2">
-              <div class="text-xs font-black uppercase text-yellow-200 animate-pulse">💣 ¡TIENES LA BOMBA! (${'❤️'.repeat(Math.max(0, myLives))})</div>
-              <div class="font-display font-bold text-6xl text-yellow-300 drop-shadow-lg">${this.app.escapeHtml(this._bsylSyllable)}</div>
-              <p class="text-xs text-white font-bold">Escribe una palabra que contenga <strong>${this.app.escapeHtml(this._bsylSyllable)}</strong> antes del BOOM:</p>
+          <form onsubmit="event.preventDefault(); app.partyB.submitBombSyllableWord();" class="glass-card rounded-2xl p-3 w-full flex flex-col gap-2 text-center border-2 border-yellow-300 bg-rose-700/45 shadow-xl">
+            <div class="flex items-center justify-between text-xs font-black">
+              <span class="text-yellow-200 animate-pulse truncate">💣 ¡TU TURNO! ${'❤️'.repeat(Math.max(0, myLives))}</span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="bg-white/15 text-indigo-100 px-2 py-0.5 rounded-full text-[10px]">R${rNum}</span>
+                <span id="p-bsyl-timer" class="bg-rose-600 text-white px-2 py-0.5 rounded-full border border-white/70">${fuseTotal}s</span>
+              </div>
             </div>
-            <div class="space-y-2.5">
-              <input type="text" id="p-bsyl-input" autocomplete="off" required maxlength="30" placeholder="¡Rápido!" class="w-full bg-white text-slate-900 font-black text-center text-2xl px-4 py-4 rounded-2xl outline-none shadow-xl" />
-              <div id="p-bsyl-err" class="text-xs font-black text-yellow-200 min-h-[18px]"></div>
-              <button type="submit" class="btn-3d w-full py-4 bg-gradient-to-r from-yellow-300 to-orange-400 text-slate-950 font-black text-xl rounded-2xl border-2 border-white">
-                💣➡️ ¡PASAR LA BOMBA!
-              </button>
+
+            <div class="w-full h-1.5 bg-black/35 rounded-full overflow-hidden border border-white/20">
+              <div id="p-bsyl-bar" class="h-full bg-gradient-to-r from-emerald-400 via-yellow-300 to-rose-500 transition-all duration-700" style="width:100%"></div>
             </div>
+
+            <div class="flex items-center justify-center gap-3 bg-black/25 rounded-2xl py-2 px-3 border border-yellow-300/40">
+              <span class="font-display font-bold text-3xl sm:text-4xl text-yellow-300 tracking-wider leading-none">${this.app.escapeHtml(this._bsylSyllable)}</span>
+              <div class="text-left leading-tight">
+                <div class="text-[11px] font-extrabold text-white">Palabra real en español</div>
+                <div class="text-[10px] text-amber-200 font-bold">que contenga <strong>"${this.app.escapeHtml(this._bsylSyllable)}"</strong></div>
+              </div>
+            </div>
+
+            <input
+              type="text"
+              id="p-bsyl-input"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="characters"
+              spellcheck="false"
+              required
+              maxlength="30"
+              placeholder="Escribe una palabra real..."
+              class="w-full bg-white text-slate-900 font-black uppercase text-center text-lg sm:text-xl px-3 py-2.5 rounded-xl outline-none shadow-lg"
+            />
+            <div id="p-bsyl-err" class="text-[11px] font-black text-yellow-200 leading-tight min-h-[15px]"></div>
+            <button type="submit" class="btn-3d w-full py-2.5 bg-gradient-to-r from-yellow-300 to-orange-400 text-slate-950 font-black text-base rounded-xl border-2 border-white">
+              💣➡️ ¡PASAR LA BOMBA!
+            </button>
           </form>
         `;
-        setTimeout(() => document.getElementById('p-bsyl-input')?.focus(), 80);
+        setTimeout(() => {
+          const inp = document.getElementById('p-bsyl-input');
+          if (inp) { inp.focus(); window.scrollTo(0, 0); }
+        }, 60);
+
+        let localLeft = fuseTotal;
+        this.playerBombTimer = setInterval(() => {
+          localLeft = Math.max(0, localLeft - 1);
+          const tEl = document.getElementById('p-bsyl-timer');
+          if (tEl) tEl.innerText = `${localLeft}s`;
+          const bEl = document.getElementById('p-bsyl-bar');
+          if (bEl) bEl.style.width = `${Math.round((localLeft / Math.max(1, fuseTotal)) * 100)}%`;
+          if (localLeft <= 0 && this.playerBombTimer) {
+            clearInterval(this.playerBombTimer);
+            this.playerBombTimer = null;
+          }
+        }, 1000);
       } else {
         root.innerHTML = `
-          <div class="glass-card rounded-3xl p-8 flex-1 flex flex-col items-center justify-center text-center gap-3">
-            <div class="text-6xl">💣</div>
-            <div class="text-xs font-black uppercase text-cyan-200">Tus vidas: ${myLives > 0 ? '❤️'.repeat(myLives) : '💀 Eliminado'}</div>
-            <h3 class="font-display font-bold text-2xl text-yellow-300">Turno de ${this.app.escapeHtml(roomData.bsylActiveName || '')}</h3>
-            <div class="text-3xl font-display font-bold text-white bg-white/15 px-5 py-2 rounded-2xl">${this.app.escapeHtml(this._bsylSyllable)}</div>
-            <p class="text-xs text-indigo-100">¡Atento porque la bomba puede saltarte en cualquier segundo!</p>
+          <div class="glass-card rounded-2xl p-4 w-full flex flex-col items-center justify-center text-center gap-2">
+            <div class="flex items-center justify-between w-full text-[11px] font-black">
+              <span class="text-cyan-200">Vidas: ${myLives > 0 ? '❤️'.repeat(myLives) : '💀 Eliminado'}</span>
+              <span class="bg-white/15 text-yellow-200 px-2.5 py-0.5 rounded-full">🔄 Ronda ${rNum}</span>
+            </div>
+            <div class="flex items-center justify-center gap-3 py-1">
+              <span class="text-3xl">💣</span>
+              <div class="text-3xl font-display font-bold text-yellow-300 bg-white/15 px-4 py-1 rounded-xl">${this.app.escapeHtml(this._bsylSyllable)}</div>
+            </div>
+            <h3 class="font-display font-bold text-lg text-white leading-tight">Turno de <span class="text-yellow-300">${this.app.escapeHtml(roomData.bsylActiveName || '')}</span></h3>
+            ${nextName ? `<div class="text-xs font-extrabold text-cyan-200 bg-cyan-500/20 px-3 py-1 rounded-full border border-cyan-300/40">⏭️ Siguiente: ${this.app.escapeHtml(nextName)}</div>` : ''}
           </div>
         `;
       }
       return true;
     }
 
-    // ---- 8. BOMB_SCRAMBLE (Bomba de Palabras Desordenadas) ----
+    // ---- 8. BOMB_SCRAMBLE (Diseño Ultra-Compacto Sin Scroll en Celular) ----
     if (st === 'BOMB_SCRAMBLE_PLAY') {
       const isMyTurn = roomData.bscrActiveId === myId;
       const myLives = roomData.bscrLives?.[myId] ?? 3;
       const exploded = Boolean(roomData.bscrExploded);
+      const rNum = roomData.bscrRoundNumber || 1;
+      const nextName = roomData.bscrNextUpName || '';
       this._bscrScrambled = String(roomData.bscrScrambled || '');
       this._bscrLocalLetters = [...this._bscrScrambled];
       this._bscrAnswerHash = String(roomData.bscrAnswerHash || '');
@@ -1924,16 +2144,16 @@ export class PartyGamesBController {
       if (exploded) {
         try { navigator.vibrate?.([120, 60, 180]); } catch (e) {}
         root.innerHTML = `
-          <div class="glass-card rounded-3xl p-7 flex-1 flex flex-col items-center justify-center text-center gap-3 border-4 border-red-400 bg-red-900/55">
-            <div class="text-6xl animate-bounce">💥</div>
+          <div class="glass-card rounded-2xl p-4 w-full flex flex-col items-center justify-center text-center gap-2 border-2 border-red-400 bg-red-900/55">
+            <div class="text-4xl animate-bounce">💥</div>
             <div class="text-xs font-black uppercase text-yellow-200">
               ¡Explotó en las manos de ${this.app.escapeHtml(roomData.bscrActiveName || 'Jugador')}!
             </div>
-            <div class="text-xs text-indigo-100 mt-1">La palabra correcta era:</div>
-            <div class="font-display font-bold text-3xl sm:text-4xl text-emerald-300 bg-black/30 px-5 py-2.5 rounded-2xl border-2 border-emerald-300/70">
+            <div class="text-[11px] text-indigo-100">La palabra correcta era:</div>
+            <div class="font-display font-bold text-2xl sm:text-3xl text-emerald-300 bg-black/30 px-4 py-1.5 rounded-xl border-2 border-emerald-300/70">
               ${this.app.escapeHtml(roomData.bscrRevealedWord || '')}
             </div>
-            <div class="text-xs text-cyan-200 font-bold mt-2">Tus vidas: ${myLives > 0 ? '❤️'.repeat(myLives) : '💀 Eliminado'}</div>
+            <div class="text-xs text-cyan-200 font-bold">Vidas: ${myLives > 0 ? '❤️'.repeat(myLives) : '💀 Eliminado'} • Ronda ${rNum}</div>
           </div>
         `;
         return true;
@@ -1942,52 +2162,59 @@ export class PartyGamesBController {
       if (isMyTurn) {
         try { navigator.vibrate?.([50, 35, 50]); } catch (e) {}
         root.innerHTML = `
-          <form onsubmit="event.preventDefault(); app.partyB.submitBombScrambleWord();" class="glass-card rounded-3xl p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3 text-center border-4 border-yellow-300 bg-rose-700/40">
-            <div class="space-y-2">
-              <div class="flex items-center justify-between text-xs font-black">
-                <span class="text-yellow-200 animate-pulse">💣 ¡ES TU TURNO! (${'❤️'.repeat(Math.max(0, myLives))})</span>
-                <span id="p-bscr-timer" class="bg-rose-600 text-white px-2.5 py-0.5 rounded-full border border-white/70">${fuseTotal}s</span>
+          <form onsubmit="event.preventDefault(); app.partyB.submitBombScrambleWord();" class="glass-card rounded-2xl p-2.5 sm:p-3 w-full flex flex-col gap-1.5 text-center border-2 border-yellow-300 bg-rose-700/45 shadow-xl">
+            <div class="flex items-center justify-between text-xs font-black">
+              <span class="text-yellow-200 animate-pulse truncate">💣 ¡TU TURNO! ${'❤️'.repeat(Math.max(0, myLives))}</span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="bg-white/15 text-indigo-100 px-2 py-0.5 rounded-full text-[10px]">R${rNum}</span>
+                <span id="p-bscr-timer" class="bg-rose-600 text-white px-2 py-0.5 rounded-full border border-white/70">${fuseTotal}s</span>
               </div>
-              <div class="w-full h-2.5 bg-black/35 rounded-full overflow-hidden border border-white/25">
-                <div id="p-bscr-bar" class="h-full bg-gradient-to-r from-emerald-400 via-yellow-300 to-rose-500 transition-all duration-700" style="width:100%"></div>
-              </div>
-              <div class="inline-block text-xs font-black bg-amber-300 text-slate-950 px-3 py-1 rounded-full">
-                🏷️ ${this.app.escapeHtml(category)} • ${this._bscrScrambled.length} letras
-              </div>
-              <div id="p-bscr-tiles" class="flex flex-wrap items-center justify-center gap-1.5 py-1.5">
-                ${this._renderPlayerScrambleTilesHtml()}
-              </div>
-              <div class="flex items-center justify-center gap-2">
-                <button type="button" onclick="app.partyB.reshuffleLocalScramble()" class="text-[11px] font-extrabold bg-white/15 hover:bg-white/25 text-yellow-200 px-3 py-1 rounded-full border border-white/25">
-                  🔀 Mezclar fichas
+            </div>
+
+            <div class="w-full h-1.5 bg-black/35 rounded-full overflow-hidden border border-white/20">
+              <div id="p-bscr-bar" class="h-full bg-gradient-to-r from-emerald-400 via-yellow-300 to-rose-500 transition-all duration-700" style="width:100%"></div>
+            </div>
+
+            <div class="flex items-center justify-between gap-1.5">
+              <span class="text-[11px] font-black bg-amber-300 text-slate-950 px-2.5 py-0.5 rounded-full truncate">
+                🏷️ ${this.app.escapeHtml(category)} (${this._bscrScrambled.length})
+              </span>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="app.partyB.reshuffleLocalScramble()" class="text-[11px] font-extrabold bg-white/15 hover:bg-white/25 text-yellow-200 px-2 py-0.5 rounded-full border border-white/25" title="Mezclar fichas">
+                  🔀
                 </button>
-                <button type="button" onclick="app.partyB.clearScrambleInput()" class="text-[11px] font-extrabold bg-white/15 hover:bg-white/25 text-rose-200 px-3 py-1 rounded-full border border-white/25">
-                  ⌫ Limpiar
+                <button type="button" onclick="app.partyB.clearScrambleInput()" class="text-[11px] font-extrabold bg-white/15 hover:bg-white/25 text-rose-200 px-2 py-0.5 rounded-full border border-white/25" title="Limpiar texto">
+                  ⌫
                 </button>
               </div>
             </div>
 
-            <div class="space-y-2">
-              <input
-                type="text"
-                id="p-bscr-input"
-                autocomplete="off"
-                autocorrect="off"
-                autocapitalize="characters"
-                spellcheck="false"
-                required
-                maxlength="24"
-                placeholder="Escribe la palabra ordenada..."
-                class="w-full bg-white text-slate-900 font-black uppercase tracking-widest text-center text-xl sm:text-2xl px-4 py-3.5 rounded-2xl outline-none shadow-xl"
-              />
-              <div id="p-bscr-err" class="text-xs font-black text-yellow-200 min-h-[18px]"></div>
-              <button type="submit" class="btn-3d w-full py-4 bg-gradient-to-r from-yellow-300 to-orange-400 text-slate-950 font-black text-lg sm:text-xl rounded-2xl border-2 border-white">
-                💣➡️ ¡DESACTIVAR Y PASAR!
-              </button>
+            <div id="p-bscr-tiles" class="flex flex-wrap items-center justify-center gap-1 py-0.5">
+              ${this._renderPlayerScrambleTilesHtml()}
             </div>
+
+            <input
+              type="text"
+              id="p-bscr-input"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="characters"
+              spellcheck="false"
+              required
+              maxlength="24"
+              placeholder="Escribe la palabra ordenada..."
+              class="w-full bg-white text-slate-900 font-black uppercase tracking-wider text-center text-lg sm:text-xl px-3 py-2 rounded-xl outline-none shadow-lg"
+            />
+            <div id="p-bscr-err" class="text-[11px] font-black text-yellow-200 leading-tight min-h-[14px]"></div>
+            <button type="submit" class="btn-3d w-full py-2.5 bg-gradient-to-r from-yellow-300 to-orange-400 text-slate-950 font-black text-base rounded-xl border-2 border-white">
+              💣➡️ ¡DESACTIVAR Y PASAR!
+            </button>
           </form>
         `;
-        setTimeout(() => document.getElementById('p-bscr-input')?.focus(), 80);
+        setTimeout(() => {
+          const inp = document.getElementById('p-bscr-input');
+          if (inp) { inp.focus(); window.scrollTo(0, 0); }
+        }, 60);
 
         let localLeft = fuseTotal;
         this.playerBombTimer = setInterval(() => {
@@ -2003,17 +2230,19 @@ export class PartyGamesBController {
         }, 1000);
       } else {
         root.innerHTML = `
-          <div class="glass-card rounded-3xl p-6 flex-1 flex flex-col items-center justify-center text-center gap-3">
-            <div class="text-5xl">💣</div>
-            <div class="text-xs font-black uppercase text-cyan-200">Tus vidas: ${myLives > 0 ? '❤️'.repeat(myLives) : '💀 Eliminado'}</div>
-            <h3 class="font-display font-bold text-2xl text-yellow-300">Turno de ${this.app.escapeHtml(roomData.bscrActiveName || '')}</h3>
-            <span class="text-xs font-black bg-white/15 px-3 py-1 rounded-full text-amber-200 border border-white/20">🏷️ ${this.app.escapeHtml(category)}</span>
-            <div class="flex flex-wrap items-center justify-center gap-1.5 py-1">
+          <div class="glass-card rounded-2xl p-4 w-full flex flex-col items-center justify-center text-center gap-2">
+            <div class="flex items-center justify-between w-full text-[11px] font-black">
+              <span class="text-cyan-200">Vidas: ${myLives > 0 ? '❤️'.repeat(myLives) : '💀 Eliminado'}</span>
+              <span class="bg-white/15 text-yellow-200 px-2.5 py-0.5 rounded-full">🔄 Ronda ${rNum}</span>
+            </div>
+            <h3 class="font-display font-bold text-lg text-white leading-tight">💣 Turno de <span class="text-yellow-300">${this.app.escapeHtml(roomData.bscrActiveName || '')}</span></h3>
+            <span class="text-[11px] font-black bg-white/15 px-2.5 py-0.5 rounded-full text-amber-200 border border-white/20">🏷️ ${this.app.escapeHtml(category)}</span>
+            <div class="flex flex-wrap items-center justify-center gap-1 py-0.5">
               ${[...this._bscrScrambled].map(ch => `
-                <span class="w-9 h-10 rounded-xl bg-white/15 border border-white/30 flex items-center justify-center font-display font-bold text-xl text-white">${this.app.escapeHtml(ch)}</span>
+                <span class="w-8 h-9 rounded-lg bg-white/15 border border-white/30 flex items-center justify-center font-display font-bold text-lg text-white">${this.app.escapeHtml(ch)}</span>
               `).join('')}
             </div>
-            <p class="text-xs text-indigo-100">¡Atento! En cuanto la arme, la siguiente palabra puede saltarte a ti.</p>
+            ${nextName ? `<div class="text-xs font-extrabold text-cyan-200 bg-cyan-500/20 px-3 py-1 rounded-full border border-cyan-300/40">⏭️ Siguiente: ${this.app.escapeHtml(nextName)}</div>` : ''}
           </div>
         `;
       }
@@ -2104,28 +2333,55 @@ export class PartyGamesBController {
     roomSync.submitAnswer(this.app.roomPin, this.app.myPlayerId, { gameType: 'WAVELENGTH', action: 'GUESS', guess: val });
   }
 
-  submitBombSyllableWord() {
+  async submitBombSyllableWord() {
+    if (this.playerHasSubmitted) return;
     const input = document.getElementById('p-bsyl-input');
     const errEl = document.getElementById('p-bsyl-err');
     const word = (input?.value || '').trim();
-    const check = validateSyllableWord(word, this._bsylSyllable, this._bsylUsedSet);
+
+    if (!isSpanishDictionaryReady()) {
+      if (errEl) errEl.innerText = '📚 Verificando en diccionario español...';
+      await ensureSpanishDictionaryLoaded();
+    }
+
+    const dictCheck = isSpanishDictionaryReady() ? isValidSpanishWord : null;
+    const check = validateSyllableWord(word, this._bsylSyllable, this._bsylUsedSet, dictCheck);
     if (!check.valid) {
       sounds.playWrong();
-      if (errEl) errEl.innerText = `⚠️ ${check.reason}`;
+      if (errEl) errEl.innerText = check.notInDictionary ? check.reason : `⚠️ ${check.reason}`;
+      input?.select();
       return;
     }
+
+    this.playerHasSubmitted = true;
+    if (this.playerBombTimer) { clearInterval(this.playerBombTimer); this.playerBombTimer = null; }
     sounds.playCorrect();
-    if (input) input.value = '';
+    const root = document.getElementById('player-party-root');
+    if (root) {
+      root.innerHTML = `
+        <div class="glass-card rounded-2xl p-5 w-full flex flex-col items-center justify-center text-center gap-1.5 border-2 border-emerald-300 bg-emerald-700/35">
+          <div class="text-4xl">✅</div>
+          <div class="font-display font-bold text-2xl text-yellow-300">¡ACEPTADA!</div>
+          <div class="text-sm text-white font-extrabold">${this.app.escapeHtml(word.toUpperCase())}</div>
+          <div class="text-xs text-emerald-100">Pasando la bomba al siguiente jugador...</div>
+        </div>
+      `;
+    }
     roomSync.submitAnswer(this.app.roomPin, this.app.myPlayerId, {
       gameType: 'BOMB_SYLLABLE',
       word,
+      seq: this._bsylSeq,
       nonce: Date.now()
     });
   }
 
   _renderPlayerScrambleTilesHtml() {
-    return (this._bscrLocalLetters || []).map(ch => `
-      <button type="button" onclick="app.partyB.appendScrambleLetter('${this.app.escapeHtml(ch)}')" class="w-10 h-11 sm:w-11 sm:h-12 rounded-xl bg-gradient-to-b from-yellow-200 to-amber-400 active:scale-90 text-slate-950 font-display font-bold text-2xl border-2 border-white shadow-md transition">
+    const letters = this._bscrLocalLetters || [];
+    const tileCls = letters.length >= 10
+      ? 'w-7 h-8 sm:w-9 sm:h-10 text-base sm:text-xl rounded-lg'
+      : 'w-8 h-9 sm:w-10 sm:h-11 text-lg sm:text-2xl rounded-xl';
+    return letters.map(ch => `
+      <button type="button" onclick="app.partyB.appendScrambleLetter('${this.app.escapeHtml(ch)}')" class="${tileCls} bg-gradient-to-b from-yellow-200 to-amber-400 active:scale-90 text-slate-950 font-display font-bold border-2 border-white shadow transition">
         ${this.app.escapeHtml(ch)}
       </button>
     `).join('');
@@ -2191,11 +2447,11 @@ export class PartyGamesBController {
     const root = document.getElementById('player-party-root');
     if (root) {
       root.innerHTML = `
-        <div class="glass-card rounded-3xl p-8 flex-1 flex flex-col items-center justify-center text-center gap-2 border-4 border-emerald-300 bg-emerald-700/35">
-          <div class="text-6xl">✅</div>
-          <div class="font-display font-bold text-3xl text-yellow-300">¡DESACTIVADA!</div>
+        <div class="glass-card rounded-2xl p-5 w-full flex flex-col items-center justify-center text-center gap-1.5 border-2 border-emerald-300 bg-emerald-700/35">
+          <div class="text-4xl">✅</div>
+          <div class="font-display font-bold text-2xl text-yellow-300">¡DESACTIVADA!</div>
           <div class="text-sm text-white font-extrabold">${this.app.escapeHtml(word.toUpperCase())}</div>
-          <div class="text-xs text-emerald-100 mt-1">Pasando la bomba al siguiente jugador...</div>
+          <div class="text-xs text-emerald-100">Pasando la bomba al siguiente jugador...</div>
         </div>
       `;
     }

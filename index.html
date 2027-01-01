@@ -143,6 +143,24 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
+    /* Encabezado ultra compacto en celular durante juegos interactivos para evitar scroll */
+    @media (max-width: 640px) {
+      body.compact-phone-header header {
+        padding-top: 0.3rem !important;
+        padding-bottom: 0.3rem !important;
+      }
+      body.compact-phone-header header img {
+        width: 1.75rem !important;
+        height: 1.75rem !important;
+      }
+      body.compact-phone-header header p {
+        display: none !important;
+      }
+      body.compact-phone-header header h1 {
+        font-size: 0.95rem !important;
+        line-height: 1.1 !important;
+      }
+    }
   </style>
 </head>
 <body class="min-h-[100dvh] text-white flex flex-col font-sans selection:bg-amber-300 selection:text-slate-950 overflow-x-hidden overflow-y-auto antialiased">
@@ -2255,10 +2273,10 @@
     </section>
 
     <!-- ============================================================= -->
-    <!-- VIEW 9E: PLAYER PARTY GAMES (Celular para 7 Juegos de Fiesta) -->
+    <!-- VIEW 9E: PLAYER PARTY GAMES (Celular para Juegos de Fiesta) -->
     <!-- ============================================================= -->
-    <section id="view-player-party" class="hidden flex-1 p-3 sm:p-4 max-w-lg mx-auto w-full flex flex-col">
-      <div id="player-party-root" class="flex-1 flex flex-col justify-between gap-3"></div>
+    <section id="view-player-party" class="hidden flex-1 p-2 sm:p-4 max-w-lg mx-auto w-full flex flex-col">
+      <div id="player-party-root" class="flex-1 flex flex-col justify-start gap-2"></div>
     </section>
 
     <!-- ============================================================= -->
@@ -3233,6 +3251,6 @@
     </div>
   </div>
 
-  <script type="module" src="./src/app.js?v=9.1"></script>
+  <script type="module" src="./src/app.js?v=9.2"></script>
 </body>
 </html>

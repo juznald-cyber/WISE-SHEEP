@@ -593,6 +593,9 @@ class WiseSheepApp {
     const target = document.getElementById(viewId);
     if (target) target.classList.remove('hidden');
     this.currentView = viewId;
+    if (typeof document !== 'undefined' && document.body) {
+      document.body.classList.toggle('compact-phone-header', viewId === 'view-player-party');
+    }
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
@@ -3377,6 +3380,11 @@ class WiseSheepApp {
     }
 
     console.log('📱 Actualización recibida en celular:', roomData.status);
+
+    // Precargar diccionario español en segundo plano desde la sala de espera si es Bomba de Sílabas
+    if (roomData.module === 'BOMB_SYLLABLE' && this.partyB) {
+      this.partyB.preloadSpanishDictionary();
+    }
 
     // 0B. Delegar estados de los 7 Juegos de Fiesta, 🎨 ¡MEZCLA!, 🛑 ¡STOP! y ⚡ ¡Basta Relámpago!
     if (this.partyA && this.partyA.handlePlayerRoomUpdate(roomData)) {

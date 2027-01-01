@@ -443,12 +443,12 @@ export function pickRandomSyllable(difficulty = 'NORMAL', usedSyllables = [], rn
   return candidates[Math.floor(rng() * candidates.length)];
 }
 
-export function validateSyllableWord(rawWord, syllable, usedWordsSet = new Set()) {
+export function validateSyllableWord(rawWord, syllable, usedWordsSet = new Set(), dictionaryCheck = null) {
   const norm = normalizeStopWord(rawWord).replace(/\s+/g, '');
   const syl = normalizeStopWord(syllable).replace(/\s+/g, '');
 
   if (!norm) return { valid: false, reason: 'Escribe una palabra.' };
-  if (!/^[a-zñ]+$/.test(norm)) return { valid: false, reason: 'Usa solo letras sin números.' };
+  if (!/^[a-zñ]+$/.test(norm)) return { valid: false, reason: 'Usa solo letras sin números ni espacios.' };
   if (norm.length < Math.max(3, syl.length)) {
     return { valid: false, reason: 'La palabra debe tener al menos 3 letras.' };
   }
@@ -458,7 +458,65 @@ export function validateSyllableWord(rawWord, syllable, usedWordsSet = new Set()
   if (usedWordsSet.has(norm)) {
     return { valid: false, reason: '¡Esa palabra ya se usó! Piensa otra.' };
   }
+  if (typeof dictionaryCheck === 'function' && !dictionaryCheck(norm)) {
+    return {
+      valid: false,
+      notInDictionary: true,
+      reason: `🚫 "${String(rawWord || '').trim().toUpperCase()}" no existe en el diccionario español.`
+    };
+  }
   return { valid: true, normalized: norm, reason: 'OK' };
+}
+
+/**
+ * Selector justo de turnos por ronda para los juegos de Bomba (Sílabas y Palabras).
+ * Garantiza que TODOS los jugadores vivos pasen exactamente 1 vez por ronda,
+ * sin saltar a nadie cuando un jugador queda eliminado en medio de la ronda.
+ */
+export function pickNextFairBombTurn({
+  playerOrder = [],
+  aliveIds = [],
+  roundQueue = [],
+  roundNumber = 1
+}) {
+  const aliveSet = new Set(aliveIds);
+  const aliveInOrder = playerOrder.filter(pid => aliveSet.has(pid));
+
+  if (aliveInOrder.length === 0) {
+    return {
+      activeId: null,
+      nextUpId: null,
+      remainingQueue: [],
+      roundNumber: Math.max(1, Number(roundNumber) || 1),
+      turnInRound: 0,
+      totalInRound: 0
+    };
+  }
+
+  let queue = (roundQueue || []).filter(pid => aliveSet.has(pid));
+  let round = Math.max(1, Number(roundNumber) || 1);
+
+  if (queue.length === 0) {
+    queue = [...aliveInOrder];
+    if (Array.isArray(roundQueue)) {
+      round += 1;
+    }
+  }
+
+  const activeId = queue[0];
+  const remainingQueue = queue.slice(1);
+  const totalInRound = aliveInOrder.length;
+  const turnInRound = Math.max(1, Math.min(totalInRound, totalInRound - remainingQueue.length));
+  const nextUpId = remainingQueue[0] || aliveInOrder.find(pid => pid !== activeId) || activeId;
+
+  return {
+    activeId,
+    nextUpId,
+    remainingQueue,
+    roundNumber: round,
+    turnInRound,
+    totalInRound
+  };
 }
 
 // =========================================================================
